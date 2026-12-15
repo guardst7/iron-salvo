@@ -1,0 +1,133 @@
+{
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.0.0 Safari/537.36",
+  "start": {
+    "tank": {
+      "x": 1100,
+      "y": 930,
+      "heading": -0.35999999999999943,
+      "turret": 0.68,
+      "speed": 0
+    },
+    "camera": {
+      "x": 1100,
+      "y": 930,
+      "angle": 0,
+      "cos": 1,
+      "sin": 0,
+      "mode": "north"
+    },
+    "view": {
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "zoom": 1
+    },
+    "startupMs": 148.40000000223517,
+    "shotCount": 0,
+    "lastShot": null,
+    "canvas": {
+      "width": 1280,
+      "height": 800
+    },
+    "tankScreen": {
+      "x": 640,
+      "y": 400
+    },
+    "hullTip": {
+      "x": 622.3862883362456,
+      "y": 353.2051588161032
+    },
+    "fixedWorldPoint": {
+      "x": 480,
+      "y": 170
+    }
+  },
+  "movement": {
+    "forward": {
+      "x": 1058.8244321900306,
+      "y": 820.6077155623435,
+      "heading": -0.35999999999999943,
+      "turret": 0.68,
+      "speed": 159
+    },
+    "reverse": {
+      "x": 1064.5934673688298,
+      "y": 835.9344729278414,
+      "heading": -0.35999999999999943,
+      "turret": 0.68,
+      "speed": -91
+    },
+    "forwardFrom": {
+      "x": 1100,
+      "y": 930,
+      "heading": -0.35999999999999943,
+      "turret": 0.68,
+      "speed": 0
+    },
+    "reverseFrom": {
+      "x": 1044.0798153700835,
+      "y": 781.4352790209473,
+      "heading": -0.35999999999999943,
+      "turret": 0.68,
+      "speed": 0
+    },
+    "forwardDistance": 116.88498311999933,
+    "reverseDistance": 58.23205350000045,
+    "landmarkScroll": 164.64737053982017
+  },
+  "pivot": {
+    "radians": 6.597045000000006,
+    "largestSampledStep": 0.1302600000000016,
+    "samples": 55,
+    "displacement": 0
+  },
+  "camera": {
+    "northAngle": 0,
+    "hullAngle": 0.04614030717958073,
+    "hullHeading": -0.04614030717958073,
+    "hullTip": {
+      "x": 640.0000000076085,
+      "y": 350.00000002344035
+    },
+    "tankScreen": {
+      "x": 640.0000000076086,
+      "y": 400.0000000234403
+    },
+    "unchangedTank": true
+  },
+  "aim": {
+    "relativeTurret": 0.9064253830968774,
+    "expectedRelativeTurret": 0.9064253832066533,
+    "angle": 0.8602850759172966,
+    "heading": -0.04614030717958073,
+    "turret": 0.9064253830968774
+  },
+  "crossing": {
+    "x": 1322.7308577024166,
+    "y": 833.1435363375916,
+    "heading": 1.51366469282042,
+    "turret": -2.1656621937874476,
+    "speed": 0
+  },
+  "mobile": {
+    "portrait": {
+      "width": 414,
+      "height": 860,
+      "dpr": 2,
+      "zoom": 0.7961538461538461
+    },
+    "landscape": {
+      "width": 860,
+      "height": 414,
+      "dpr": 2,
+      "zoom": 1
+    },
+    "simultaneousDistance": 50.11233617117013,
+    "simultaneousTurretChange": -0.963390323367614,
+    "firedOnTap": 1,
+    "dragShots": 0,
+    "cancelledDriveStopped": true,
+    "statePreservedOnResize": true
+  },
+  "pageErrors": []
+}

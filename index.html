@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="application-name" content="Iron Salvo">
+  <meta name="theme-color" content="#182018">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <title>Iron Salvo</title>
+</head>
+<body>
+  <canvas id="field" aria-label="Scrolling battlefield"></canvas>
+  <header class="hud">
+    <h1>Iron Salvo</h1>
+    <div class="camera">
+      <label for="camera">Camera</label>
+      <select id="camera">
+        <option value="north">North-up</option>
+        <option value="hull">Hull-heading-up</option>
+      </select>
+    </div>
+  </header>
+  <div class="stick" id="drive" aria-label="Drive and steer" role="group"><span></span><small>Drive</small></div>
+  <div class="stick" id="aim" aria-label="Aim or tap center to fire" role="group"><span></span><small>Aim · tap to fire</small></div>
+  <footer class="controls">WASD / arrows to drive · Mouse to aim · Click to fire</footer>
+  <p id="status" role="status">Loading battlefield…</p>
+  <script src="config.js" defer></script>
+  <script src="maps/catalog.js" defer></script>
+  <script src="maps/river-farms.js" defer></script>
+  <script src="battlefield.js" defer></script>
+  <script src="terrain-chunks.js" defer></script>
+  <script src="game.js" defer></script>
+</body>
+</html>

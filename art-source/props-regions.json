@@ -1,0 +1,14 @@
+[
+  {"name":"oak", "x":5, "y":19, "width":351, "height":326},
+  {"name":"gold-tree", "x":379, "y":17, "width":335, "height":322},
+  {"name":"conifer", "x":747, "y":15, "width":310, "height":334},
+  {"name":"shrub", "x":1093, "y":76, "width":347, "height":229},
+  {"name":"house", "x":0, "y":382, "width":351, "height":314},
+  {"name":"barn", "x":372, "y":415, "width":347, "height":270},
+  {"name":"shed", "x":776, "y":443, "width":248, "height":241},
+  {"name":"bridge", "x":1078, "y":458, "width":370, "height":189},
+  {"name":"rocks", "x":21, "y":805, "width":309, "height":205},
+  {"name":"fence", "x":370, "y":838, "width":349, "height":127},
+  {"name":"tuft", "x":737, "y":783, "width":337, "height":222},
+  {"name":"reeds", "x":1104, "y":744, "width":329, "height":305}
+]
