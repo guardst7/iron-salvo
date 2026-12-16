@@ -4,7 +4,9 @@
 
 **Handoff state:** River Farms now blends firm-ground and grass handling under the tank's tracks. Desktop Brave verified the handling difference, mixed-surface transitions, and the existing visual, contact, and barn scenarios.
 
-**Installable release.** The Pages workflow builds a runtime-only release. Offline startup and updates reuse Blackwater Bay's verified-file cache strategy. Iron Salvo applies a waiting update through **Update and restart**, which suits the open battlefield. Touch driving, aiming, tap-to-fire, and orientation changes passed emulated checks in Brave. [Usage and workflow](README.md#install-play-offline-and-update) · [Local evidence](evidence/pwa/browser-results.json)
+**Installable release.** GitHub Pages first published commit `04b4a6c` and updates automatically on pushes to `main`. Brave confirmed the public build was installable and relaunched it offline. Offline startup and updates reuse Blackwater Bay's verified-file cache strategy. Iron Salvo applies a waiting update through **Update and restart**. Touch driving, aiming, tap-to-fire, and orientation changes passed emulated checks in Brave. Physical handset installation remains unverified. [Play Iron Salvo](https://guardst7.github.io/iron-salvo/) · [Hosted evidence](evidence/pwa/hosted/browser-results.json) · [Local evidence](evidence/pwa/browser-results.json)
+
+**Windows install check.** Iron Salvo is installed with a verified desktop shortcut in its own Brave profile. The original Brave profile offered to open the Iron Salvo URL in Open Foto Touch and was left as configured. [Task record](TASK.md#desktop-installation-in-brave)
 
 **Two-track trails.** River Farms has three paired-rut routes sized from the red and green tractors. Desktop Brave verified the new surfaces and scenery placement. The owner approved the current appearance and deferred making the ruts messier to a later tuning pass. [Design and locations](docs/TERRAIN.md#two-track-trail-rollout) · [Spawn screenshot](evidence/farm-trail-rollout/verified/desktop-north.png) · [Rollout measurements](evidence/farm-trail-rollout/verified/browser-results.json)
 

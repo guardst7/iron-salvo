@@ -1,8 +1,14 @@
 # Iron Salvo — Current Task Record
 
+## Desktop installation in Brave
+
+- The owner reported that the in-game install button only showed browser-menu instructions. The existing Brave profile offered **Open in Open Foto Touch** for Iron Salvo's URL and did not offer Iron Salvo installation there. This Brave build does not expose `navigator.install()`.
+- In a separate Brave profile, the live site's button opened the native installation dialog. **Add desktop shortcut** was selected before confirming. Brave reported success, the game opened in a standalone window, and Windows created `Iron Salvo.lnk` targeting the installed app in that separate profile. The original profile and Open Foto Touch were preserved.
+- The site labels the control **Install app** when the browser provides a native installation method. Otherwise it offers **Install help** with instructions for the current device. No changes to the existing app identity or offline release scope.
+
 ## Installable Iron Salvo and GitHub Pages release
 
-**Status:** Owner authorized an installable offline release, touch joysticks, Blackwater Bay-style updates, and publication from pushes to the Iron Salvo repository. The existing left drive and right aim/fire controls stay available in portrait and landscape. Verify touch movement and aim, service worker scope under `/iron-salvo/`, a complete offline cold launch, and an update between two releases. Build and publish only the runtime, then verify the public Pages release. [Design baseline](DESIGN.md)
+**Outcome:** SUCCESS for the deployed release and desktop Brave verification. GitHub Actions published commit `04b4a6c` from `main` at [Iron Salvo](https://guardst7.github.io/iron-salvo/). Brave confirmed the published release, found no browser installability errors, and relaunched it offline. [Deployment](https://github.com/guardst7/iron-salvo/actions/runs/49811581064) · [Hosted verification](evidence/pwa/hosted/browser-results.json)
 
 - Desktop Brave verified both touch layouts with emulated input, the install button's prompt wiring and menu fallback, a cold offline launch, and the verified update between two builds. Switching orientation preserved the tank state. The open game kept the current release until the player chose to restart. Physical handset installation remains unverified. [Local browser evidence](evidence/pwa/browser-results.json)
 

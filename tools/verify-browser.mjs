@@ -289,6 +289,7 @@ verification: try {
   if (hosted) {
     stage = 'public release and offline readiness';
     observations.release = await evaluate(`document.querySelector('meta[name="iron-salvo-release"]')?.content`);
+    observations.nativeInstallApi = await evaluate(`typeof navigator.install === 'function'`);
     assert.match(observations.release, /^[0-9a-f]{40}$/);
     if (process.env.IRON_SALVO_RELEASE) assert.equal(observations.release, process.env.IRON_SALVO_RELEASE);
     await until(() => evaluate(`document.querySelector('[data-app-status]').textContent === 'Ready to play offline.'`), 'complete deployed offline release', 150000);
@@ -326,6 +327,7 @@ verification: try {
       id: '/iron-salvo/', manifestStart: '/iron-salvo/', scope: '/iron-salvo/', display: 'standalone', files: undefined,
     });
     assert(observations.install.files >= 100);
+    observations.install.nativeInstallApi = await evaluate(`typeof navigator.install === 'function'`);
     const installCenter = await evaluate(`(() => { const rect = document.querySelector('[data-install-app]').getBoundingClientRect();
       return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }; })()`);
     // Use the app's real click handler with a synthetic prompt to avoid installing on the host OS.
@@ -337,8 +339,11 @@ verification: try {
     })()`);
     await installClick();
     assert.equal(await evaluate('window.promptCalls'), 1);
-    await installClick();
-    assert.equal(await evaluate(`document.querySelector('[data-install-help]').hidden`), false);
+    if (!observations.install.nativeInstallApi) {
+      assert.equal(await evaluate(`document.querySelector('[data-install-app]').textContent`), 'Install help');
+      await installClick();
+      assert.equal(await evaluate(`document.querySelector('[data-install-help]').hidden`), false);
+    }
     observations.install.promptWiring = true;
 
     stage = 'cold launch with the origin unavailable';

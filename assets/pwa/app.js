@@ -12,15 +12,21 @@
   let registration;
   let controller = worker.controller;
   let installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let installPending = false;
   let updateRequested = false;
   let reloadReady = false;
   let lastCheck = 0;
   let checkPending = false;
   let preparationFailed = false;
+  const canRequestInstall = typeof navigator.install === 'function';
+  const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 
   function render() {
     panel.hidden = false;
     install.hidden = installed;
+    install.disabled = installPending;
+    install.textContent = prompt || canRequestInstall ? 'Install app' : 'Install help';
     update.hidden = !(reloadReady || registration?.waiting && controller);
     update.disabled = updateRequested;
     const message = updateRequested ? 'Opening the update…'
@@ -53,29 +59,46 @@
   }
 
   function showInstallHelp() {
-    help.textContent = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-      navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1
-      ? 'In Safari, use Share → Add to Home Screen.'
-      : 'Open the browser menu and look for Install app or Add to Home Screen.';
+    help.textContent = isAppleMobile ? 'In Safari, use Share → Add to Home Screen.'
+      : matchMedia('(pointer: coarse)').matches ? 'Use your browser menu to install or add Iron Salvo to the home screen.'
+      : 'Look for Install Iron Salvo in the address bar or under Save and share. If the browser offers to open another app, try a separate browser profile.';
     help.hidden = false;
+  }
+
+  function markInstalled() {
+    installed = true;
+    prompt = undefined;
+    help.hidden = true;
+    render();
   }
 
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
     prompt = event;
-  });
-  window.addEventListener('appinstalled', () => {
-    installed = true;
-    prompt = undefined;
     help.hidden = true;
     render();
   });
+  window.addEventListener('appinstalled', markInstalled);
   install.addEventListener('click', async () => {
+    if (installPending) return;
     const current = prompt;
-    if (!current) return showInstallHelp();
     prompt = undefined;
     help.hidden = true;
-    try { await current.prompt(); } catch { showInstallHelp(); }
+    installPending = true;
+    install.disabled = true;
+    try {
+      if (current) await current.prompt();
+      else if (canRequestInstall) {
+        await navigator.install();
+        markInstalled();
+      }
+      else showInstallHelp();
+    } catch (error) {
+      if (error.name !== 'AbortError') showInstallHelp();
+    } finally {
+      installPending = false;
+      render();
+    }
   });
   update.addEventListener('click', () => {
     if (reloadReady) return location.reload();
