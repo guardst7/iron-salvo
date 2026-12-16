@@ -3,6 +3,8 @@ const assetNames = [
 ];
 
 const worldShadow = { x: .10, y: .12 };
+const laneWidth = 29;
+const waterWidth = 157;
 const detailAssets = new Set(['grass', 'dirt', 'bank', 'oak', 'gold-tree', 'conifer', 'shrub', 'rocks', 'tuft', 'reeds']);
 
 async function loadArtwork(extraAssets = []) {
@@ -66,17 +68,53 @@ function shadowSprite(image, width, blur) {
   return { surface, inset, width, height };
 }
 
+function composeTwoTrackTrail({ path, rutSpacing, rutWidth }) {
+  const centerline = new Path2D(path);
+  const curve = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  curve.setAttribute('d', path);
+  const length = curve.getTotalLength();
+  const segments = Math.ceil(length / 7);
+  const ruts = new Path2D();
+  const left = new Path2D(), right = new Path2D();
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (let step = 0; step <= segments; step++) {
+    const distance = length * step / segments;
+    const point = curve.getPointAtLength(distance);
+    const before = curve.getPointAtLength(Math.max(0, distance - 1));
+    const after = curve.getPointAtLength(Math.min(length, distance + 1));
+    const dx = after.x - before.x, dy = after.y - before.y;
+    const scale = rutSpacing / (2 * Math.hypot(dx, dy));
+    const method = step === 0 ? 'moveTo' : 'lineTo';
+    left[method](point.x - dy * scale, point.y + dx * scale);
+    right[method](point.x + dy * scale, point.y - dx * scale);
+    minX = Math.min(minX, point.x);
+    minY = Math.min(minY, point.y);
+    maxX = Math.max(maxX, point.x);
+    maxY = Math.max(maxY, point.y);
+  }
+  ruts.addPath(left);
+  ruts.addPath(right);
+  const feather = 1.6;
+  const pad = Math.ceil((rutSpacing + rutWidth) / 2 + 3 * feather);
+  const bounds = [Math.floor(minX - pad), Math.floor(minY - pad), Math.ceil(maxX + pad), Math.ceil(maxY + pad)];
+  return { centerline, ruts, bounds, rutWidth, feather };
+}
+
 function composeBattlefield(art, map, crossingAngle) {
+  const roadWidth = map.road?.width ?? 65;
   const bridge = map.bridge && { ...map.bridge, angle: crossingAngle ?? map.bridge.angle };
   const crossing = bridge && map.road?.approach ? crossingRoad(bridge, map.road) : null;
   const mainRoad = crossing?.path ?? new Path2D(map.road?.path);
   const river = new Path2D(map.waterway?.path);
   const lanes = new Path2D(map.lanes?.path);
   if (map.lanes?.extensions) lanes.addPath(new Path2D(map.lanes.extensions));
+  const trails = (map.twoTrackTrails ?? []).map(composeTwoTrackTrail);
+  const laneClearance = new Path2D(lanes);
+  for (const trail of trails) laneClearance.addPath(trail.centerline);
   const yard = new Path2D(map.yard?.path);
   const surfaces = (map.surfaces ?? []).map(surface => ({ ...surface, outline: new Path2D(surface.path) }));
   const g = document.createElement('canvas').getContext('2d');
-  const driveRoutes = [[mainRoad, 73], [lanes, 35]];
+  const driveRoutes = [[mainRoad, Math.max(73, roadWidth)], [laneClearance, 35]];
   const patterns = Object.fromEntries([
     ['grass', 463], ['dirt', 210], ['bank', 176], ['water', 430],
   ].map(([key, size]) => [key, g.createPattern(mirroredTile(art[key], size), 'repeat')]));
@@ -295,10 +333,45 @@ function composeBattlefield(art, map, crossingAngle) {
 
   const tintIndex = indexTerrainItems(tints, item => item.r);
   const propIndex = indexTerrainItems(props, item => Math.hypot(item.width / 2, item.height) + 38);
-  const pushableProps = props.filter(prop => prop.pushProfile);
+  const hayBales = [];
+  if (map.rollingHay) {
+    const image = art['hay-bales'];
+    // Keep the original stacked sprite until a bale is disturbed. These
+    // cutouts reuse its individual ends when the stack separates.
+    const ends = [[111, 62], [57, 155], [161, 155]].map(([x, y]) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 108;
+      const paint = canvas.getContext('2d');
+      paint.beginPath();
+      paint.arc(54, 54, 53, 0, Math.PI * 2);
+      paint.clip();
+      paint.drawImage(image, 54 - x, 54 - y);
+      return { image: canvas, x, y };
+    });
+    for (const parent of props.filter(prop => prop.type.id === 'hay-bales')) {
+      const cos = Math.cos(parent.angle), sin = Math.sin(parent.angle);
+      const scale = parent.width / image.naturalWidth;
+      parent.bales = ends.map((end, index) => {
+        const dx = (end.x - image.naturalWidth / 2) * scale;
+        const dy = (end.y - image.naturalHeight * parent.anchor) * scale;
+        return {
+          id: `${parent.id}:bale-${index + 1}`, parent, image: end.image, shadowSurface: end.image,
+          x: parent.x + dx * cos - dy * sin, y: parent.y + dx * sin + dy * cos,
+          width: 108 * scale, height: 108 * scale, angle: parent.angle, anchor: .5,
+          footprint: { radius: 49 * scale }, pushProfile: 'hay-bale',
+        };
+      });
+      hayBales.push(...parent.bales);
+    }
+  }
+  const pushableProps = [...props.filter(prop => prop.pushProfile), ...hayBales];
   const shadows = new Map();
   const ruinShadows = new WeakMap();
   let roadClearance;
+
+  const handling = map.terrainResistance ? createTerrainHandling({
+    mainRoad, lanes, trails, yard, river, map, decks, surfaces, roadWidth, laneWidth, waterWidth,
+  }) : null;
 
   function drawShadow(g, prop) {
     g.save();
@@ -351,20 +424,24 @@ function composeBattlefield(art, map, crossingAngle) {
       if (surface.tint) featheredMaterial(g, surface.outline, surface.tint, bounds, 0, 6);
     }
     if (laneBounds) {
-      featheredMaterial(g, lanes, patterns.dirt, laneBounds, 29, 3.2);
+      featheredMaterial(g, lanes, patterns.dirt, laneBounds, laneWidth, 3.2);
       stroke(g, lanes, '#d7ba8044', 11, 2);
+    }
+    for (const trail of trails) {
+      const bounds = localBounds(trail);
+      if (bounds) featheredMaterial(g, trail.ruts, patterns.dirt, bounds, trail.rutWidth, trail.feather);
     }
     if (riverBounds) {
       featheredMaterial(g, river, patterns.bank, riverBounds, 202, 7);
       stroke(g, river, '#3e5448', 173, 5);
-      featheredMaterial(g, river, patterns.water, riverBounds, 157, 3);
+      featheredMaterial(g, river, patterns.water, riverBounds, waterWidth, 3);
       stroke(g, river, '#1e494c55', 112, 12);
       stroke(g, river, '#7eaba428', 26, 13);
     }
     if (roadBounds) {
-      featheredMaterial(g, mainRoad, patterns.dirt, roadBounds, 65, 4.5);
-      stroke(g, mainRoad, '#b899612a', 49, 3);
-      stroke(g, mainRoad, '#e2c39120', 27, 2);
+      featheredMaterial(g, mainRoad, patterns.dirt, roadBounds, roadWidth, 4.5);
+      stroke(g, mainRoad, '#b899612a', roadWidth - 16, 3);
+      stroke(g, mainRoad, '#e2c39120', roadWidth - 38, 2);
     }
 
     const localProps = propIndex(tile);
@@ -380,7 +457,7 @@ function composeBattlefield(art, map, crossingAngle) {
   }
 
   return {
-    paintGround, crossing, bridge: bridgeProp, placements: props,
+    paintGround, crossing, bridge: bridgeProp, placements: props, hayBales, handling,
     visibleProps: bounds => [
       ...propIndex(bounds).filter(prop => !prop.moving && prop.width >= 35 && !decks.has(prop)),
       ...pushableProps.filter(prop => prop.moving),

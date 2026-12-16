@@ -2,11 +2,19 @@
 
 A top-down tactical tank game inspired by Bolo, using Blackwater Bay as a reference for movement, presentation and installable web application behavior.
 
-**Project status:** All 55 River Farms buildings have solid contact. The starting barn can take progressive damage, catch fire, and open a drivable breach. The red tractor beside it can be shoved, tipped, or destroyed by a cannon hit. Reload the page to reset both. See [TASK.md](TASK.md) for the task record.
+**Project status:** All 55 River Farms buildings take localized damage and can collapse. The two barn types can open a drivable breach. The tractors and carts can be shoved, tipped, or wrecked, and the round hay bales can be scattered by the tank. Reload the page to reset the map. See [TASK.md](TASK.md) for the task record.
+
+The tank accelerates and turns faster on firm ground than on grass. It carries its momentum across a road edge while adjusting to the ground under both tracks. [Terrain design](docs/TERRAIN.md)
 
 ## Launch the demonstration
 
 Open [index.html](index.html) in a modern desktop browser. The page and its assets are ready to run together from the checkout. Use WASD or the arrow keys to drive, move the mouse to aim, and click to fire a demonstration shot. On a touch viewport, use the two overlay sticks and tap the aim stick's center to fire. The camera selector provides north-up and hull-heading-up views.
+
+## Install, play offline, and update
+
+Open the [hosted game](https://guardst7.github.io/iron-salvo/) online. Choose **Install app** to open the browser's install prompt when available. On iPhone or iPad, use **Share → Add to Home Screen** in Safari. Wait for **Ready to play offline** before closing or disconnecting. The game checks for a new complete release when you reopen it, return to it, or reconnect. Choose **Update and restart** when you're ready to reset the current run. A waiting update can also take effect after closing all game windows and reopening.
+
+Pushes to `main` run the [Pages workflow](.github/workflows/pages.yml). It packages the runtime with `node build-site.cjs _site "$GITHUB_SHA"` and publishes it under `/iron-salvo/`. The worker verifies the contents of each file before marking the release ready. For local release verification, set `IRON_SALVO_CHROME` to your Chromium executable and run `node tools/verify-browser.mjs --pwa`. The check serves two builds under `/iron-salvo/` and exercises offline launch, touch controls, and an update.
 
 For reproduction, [tools/prepare-art.ps1](tools/prepare-art.ps1) exports the runtime PNGs from [art-source/](art-source/). The automated Chromium checks use Node.js 22 or newer and an installed Chromium browser. Run `node tools/verify-browser.mjs` from the repository. Set `IRON_SALVO_CHROME` to the local executable if detection needs an override. The output goes to [evidence/](evidence/).
 

@@ -40,6 +40,10 @@ const damageProfiles = {
   'chapel': materialDamage('slate-roof', 'slate-roof-rubble-heavy', { maximum: 175, bump: 3, ram: 16, shell: 32, ignitionChance: .12 }),
   'slate-farmhouse': materialDamage('slate-roof', 'slate-roof-rubble-heavy', { maximum: 150, bump: 4, ram: 19, shell: 28, ignitionChance: .16 }),
   'granary': materialDamage('slate-roof', 'slate-roof-rubble-light', { maximum: 93, bump: 6, ram: 28, shell: 25, ignitionChance: .25 }),
+  'workshop': materialDamage('metal-roof', 'metal-roof-rubble-heavy', { maximum: 125, bump: 5, ram: 23, shell: 28, ignitionChance: .21 }),
+  'machine-shed': materialDamage('metal-roof', 'metal-roof-rubble-light', { maximum: 95, bump: 6, ram: 31, shell: 26, ignitionChance: .24 }),
+  'cabin': materialDamage('wood-roof', 'wood-roof-rubble-heavy', { maximum: 90, bump: 6, ram: 31, shell: 25, ignitionChance: .36 }),
+  'privy': materialDamage('wood-roof', 'wood-roof-rubble-light', { maximum: 47, bump: 8, ram: 34, shell: 22, ignitionChance: .36 }),
   shed: materialDamage('clay-roof', 'clay-roof-rubble-light', {
     maximum: 75, bump: 7, ram: 35, shell: 24, ignitionChance: .32, collapseAt: 12,
   }),

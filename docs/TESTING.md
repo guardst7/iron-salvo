@@ -33,6 +33,10 @@ Status: verification guidance, not a command to implement all tests. Apply only 
 
 Select the smallest adequate evidence set for the current assignment. Avoid building a large test framework for an unvalidated idea. Do not change acceptance tests to hide defects.
 
+## Terrain resistance
+
+Use clear, matched River Farms routes and measured motion. Record the material under each track, elapsed simulation time, world pose, and speed. Keep throttle and starting conditions comparable across road and grass. Test a mixed-surface crossing to catch abrupt speed changes. A change in the HUD reading alone does not verify handling. [First terrain slice and proposed tolerances](TERRAIN.md#first-playable-slice--firm-road-and-grass)
+
 ## Map objects and regressions
 
 For map objects, verify River Farms visual parity first, then verify real hull contact on that map. Match launch settings and camera poses for before-and-after captures. Reuse the browser harness and historical evidence. Use focused geometry checks for hard-to-repeat poses and real driving for gameplay verification. If intentional contact changes an older route, document the change and retain equivalent coverage. A proving ground is optional where it offers a cheaper or more repeatable setup. [Map object plan](MAP-OBJECTS.md) · [Proving-ground examples](PROVING-GROUND.md)

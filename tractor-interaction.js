@@ -15,6 +15,7 @@ const tractorProfiles = {
     wreck: { width: 24, length: 44 },
     art: { tipped: 'farm-wagon-tipped', wreck: 'farm-wagon-wreck', flame: 'barn-flame', smoke: 'barn-smoke' },
   },
+  'hay-bale': { rolling: true, transfer: .98, shellImmune: true },
 };
 
 function createTractorInteraction(placements, art, solidContact, map, refresh) {
@@ -27,6 +28,7 @@ function createTractorInteraction(placements, art, solidContact, map, refresh) {
     tractors.set(prop.id, {
       prop, profile: tractorProfiles[prop.pushProfile], stage: 'upright',
       vx: 0, vy: 0, spin: 0, contactAge: Infinity, tipAge: 0, explosion: null, detonations: 0,
+      rollAngle: 0, rollHeading: 0, tumbleTime: 0, tumbles: 0,
     });
   }
 
@@ -44,23 +46,46 @@ function createTractorInteraction(placements, art, solidContact, map, refresh) {
   function activate(state) {
     const { prop } = state;
     if (prop.moving) return;
-    prop.moving = true;
-    const radius = Math.hypot(prop.width, prop.height) + terrainGutter;
-    refresh([prop.x - radius, prop.y - radius, prop.x + radius, prop.y + radius]);
+    const original = prop.parent ?? prop;
+    original.moving = true;
+    for (const bale of original.bales ?? []) bale.moving = true;
+    const radius = Math.hypot(original.width, original.height) + terrainGutter;
+    refresh([original.x - radius, original.y - radius, original.x + radius, original.y + radius]);
   }
 
-  function move(state, dx, dy, turn, tank) {
+  function move(state, dx, dy, turn, tank, impulse = 0, pushed) {
     const { prop } = state;
     const start = { x: prop.x, y: prop.y, heading: prop.angle };
     const target = { x: start.x + dx, y: start.y + dy, heading: start.heading + turn };
     const blocker = { id: 'player-hull', ...orientedRectangle(tank.x, tank.y, tank.heading, tuning.hullFootprint) };
-    const blocked = solidContact.sweep(start, target, footprint(state), { ignore: prop.id, blocker, bounds });
+    const constraints = { ignore: prop.id, blocker, bounds };
+    let blocked = solidContact.sweep(start, target, footprint(state), constraints);
+    const neighbor = state.profile.rolling && tractors.get(blocked?.fixture);
+    if (neighbor?.profile.rolling && !(pushed?.has(neighbor.prop.id))) {
+      pushed ??= new Set();
+      pushed.add(prop.id);
+      const travel = Math.hypot(dx, dy);
+      if (travel) {
+        const shifted = move(neighbor, dx * .82, dy * .82, 0, tank, impulse * .7, pushed);
+        if (shifted.distance > .005) {
+          const kick = impulse * .37 / travel;
+          neighbor.vx = dx * kick;
+          neighbor.vy = dy * kick;
+          active.add(neighbor);
+          blocked = solidContact.sweep(start, target, footprint(state), constraints);
+        }
+      }
+    }
     const accepted = blocked?.pose ?? target;
     const distance = Math.hypot(accepted.x - start.x, accepted.y - start.y);
     if (distance || accepted.heading !== start.heading) {
       activate(state);
       Object.assign(prop, { x: accepted.x, y: accepted.y, angle: wrap(accepted.heading) });
       solidContact.moveFixture(prop, footprint(state));
+      if (state.profile.rolling && distance) {
+        state.rollAngle += distance / prop.footprint.radius;
+        state.rollHeading = Math.atan2(accepted.y - start.y, accepted.x - start.x);
+      }
     }
     return { blocked, distance };
   }
@@ -80,7 +105,7 @@ function createTractorInteraction(placements, art, solidContact, map, refresh) {
     const newImpact = state.contactAge > .22;
     state.contactAge = 0;
     const tipSpeed = profile.tipSpeed ?? 95;
-    if (newImpact && state.stage === 'upright' && Math.abs(speed) >= tipSpeed && force >= 25) {
+    if (!profile.rolling && newImpact && state.stage === 'upright' && Math.abs(speed) >= tipSpeed && force >= 25) {
       const chance = clamp(.12 + (Math.abs(speed) - tipSpeed) * .006 +
         Math.abs(transverse / speed) * .24 + Math.abs(lever) * .20, 0, .82);
       if (Math.random() < chance) {
@@ -94,12 +119,16 @@ function createTractorInteraction(placements, art, solidContact, map, refresh) {
     const transfer = state.stage === 'wreck' ? .56 : (profile.transfer ?? .82);
     const tangential = transverse * .24;
     const distance = move(state, (nx * force - ny * tangential) * transfer * dt,
-      (ny * force + nx * tangential) * transfer * dt, 0, hit.pose).distance;
+      (ny * force + nx * tangential) * transfer * dt, 0, hit.pose, force).distance;
     if (distance > .005) {
-      const kick = newImpact ? .74 : .48;
+      const kick = profile.rolling ? (newImpact ? .98 : .70) : (newImpact ? .74 : .48);
       state.vx = (nx * force - ny * tangential) * kick;
       state.vy = (ny * force + nx * tangential) * kick;
-      state.spin = clamp((-lever * force + transverse * .45) * .019, -2.4, 2.4);
+      state.spin = profile.rolling ? 0 : clamp((-lever * force + transverse * .45) * .019, -2.4, 2.4);
+      if (profile.rolling && newImpact && force > 75) {
+        state.tumbleTime = .62;
+        state.tumbles++;
+      }
       active.add(state);
       return true;
     }
@@ -109,7 +138,7 @@ function createTractorInteraction(placements, art, solidContact, map, refresh) {
 
   function shell(hit) {
     const state = tractors.get(hit.fixture);
-    if (!state || state.stage === 'wreck') return;
+    if (!state || state.profile.shellImmune || state.stage === 'wreck') return;
     activate(state);
     state.stage = 'wreck';
     state.tipAge = 0;
@@ -125,8 +154,8 @@ function createTractorInteraction(placements, art, solidContact, map, refresh) {
     for (const state of tractors.values()) state.contactAge += dt;
     for (const state of active) {
       if (state.vx || state.vy || state.spin) {
-        const { blocked } = move(state, state.vx * dt, state.vy * dt, state.spin * dt, tank);
-        const drag = Math.exp(-dt * (state.stage === 'upright' ? 4.4 : 6.5));
+        const { blocked } = move(state, state.vx * dt, state.vy * dt, state.spin * dt, tank, Math.hypot(state.vx, state.vy));
+        const drag = Math.exp(-dt * (state.profile.rolling ? 2.8 : state.stage === 'upright' ? 4.4 : 6.5));
         state.vx *= drag;
         state.vy *= drag;
         state.spin *= drag;
@@ -136,12 +165,36 @@ function createTractorInteraction(placements, art, solidContact, map, refresh) {
       }
       state.tipAge = Math.max(0, state.tipAge - dt);
       state.explosion = Math.max(0, state.explosion - dt);
-      if (!state.explosion && !state.tipAge && !state.vx && !state.vy && !state.spin) active.delete(state);
+      state.tumbleTime = Math.max(0, state.tumbleTime - dt);
+      if (!state.explosion && !state.tipAge && !state.tumbleTime && !state.vx && !state.vy && !state.spin) active.delete(state);
     }
   }
 
   function draw(g, prop) {
     const state = tractors.get(prop.id);
+    if (state.profile.rolling) {
+      const blend = Math.min(1, state.rollAngle / 1.18);
+      const turn = state.tumbleTime ? Math.sin(state.tumbleTime / .62 * Math.PI * 2) : 0;
+      const end = 1 - blend + blend * Math.abs(turn) * .75;
+      g.save();
+      g.translate(prop.x, prop.y);
+      const size = prop.width;
+      if (end < 1) {
+        g.save();
+        g.rotate(state.rollHeading);
+        g.scale(1 + Math.sin(state.rollAngle * 2) * .045, 1 - Math.abs(turn) * .2);
+        g.globalAlpha = 1 - end;
+        g.drawImage(art['hay-bale-rolling'], -size / 2, -size / 2, size, size);
+        g.restore();
+      }
+      if (end > 0) {
+        g.rotate(prop.angle + state.rollAngle);
+        g.globalAlpha = end;
+        g.drawImage(prop.image, -size / 2, -size / 2, size, size);
+      }
+      g.restore();
+      return;
+    }
     const squash = 1 - .27 * Math.sin(Math.PI * state.tipAge / .24);
     drawProp(g, prop, squash);
   }
@@ -171,8 +224,11 @@ function createTractorInteraction(placements, art, solidContact, map, refresh) {
 
   return {
     push, shell, update, draw, drawEffects,
-    inspect: () => Array.from(tractors.values(), ({ prop, stage, explosion, tipAge, detonations, vx, vy, spin }) => ({
+    inspect: () => Array.from(tractors.values()).filter(item => !item.profile.rolling).map(({ prop, stage, explosion, tipAge, detonations, vx, vy, spin }) => ({
       id: prop.id, x: prop.x, y: prop.y, angle: prop.angle, stage, explosion, tipAge, detonations, vx, vy, spin,
+    })),
+    inspectHay: () => Array.from(tractors.values()).filter(item => item.profile.rolling).map(({ prop, rollAngle, tumbleTime, tumbles, vx, vy }) => ({
+      id: prop.id, stack: prop.parent.id, x: prop.x, y: prop.y, rollAngle, tumbleTime, tumbles, vx, vy, radius: prop.footprint.radius,
     })),
   };
 }

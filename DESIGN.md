@@ -51,6 +51,10 @@ For map objects, the owner set the order. Build a shared way to define object ty
 
 The owner is exploring a **French countryside after D-Day, WWII-era** setting: working farms, villages, field roads and rutted tracks, crops (corn is a requested example), trees, barns, farm machinery, metal windmill, water tower, possible wildlife/livestock. This is the preferred direction to design toward, not final historical dates, factions, equipment roster, region, exact artwork style or release scope. Later possible enemies include tanks, pillboxes, infantry and trenches; one possible mission is crossing a map to attack a fortified objective. These are brainstorming items requiring a separate gameplay design and assignment, not permission to implement them now.
 
+The owner identified terrain resistance as a gameplay priority. Road and field choices should affect how the tank accelerates, turns, and maintains speed. The first proposed comparison uses the existing road and grass in River Farms. Crops can later add resistance over the underlying soil, and fences can use the object contact system. [Terrain design and verification plan](docs/TERRAIN.md#first-playable-slice--firm-road-and-grass)
+
+The owner selected the existing tractors as the scale reference for paired tire tracks. River Farms uses the tractor dimensions on three existing routes, including one visible at spawn and another just across the first bridge. [Two-track trail design and rollout](docs/TERRAIN.md#two-track-trail-rollout)
+
 The supporting notes propose ways to realize this vision, including a shared world simulation, mud handling, visible track marks, and an enemy-free proving ground. The roadmap offers one possible sequence. Each playable slice and its acceptance criteria are chosen in TASK when the owner assigns work. [World simulation](docs/WORLD-SIMULATION.md) · [Terrain](docs/TERRAIN.md) · [Destruction](docs/DESTRUCTION.md) · [Proving ground](docs/PROVING-GROUND.md) · [Roadmap](docs/ROADMAP.md)
 
 ## 3. Technical interpretation of established requirements
@@ -113,7 +117,7 @@ The earlier dedicated portrait control panel has been superseded by overlay cont
 - Task 001 exercised the native image-generation tool and produced reusable artwork and a local renderer for feasibility assessment. See TASK.md for verification and acceptance status.
 - Task 001 inspected Blackwater Bay and recorded specific code adaptations. Production reuse beyond the demonstration remains to be assessed against the relevant scope.
 - Reported browser motion/cache checks exist; physical phone performance, offline installation and production runtime performance remain unverified. Do not infer these from emulated touch.
-- River Farms now has a large explorable world, but terrain and props remain visual scenery in the reviewed source. Direct tests for world simulation, collision, support, damage and terrain state do not yet exist.
+- River Farms has verified collision, damage, and movement of selected objects. Terrain-dependent handling, water support, and changes to the ground await their own implementation and verification. [Task record](TASK.md)
 - The final art style and graphical quality acceptance decision remain with the owner.
 
 These gaps are not permission to change the project direction. Use direct, bounded evidence when the corresponding work is authorized.

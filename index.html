@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="application-name" content="Iron Salvo">
   <meta name="theme-color" content="#182018">
-  <link rel="icon" href="data:,">
+  <meta name="iron-salvo-release" content="">
+  <link rel="icon" href="assets/pwa/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/pwa/icon-180.png">
+  <link rel="manifest" href="assets/pwa/manifest.webmanifest">
   <link rel="stylesheet" href="style.css">
   <title>Iron Salvo</title>
 </head>
@@ -21,14 +24,22 @@
       </select>
     </div>
   </header>
+  <aside class="app-panel" aria-label="App installation and updates" hidden>
+    <button type="button" data-install-app>Install app</button>
+    <button type="button" data-update-app hidden>Update and restart</button>
+    <span role="status" data-app-status></span>
+    <span role="status" data-install-help hidden></span>
+  </aside>
   <div class="stick" id="drive" aria-label="Drive and steer" role="group"><span></span><small>Drive</small></div>
   <div class="stick" id="aim" aria-label="Aim or tap center to fire" role="group"><span></span><small>Aim · tap to fire</small></div>
   <footer class="controls">WASD / arrows to drive · Mouse to aim · Click to fire</footer>
   <p id="status" role="status">Loading battlefield…</p>
+  <script src="assets/pwa/app.js" defer></script>
   <script src="config.js" defer></script>
   <script src="maps/catalog.js" defer></script>
   <script src="maps/river-farms.js" defer></script>
   <script src="map-objects.js" defer></script>
+  <script src="terrain-handling.js" defer></script>
   <script src="battlefield.js" defer></script>
   <script src="terrain-chunks.js" defer></script>
   <script src="solid-contact.js" defer></script>

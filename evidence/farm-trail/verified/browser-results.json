@@ -1,0 +1,5049 @@
+{
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "start": {
+    "tank": {
+      "x": 1100,
+      "y": 930,
+      "heading": -0.35999999999999943,
+      "turret": 0.68,
+      "speed": 0
+    },
+    "camera": {
+      "x": 1100,
+      "y": 930,
+      "angle": 0,
+      "cos": 1,
+      "sin": 0,
+      "mode": "north"
+    },
+    "view": {
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "zoom": 1
+    },
+    "startupMs": 5437.70000000298,
+    "shotCount": 0,
+    "lastShot": null,
+    "canvas": {
+      "width": 1280,
+      "height": 800
+    },
+    "tankScreen": {
+      "x": 640,
+      "y": 400
+    },
+    "hullTip": {
+      "x": 622.3862883362456,
+      "y": 353.2051588161032
+    },
+    "fixedWorldPoint": {
+      "x": 480,
+      "y": 170
+    },
+    "map": {
+      "id": "river-farms",
+      "width": 13000,
+      "height": 10000,
+      "left": -3400,
+      "top": -2800
+    },
+    "terrain": {
+      "initialChunks": 49,
+      "backgroundBuilds": 0,
+      "visibleMisses": 0,
+      "resizeBuilds": 0,
+      "evictions": 0,
+      "peakChunks": 49,
+      "maxBakeMs": 69.70000000298023,
+      "cachedChunks": 49,
+      "targetChunks": 49,
+      "buffered": true,
+      "rasterBytes": 36900864
+    },
+    "groundHandling": {
+      "firmSamples": 3,
+      "roadSamples": 3,
+      "speed": 0.8783018867924528,
+      "acceleration": 0.81,
+      "braking": 0.95,
+      "turn": 0.925
+    },
+    "simulationTime": 0.01658399999999983,
+    "contactFixture": null,
+    "damage": [
+      {
+        "id": "house:842:652:0",
+        "integrity": 125,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "starting-farm-barn",
+        "integrity": 100,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "privy:785:735:0",
+        "integrity": 47,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "slate-farmhouse:1738:620:0",
+        "integrity": 150,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "machine-shed:1970:675:0",
+        "integrity": 95,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "cabin:1230:1110:0",
+        "integrity": 90,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "red-barn:795:1292:0",
+        "integrity": 100,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "town-cottage:660:1350:0",
+        "integrity": 105,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "store:3450:684:0",
+        "integrity": 130,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "inn:3655:676:0",
+        "integrity": 150,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "market-shed:3800:710:0",
+        "integrity": 65,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "town-cottage:3530:969:0",
+        "integrity": 105,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "house:3790:940:0",
+        "integrity": 125,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "privy:3670:1011:0",
+        "integrity": 47,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "workshop:4085:965:0",
+        "integrity": 125,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "slate-farmhouse:4125:671:0",
+        "integrity": 150,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "machine-shed:6230:2990:0",
+        "integrity": 95,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "granary:6415:2945:0",
+        "integrity": 93,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "shed:6725:3150:0",
+        "integrity": 75,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "slate-farmhouse:3220:4220:0",
+        "integrity": 150,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "red-barn:3410:4245:0",
+        "integrity": 100,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "granary:3540:4290:0",
+        "integrity": 93,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "machine-shed:4060:4745:0",
+        "integrity": 95,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "house:4240:4775:0",
+        "integrity": 125,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "privy:4310:4855:0",
+        "integrity": 47,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "town-cottage:1530:4070:0",
+        "integrity": 105,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "south-farm-barn",
+        "integrity": 100,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "cabin:7600:5240:0",
+        "integrity": 90,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "workshop:8010:5300:0",
+        "integrity": 125,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "market-shed:8080:5125:0",
+        "integrity": 65,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "slate-farmhouse:8430:6090:0",
+        "integrity": 150,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "machine-shed:8545:6160:0",
+        "integrity": 95,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "slate-farmhouse:-2020:708:0",
+        "integrity": 150,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "red-barn:-2325:596:0",
+        "integrity": 100,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "machine-shed:-2290:738:0",
+        "integrity": 95,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "granary:-2160:550:0",
+        "integrity": 93,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "privy:-1980:575:0",
+        "integrity": 47,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "cabin:-2920:-1450:0",
+        "integrity": 90,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "shed:-2990:-1515:0",
+        "integrity": 75,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "privy:-3000:-1400:0",
+        "integrity": 47,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "town-cottage:-2235:1770:0",
+        "integrity": 105,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "lower-west-farm-barn",
+        "integrity": 100,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "store:-500:-1638:0",
+        "integrity": 130,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "inn:-331:-1660:0",
+        "integrity": 150,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "town-cottage:-145:-1647:0",
+        "integrity": 105,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "workshop:235:-1645:0",
+        "integrity": 125,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "shed:309:-1768:0",
+        "integrity": 75,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "market-shed:-505:-1427:0",
+        "integrity": 65,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "house:-282:-1392:0",
+        "integrity": 125,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "chapel:166:-1340:0",
+        "integrity": 175,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "house:515:-1355:0",
+        "integrity": 125,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "privy:-350:-1300:0",
+        "integrity": 47,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "house:2320:-1480:0",
+        "integrity": 125,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "granary:2470:-1410:0",
+        "integrity": 93,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "red-barn:2260:-1305:0",
+        "integrity": 100,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      }
+    ],
+    "tractors": [
+      {
+        "id": "starting-farm-tractor",
+        "x": 1112,
+        "y": 774,
+        "angle": 0.62,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      },
+      {
+        "id": "starting-farm-cart",
+        "x": 884,
+        "y": 1290,
+        "angle": 1.3,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      },
+      {
+        "id": "east-hamlet-cart",
+        "x": 3910,
+        "y": 998,
+        "angle": 1.5,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      },
+      {
+        "id": "quarry-cart",
+        "x": 6380,
+        "y": 3080,
+        "angle": 0.8,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      },
+      {
+        "id": "lower-farm-green-tractor",
+        "x": 3440,
+        "y": 4350,
+        "angle": 1.35,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      },
+      {
+        "id": "west-farm-green-tractor",
+        "x": -2115,
+        "y": 832,
+        "angle": -0.84,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      },
+      {
+        "id": "west-farm-red-tractor",
+        "x": -2445,
+        "y": 550,
+        "angle": 1.2,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      },
+      {
+        "id": "west-farm-cart",
+        "x": -1980,
+        "y": 829,
+        "angle": 0.95,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      },
+      {
+        "id": "lower-west-farm-cart",
+        "x": -2100,
+        "y": 1810,
+        "angle": 1.7,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      },
+      {
+        "id": "north-village-cart",
+        "x": 345,
+        "y": -1762,
+        "angle": 0.8,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      },
+      {
+        "id": "east-farm-green-tractor",
+        "x": 2360,
+        "y": -1360,
+        "angle": 1.3,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      }
+    ],
+    "hayBales": [
+      {
+        "id": "hay-bales:1167:716:0:bale-1",
+        "stack": "hay-bales:1167:716:0",
+        "x": 1168.8466251446985,
+        "y": 707.7826125838642,
+        "rollAngle": 0,
+        "tumbleTime": 0,
+        "tumbles": 0,
+        "vx": 0,
+        "vy": 0,
+        "radius": 8.686363636363637
+      },
+      {
+        "id": "hay-bales:1167:716:0:bale-2",
+        "stack": "hay-bales:1167:716:0",
+        "x": 1156.1893802550287,
+        "y": 722.0385392528449,
+        "rollAngle": 0,
+        "tumbleTime": 0,
+        "tumbles": 0,
+        "vx": 0,
+        "vy": 0,
+        "radius": 8.686363636363637
+      },
+      {
+        "id": "hay-bales:1167:716:0:bale-3",
+        "stack": "hay-bales:1167:716:0",
+        "x": 1174.2582440719564,
+        "y": 725.7012792787757,
+        "rollAngle": 0,
+        "tumbleTime": 0,
+        "tumbles": 0,
+        "vx": 0,
+        "vy": 0,
+        "radius": 8.686363636363637
+      },
+      {
+        "id": "hay-bales:4145:4830:0:bale-1",
+        "stack": "hay-bales:4145:4830:0",
+        "x": 4150.505636185961,
+        "y": 4823.065633840732,
+        "rollAngle": 0,
+        "tumbleTime": 0,
+        "tumbles": 0,
+        "vx": 0,
+        "vy": 0,
+        "radius": 9.131818181818183
+      },
+      {
+        "id": "hay-bales:4145:4830:0:bale-2",
+        "stack": "hay-bales:4145:4830:0",
+        "x": 4132.005157572055,
+        "y": 4830.772837575131,
+        "rollAngle": 0,
+        "tumbleTime": 0,
+        "tumbles": 0,
+        "vx": 0,
+        "vy": 0,
+        "radius": 9.131818181818183
+      },
+      {
+        "id": "hay-bales:4145:4830:0:bale-3",
+        "stack": "hay-bales:4145:4830:0",
+        "x": 4147.434709013025,
+        "y": 4842.502450457215,
+        "rollAngle": 0,
+        "tumbleTime": 0,
+        "tumbles": 0,
+        "vx": 0,
+        "vy": 0,
+        "radius": 9.131818181818183
+      },
+      {
+        "id": "hay-bales:-2440:683:0:bale-1",
+        "stack": "hay-bales:-2440:683:0",
+        "x": -2430.0587431701906,
+        "y": 679.3740101893998,
+        "rollAngle": 0,
+        "tumbleTime": 0,
+        "tumbles": 0,
+        "vx": 0,
+        "vy": 0,
+        "radius": 10.913636363636364
+      },
+      {
+        "id": "hay-bales:-2440:683:0:bale-2",
+        "stack": "hay-bales:-2440:683:0",
+        "x": -2453.722837411545,
+        "y": 675.6698686697675,
+        "rollAngle": 0,
+        "tumbleTime": 0,
+        "tumbles": 0,
+        "vx": 0,
+        "vy": 0,
+        "radius": 10.913636363636364
+      },
+      {
+        "id": "hay-bales:-2440:683:0:bale-3",
+        "stack": "hay-bales:-2440:683:0",
+        "x": -2445.329314153303,
+        "y": 697.2592831338084,
+        "rollAngle": 0,
+        "tumbleTime": 0,
+        "tumbles": 0,
+        "vx": 0,
+        "vy": 0,
+        "radius": 10.913636363636364
+      },
+      {
+        "id": "hay-bales:-2280:1960:0:bale-1",
+        "stack": "hay-bales:-2280:1960:0",
+        "x": -2281.921983326119,
+        "y": 1949.3745836867604,
+        "rollAngle": 0,
+        "tumbleTime": 0,
+        "tumbles": 0,
+        "vx": 0,
+        "vy": 0,
+        "radius": 11.136363636363637
+      },
+      {
+        "id": "hay-bales:-2280:1960:0:bale-2",
+        "stack": "hay-bales:-2280:1960:0",
+        "x": -2289.7509259260023,
+        "y": 1972.5278417781624,
+        "rollAngle": 0,
+        "tumbleTime": 0,
+        "tumbles": 0,
+        "vx": 0,
+        "vy": 0,
+        "radius": 11.136363636363637
+      },
+      {
+        "id": "hay-bales:-2280:1960:0:bale-3",
+        "stack": "hay-bales:-2280:1960:0",
+        "x": -2266.5857159043003,
+        "y": 1967.8320212320973,
+        "rollAngle": 0,
+        "tumbleTime": 0,
+        "tumbles": 0,
+        "vx": 0,
+        "vy": 0,
+        "radius": 11.136363636363637
+      },
+      {
+        "id": "hay-bales:2290:-1197:0:bale-1",
+        "stack": "hay-bales:2290:-1197:0",
+        "x": 2299.058740718778,
+        "y": -1196.5443857349144,
+        "rollAngle": 0,
+        "tumbleTime": 0,
+        "tumbles": 0,
+        "vx": 0,
+        "vy": 0,
+        "radius": 9.354545454545455
+      },
+      {
+        "id": "hay-bales:2290:-1197:0:bale-2",
+        "stack": "hay-bales:2290:-1197:0",
+        "x": 2281.61278627832,
+        "y": -1207.367505124946,
+        "rollAngle": 0,
+        "tumbleTime": 0,
+        "tumbles": 0,
+        "vx": 0,
+        "vy": 0,
+        "radius": 9.354545454545455
+      },
+      {
+        "id": "hay-bales:2290:-1197:0:bale-3",
+        "stack": "hay-bales:2290:-1197:0",
+        "x": 2281.033043035538,
+        "y": -1187.521425588195,
+        "rollAngle": 0,
+        "tumbleTime": 0,
+        "tumbles": 0,
+        "vx": 0,
+        "vy": 0,
+        "radius": 9.354545454545455
+      }
+    ]
+  },
+  "placements": {
+    "count": 13259,
+    "sha256": "a566c77fa27666366bdfc6ba250c222e62b64cdc2ad39a0105950b38a18c9102"
+  },
+  "screenshots": {
+    "desktop-north": "a8124dab9a8e76e1a89d8ae0505d1cc8bf21e244c08cce2ce8ec75becbc22ed4",
+    "west-farm": "e9c5ab6dfcfac57cac4e30ccb561a82f4107c7e8bcd9e70637b03127083f3a21",
+    "spur-bend": "d4e5e41935cd3be14a4fb4b32e7ee2c1cd38a55c43633a9efe1da15dd54f9e2c",
+    "spur-junction": "f3b1d818537d39e6563125a3d09f83877f5758f5d0b3380bd15e1c79f1ecffd6"
+  },
+  "centered": {
+    "frames": [
+      {
+        "x": -2321.358339254858,
+        "y": 1333.805924374934,
+        "speed": 2.5470840000001114,
+        "heading": 2.4940015880518125,
+        "t": 0.016700000000000603,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2321.3074778159407,
+        "y": 1333.8731649212993,
+        "speed": 5.0789160000001665,
+        "heading": 2.4940015880518125,
+        "t": 0.033300000000000995,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2321.2300346090447,
+        "y": 1333.9755474660094,
+        "speed": 7.6412520000000566,
+        "heading": 2.4940015880518125,
+        "t": 0.05010000000000048,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2321.128158994156,
+        "y": 1334.110230482303,
+        "speed": 10.173084000000113,
+        "heading": 2.4940015880518125,
+        "t": 0.06670000000000087,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2321.000008925602,
+        "y": 1334.2796492170019,
+        "speed": 12.720167999999948,
+        "heading": 2.4940015880518125,
+        "t": 0.0833999999999997,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2320.8461981119053,
+        "y": 1334.4829923266345,
+        "speed": 15.26725200000006,
+        "heading": 2.4940015880518125,
+        "t": 0.1001000000000003,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2320.6679539701136,
+        "y": 1334.7186371242574,
+        "speed": 17.799084000000114,
+        "heading": 2.4940015880518125,
+        "t": 0.11670000000000069,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2320.4629753232894,
+        "y": 1334.9896258437877,
+        "speed": 20.34616799999995,
+        "heading": 2.4940015880518125,
+        "t": 0.13339999999999952,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2320.232335931323,
+        "y": 1335.2945389382517,
+        "speed": 22.89325200000006,
+        "heading": 2.4940015880518125,
+        "t": 0.15010000000000012,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2319.9777232626284,
+        "y": 1335.631145517204,
+        "speed": 25.425084000000115,
+        "heading": 2.4940015880518125,
+        "t": 0.16670000000000051,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2319.697756243002,
+        "y": 1336.0012714075579,
+        "speed": 27.95691600000017,
+        "heading": 2.4940015880518125,
+        "t": 0.1833000000000009,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2319.3904419299224,
+        "y": 1336.4075513468836,
+        "speed": 30.504000000000005,
+        "heading": 2.4940015880518125,
+        "t": 0.19999999999999973,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2319.0574668717004,
+        "y": 1336.847755661143,
+        "speed": 33.05108400000012,
+        "heading": 2.4940015880518125,
+        "t": 0.21670000000000034,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2318.7011313251705,
+        "y": 1337.3188433328264,
+        "speed": 35.582916000000175,
+        "heading": 2.4940015880518125,
+        "t": 0.23330000000000073,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2318.316988433821,
+        "y": 1337.8266932569836,
+        "speed": 38.13000000000001,
+        "heading": 2.4940015880518125,
+        "t": 0.24999999999999956,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2317.907184797329,
+        "y": 1338.3684675560746,
+        "speed": 40.67708400000012,
+        "heading": 2.4940015880518125,
+        "t": 0.26670000000000016,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2317.4744807238962,
+        "y": 1338.9405170090874,
+        "speed": 43.20891600000018,
+        "heading": 2.4940015880518125,
+        "t": 0.28330000000000055,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2317.013509254277,
+        "y": 1339.5499369180761,
+        "speed": 45.756000000000014,
+        "heading": 2.4940015880518125,
+        "t": 0.2999999999999994,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2316.526877039515,
+        "y": 1340.1932812019986,
+        "speed": 48.303084000000126,
+        "heading": 2.4940015880518125,
+        "t": 0.3167,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2316.017804439179,
+        "y": 1340.8662924363407,
+        "speed": 50.834916000000185,
+        "heading": 2.4940015880518125,
+        "t": 0.3333000000000004,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2315.4800043912896,
+        "y": 1341.5772823301609,
+        "speed": 53.38200000000002,
+        "heading": 2.4940015880518125,
+        "t": 0.3499999999999992,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2314.9200703520364,
+        "y": 1342.3175341108686,
+        "speed": 55.91383200000008,
+        "heading": 2.4940015880518125,
+        "t": 0.3665999999999996,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2314.331102471019,
+        "y": 1343.0961696145864,
+        "speed": 58.46091600000019,
+        "heading": 2.4940015880518125,
+        "t": 0.3833000000000002,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2313.7164738448596,
+        "y": 1343.9087294932378,
+        "speed": 61.008000000000024,
+        "heading": 2.4940015880518125,
+        "t": 0.399999999999999,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2313.0801712787033,
+        "y": 1344.749943055275,
+        "speed": 63.53983200000008,
+        "heading": 2.4940015880518125,
+        "t": 0.4165999999999994,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2312.414374819416,
+        "y": 1345.6301485438244,
+        "speed": 66.08691600000019,
+        "heading": 2.4940015880518125,
+        "t": 0.4333,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2311.7186225754253,
+        "y": 1346.5499565952018,
+        "speed": 68.64925200000008,
+        "heading": 2.4940015880518125,
+        "t": 0.4500999999999995,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2311.0057987453124,
+        "y": 1347.492333862131,
+        "speed": 71.18108400000013,
+        "heading": 2.4940015880518125,
+        "t": 0.4666999999999999,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2310.2676205642674,
+        "y": 1348.4682304404616,
+        "speed": 73.71291600000018,
+        "heading": 2.4940015880518125,
+        "t": 0.4833000000000003,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2309.499334781568,
+        "y": 1349.483930288776,
+        "speed": 76.26,
+        "heading": 2.4940015880518125,
+        "t": 0.4999999999999991,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2308.7053882537266,
+        "y": 1350.5335545120242,
+        "speed": 78.80708400000012,
+        "heading": 2.4940015880518125,
+        "t": 0.5166999999999997,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2307.8908415457786,
+        "y": 1351.6104128716843,
+        "speed": 81.33891600000017,
+        "heading": 2.4940015880518125,
+        "t": 0.5333000000000001,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2307.0457271848095,
+        "y": 1352.7276827048302,
+        "speed": 83.886,
+        "heading": 2.4940015880518125,
+        "t": 0.5499999999999989,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2306.174952078698,
+        "y": 1353.8788769129098,
+        "speed": 86.43308400000011,
+        "heading": 2.4940015880518125,
+        "t": 0.5666999999999995,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2305.2785162274445,
+        "y": 1355.063995495923,
+        "speed": 88.98016799999994,
+        "heading": 2.4940015880518125,
+        "t": 0.5833999999999984,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2304.3620939046077,
+        "y": 1356.2755368718767,
+        "speed": 91.51199999999999,
+        "heading": 2.4940015880518125,
+        "t": 0.5999999999999988,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2303.414490220226,
+        "y": 1357.528301064788,
+        "speed": 94.0590840000001,
+        "heading": 2.4940015880518125,
+        "t": 0.6166999999999994,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2302.447206458472,
+        "y": 1358.807082987107,
+        "speed": 96.59091600000015,
+        "heading": 2.4940015880518125,
+        "t": 0.6332999999999998,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2301.4484349409627,
+        "y": 1360.1274927899156,
+        "speed": 99.13799999999998,
+        "heading": 2.4940015880518125,
+        "t": 0.6499999999999986,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2300.4240026783114,
+        "y": 1361.481826967658,
+        "speed": 101.68508400000009,
+        "heading": 2.4940015880518125,
+        "t": 0.6666999999999992,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2299.373909670518,
+        "y": 1362.870085520334,
+        "speed": 104.23216799999992,
+        "heading": 2.4940015880518125,
+        "t": 0.683399999999998,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2298.3047502938753,
+        "y": 1364.2835504589464,
+        "speed": 106.76399999999997,
+        "heading": 2.4940015880518125,
+        "t": 0.6999999999999984,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2297.203489452954,
+        "y": 1365.7394546215203,
+        "speed": 109.31108400000008,
+        "heading": 2.4940015880518125,
+        "t": 0.716699999999999,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2296.0889055237235,
+        "y": 1367.2129723584687,
+        "speed": 111.3,
+        "heading": 2.4940015880518125,
+        "t": 0.7332999999999994,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2294.9676072334737,
+        "y": 1368.6953667082903,
+        "speed": 111.3,
+        "heading": 2.4940015880518125,
+        "t": 0.7499999999999982,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2293.846308943224,
+        "y": 1370.177761058112,
+        "speed": 111.3,
+        "heading": 2.4940015880518125,
+        "t": 0.7666999999999988,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      },
+      {
+        "x": -2292.7317250139936,
+        "y": 1371.6512787950605,
+        "speed": 111.3,
+        "heading": 2.4940015880518125,
+        "t": 0.7832999999999992,
+        "firm": 0,
+        "road": 0,
+        "contact": null
+      }
+    ],
+    "distance": 47.49518527080025,
+    "speed": 111.3
+  },
+  "offset": {
+    "frames": [
+      {
+        "x": -2327.4840509560713,
+        "y": 1338.9523941379616,
+        "speed": 3.327642000000145,
+        "heading": 2.4940015880518125,
+        "t": 0.016700000000000603,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2327.4176029471632,
+        "y": 1339.0402406582132,
+        "speed": 6.635358000000219,
+        "heading": 2.4940015880518125,
+        "t": 0.033300000000000995,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2327.317230127165,
+        "y": 1339.1729369287189,
+        "speed": 9.963000000000001,
+        "heading": 2.4940015880518125,
+        "t": 0.04999999999999982,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2327.1843341093486,
+        "y": 1339.348629969222,
+        "speed": 13.270716000000075,
+        "heading": 2.4940015880518125,
+        "t": 0.06660000000000021,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2327.015909719462,
+        "y": 1339.5712927219536,
+        "speed": 16.61828399999993,
+        "heading": 2.4940015880518125,
+        "t": 0.0833999999999997,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2326.8163661491667,
+        "y": 1339.8350960860726,
+        "speed": 19.926000000000005,
+        "heading": 2.4940015880518125,
+        "t": 0.10000000000000009,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2326.5820959872917,
+        "y": 1340.1448091814327,
+        "speed": 23.253642000000152,
+        "heading": 2.4940015880518125,
+        "t": 0.11670000000000069,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2326.3143013035374,
+        "y": 1340.4988428311417,
+        "speed": 26.581283999999936,
+        "heading": 2.4940015880518125,
+        "t": 0.13339999999999952,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2326.014985948095,
+        "y": 1340.89454787732,
+        "speed": 29.88900000000001,
+        "heading": 2.4940015880518125,
+        "t": 0.1499999999999999,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2325.682546359983,
+        "y": 1341.3340442819422,
+        "speed": 33.19671600000008,
+        "heading": 2.4940015880518125,
+        "t": 0.1666000000000003,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2325.314579601871,
+        "y": 1341.8205088096156,
+        "speed": 36.52435800000023,
+        "heading": 2.4940015880518125,
+        "t": 0.1833000000000009,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2324.91308832188,
+        "y": 1342.3512938916379,
+        "speed": 39.85200000000001,
+        "heading": 2.4940015880518125,
+        "t": 0.19999999999999973,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2324.4780725200094,
+        "y": 1342.9263995280091,
+        "speed": 43.17964200000016,
+        "heading": 2.4940015880518125,
+        "t": 0.21670000000000034,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2324.0095321962594,
+        "y": 1343.5458257187292,
+        "speed": 46.50728399999994,
+        "heading": 2.4940015880518125,
+        "t": 0.23339999999999916,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2323.5106732705217,
+        "y": 1344.2053341290266,
+        "speed": 49.81500000000001,
+        "heading": 2.4940015880518125,
+        "t": 0.24999999999999956,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2322.975284648653,
+        "y": 1344.9131360359036,
+        "speed": 53.14264200000016,
+        "heading": 2.4940015880518125,
+        "t": 0.26670000000000016,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2322.4063715049056,
+        "y": 1345.6652584971293,
+        "speed": 56.47028399999994,
+        "heading": 2.4940015880518125,
+        "t": 0.283399999999999,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2321.8077407940204,
+        "y": 1346.456668589486,
+        "speed": 59.77800000000001,
+        "heading": 2.4940015880518125,
+        "t": 0.2999999999999994,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2321.1719793521543,
+        "y": 1347.2971667668685,
+        "speed": 63.10564200000016,
+        "heading": 2.4940015880518125,
+        "t": 0.3167,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2320.5069006323606,
+        "y": 1348.1764233794768,
+        "speed": 66.41335800000023,
+        "heading": 2.4940015880518125,
+        "t": 0.3333000000000004,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2319.804290892376,
+        "y": 1349.1052972730158,
+        "speed": 69.74100000000001,
+        "heading": 2.4940015880518125,
+        "t": 0.3499999999999992,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2319.0681566305116,
+        "y": 1350.078491720904,
+        "speed": 73.06864200000015,
+        "heading": 2.4940015880518125,
+        "t": 0.3666999999999998,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2318.3033061255705,
+        "y": 1351.0896500155718,
+        "speed": 76.37635800000022,
+        "heading": 2.4940015880518125,
+        "t": 0.3833000000000002,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2317.5053313879607,
+        "y": 1352.1445996686832,
+        "speed": 79.68407399999994,
+        "heading": 2.4940015880518125,
+        "t": 0.3998999999999988,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2316.6638152816563,
+        "y": 1353.257112487187,
+        "speed": 83.03164200000016,
+        "heading": 2.4940015880518125,
+        "t": 0.41670000000000007,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2315.799192991568,
+        "y": 1354.4001724639143,
+        "speed": 86.33935800000023,
+        "heading": 2.4940015880518125,
+        "t": 0.43330000000000046,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2314.8958376115875,
+        "y": 1355.5944388984647,
+        "speed": 89.66700000000002,
+        "heading": 2.4940015880518125,
+        "t": 0.4499999999999993,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2313.9647673125905,
+        "y": 1356.8253453954435,
+        "speed": 92.97471600000009,
+        "heading": 2.4940015880518125,
+        "t": 0.4665999999999997,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2312.9945636344914,
+        "y": 1358.1079875461508,
+        "speed": 96.30235800000023,
+        "heading": 2.4940015880518125,
+        "t": 0.4833000000000003,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2311.9908354345134,
+        "y": 1359.4349502512066,
+        "speed": 99.63000000000001,
+        "heading": 2.4940015880518125,
+        "t": 0.4999999999999991,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2310.959993350369,
+        "y": 1360.797758430245,
+        "speed": 102.93771600000008,
+        "heading": 2.4940015880518125,
+        "t": 0.5165999999999995,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2309.8894168522725,
+        "y": 1362.2130968514577,
+        "speed": 106.26535800000022,
+        "heading": 2.4940015880518125,
+        "t": 0.5333000000000001,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2308.7853158322964,
+        "y": 1363.6727558270193,
+        "speed": 109.593,
+        "heading": 2.4940015880518125,
+        "t": 0.5499999999999989,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2307.647690290441,
+        "y": 1365.1767353569298,
+        "speed": 112.92064200000014,
+        "heading": 2.4940015880518125,
+        "t": 0.5666999999999995,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2306.4837526449096,
+        "y": 1366.7155003798355,
+        "speed": 116.22835800000021,
+        "heading": 2.4940015880518125,
+        "t": 0.5832999999999999,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2305.279278804936,
+        "y": 1368.3078556259024,
+        "speed": 119.556,
+        "heading": 2.4940015880518125,
+        "t": 0.5999999999999988,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2304.041280443083,
+        "y": 1369.9445314263185,
+        "speed": 122.88364200000014,
+        "heading": 2.4940015880518125,
+        "t": 0.6166999999999994,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2302.777571012404,
+        "y": 1371.6151981312835,
+        "speed": 126.1913580000002,
+        "heading": 2.4940015880518125,
+        "t": 0.6332999999999998,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2301.4727243524326,
+        "y": 1373.3402496478561,
+        "speed": 129.51899999999998,
+        "heading": 2.4940015880518125,
+        "t": 0.6499999999999986,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2300.1343531705816,
+        "y": 1375.1096217187778,
+        "speed": 132.84664200000012,
+        "heading": 2.4940015880518125,
+        "t": 0.6666999999999992,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2298.7708719547554,
+        "y": 1376.9121901058024,
+        "speed": 136.1543580000002,
+        "heading": 2.4940015880518125,
+        "t": 0.6832999999999996,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2297.365652474786,
+        "y": 1378.7699378928808,
+        "speed": 139.48199999999997,
+        "heading": 2.4940015880518125,
+        "t": 0.6999999999999984,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2295.9587404690956,
+        "y": 1380.6299232563363,
+        "speed": 139.65,
+        "heading": 2.4940015880518125,
+        "t": 0.716699999999999,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2294.5602530861934,
+        "y": 1382.4787709828847,
+        "speed": 139.65,
+        "heading": 2.4940015880518125,
+        "t": 0.7332999999999994,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2293.1533410805027,
+        "y": 1384.33875634634,
+        "speed": 139.65,
+        "heading": 2.4940015880518125,
+        "t": 0.7499999999999982,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2291.7548536976005,
+        "y": 1386.1876040728885,
+        "speed": 139.65,
+        "heading": 2.4940015880518125,
+        "t": 0.7665999999999986,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2290.34794169191,
+        "y": 1388.047589436344,
+        "speed": 139.65,
+        "heading": 2.4940015880518125,
+        "t": 0.7832999999999992,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      }
+    ],
+    "distance": 61.6139082840003,
+    "speed": 139.65
+  },
+  "junction": {
+    "frames": [
+      {
+        "x": -2511.2392128552583,
+        "y": 1215.8857039781196,
+        "speed": 4.108199999999732,
+        "heading": 2.000497875302674,
+        "t": 0.016699999999998827,
+        "firm": 6,
+        "road": 6,
+        "contact": null
+      },
+      {
+        "x": -2511.1144730719507,
+        "y": 1215.9428672121517,
+        "speed": 8.216399999999911,
+        "heading": 2.000497875302674,
+        "t": 0.03339999999999943,
+        "firm": 6,
+        "road": 6,
+        "contact": null
+      },
+      {
+        "x": -2510.928855050248,
+        "y": 1216.0279284984053,
+        "speed": 12.3,
+        "heading": 2.000497875302674,
+        "t": 0.04999999999999982,
+        "firm": 6,
+        "road": 6,
+        "contact": null
+      },
+      {
+        "x": -2510.685514773609,
+        "y": 1216.1394415763828,
+        "speed": 16.124971999999666,
+        "heading": 2.000497875302674,
+        "t": 0.06659999999999844,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2510.380121154862,
+        "y": 1216.27939120943,
+        "speed": 19.996027999999917,
+        "heading": 2.000497875302674,
+        "t": 0.0833999999999997,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2510.0206409194975,
+        "y": 1216.4441265671412,
+        "speed": 23.821,
+        "heading": 2.000497875302674,
+        "t": 0.10000000000000009,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2509.600575342031,
+        "y": 1216.6366257544637,
+        "speed": 27.66901399999975,
+        "heading": 2.000497875302674,
+        "t": 0.11669999999999892,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2509.1253028723677,
+        "y": 1216.8544240437657,
+        "speed": 31.493985999999833,
+        "heading": 2.000497875302674,
+        "t": 0.1332999999999993,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2508.588747517022,
+        "y": 1217.1003058188933,
+        "speed": 35.342,
+        "heading": 2.000497875302674,
+        "t": 0.1499999999999999,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2507.9937723631606,
+        "y": 1217.3729590419591,
+        "speed": 39.19001399999975,
+        "heading": 2.000497875302674,
+        "t": 0.16669999999999874,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2507.3446376798356,
+        "y": 1217.6704314027186,
+        "speed": 43.01498599999983,
+        "heading": 2.000497875302674,
+        "t": 0.18329999999999913,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2506.633172748095,
+        "y": 1217.9964672135895,
+        "speed": 46.863,
+        "heading": 2.000497875302674,
+        "t": 0.19999999999999973,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2505.8682458304716,
+        "y": 1218.3470025059396,
+        "speed": 50.68797199999966,
+        "heading": 2.000497875302674,
+        "t": 0.21659999999999835,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2505.0349813943417,
+        "y": 1218.7288541390749,
+        "speed": 54.55902799999991,
+        "heading": 2.000497875302674,
+        "t": 0.2333999999999996,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2504.1539145179922,
+        "y": 1219.1326117111587,
+        "speed": 58.38399999999999,
+        "heading": 2.000497875302674,
+        "t": 0.25,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2503.215125386707,
+        "y": 1219.5628210749662,
+        "speed": 62.20897199999966,
+        "heading": 2.000497875302674,
+        "t": 0.2665999999999986,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2502.212261100693,
+        "y": 1220.0223935093857,
+        "speed": 66.05698599999982,
+        "heading": 2.000497875302674,
+        "t": 0.2832999999999992,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2501.150977016164,
+        "y": 1220.5087373917436,
+        "speed": 69.90499999999999,
+        "heading": 2.000497875302674,
+        "t": 0.2999999999999998,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2500.038325671217,
+        "y": 1221.0186208270088,
+        "speed": 73.72997199999965,
+        "heading": 2.000497875302674,
+        "t": 0.31659999999999844,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2498.8531473568323,
+        "y": 1221.5617404602028,
+        "speed": 77.6010279999999,
+        "heading": 2.000497875302674,
+        "t": 0.33339999999999925,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2497.632104040112,
+        "y": 1222.1212955838848,
+        "speed": 81.4029579999999,
+        "heading": 2.000497875302674,
+        "t": 0.349899999999999,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2496.3378403998254,
+        "y": 1222.7144046418528,
+        "speed": 85.25097199999965,
+        "heading": 2.000497875302674,
+        "t": 0.36659999999999826,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2494.9851569610228,
+        "y": 1223.3342851477591,
+        "speed": 89.09898599999981,
+        "heading": 2.000497875302674,
+        "t": 0.3832999999999993,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2493.5740537237043,
+        "y": 1223.9809371016038,
+        "speed": 92.94699999999997,
+        "heading": 2.000497875302674,
+        "t": 0.40000000000000036,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2492.10453068787,
+        "y": 1224.6543605033867,
+        "speed": 96.79501399999972,
+        "heading": 2.000497875302674,
+        "t": 0.4166999999999996,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2490.5860849362366,
+        "y": 1225.3502032214337,
+        "speed": 100.61998599999981,
+        "heading": 2.000497875302674,
+        "t": 0.4333,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2489.0000721225233,
+        "y": 1226.077009211022,
+        "speed": 104.46799999999998,
+        "heading": 2.000497875302674,
+        "t": 0.45000000000000107,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2487.3556395102946,
+        "y": 1226.8305866485484,
+        "speed": 108.31601399999973,
+        "heading": 2.000497875302674,
+        "t": 0.46670000000000034,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2485.6633315449994,
+        "y": 1227.6061034380532,
+        "speed": 112.14098599999981,
+        "heading": 2.000497875302674,
+        "t": 0.48330000000000073,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2483.913301324769,
+        "y": 1228.4080720192817,
+        "speed": 115.9659579999999,
+        "heading": 2.000497875302674,
+        "t": 0.4999000000000011,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2482.083064871543,
+        "y": 1229.246795896583,
+        "speed": 119.83701399999973,
+        "heading": 2.000497875302674,
+        "t": 0.5167000000000002,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2480.2168946925863,
+        "y": 1230.1019867575453,
+        "speed": 123.66198599999981,
+        "heading": 2.000497875302674,
+        "t": 0.5333000000000006,
+        "firm": 5,
+        "road": 5,
+        "contact": null
+      },
+      {
+        "x": -2478.285012819222,
+        "y": 1230.9872906495427,
+        "speed": 127.24981399999997,
+        "heading": 2.000497875302674,
+        "t": 0.5500000000000016,
+        "firm": 4,
+        "road": 4,
+        "contact": null
+      },
+      {
+        "x": -2476.3108797741224,
+        "y": 1231.8919565570413,
+        "speed": 130.81615799999966,
+        "heading": 2.000497875302674,
+        "t": 0.5666000000000002,
+        "firm": 4,
+        "road": 4,
+        "contact": null
+      },
+      {
+        "x": -2474.2578380032714,
+        "y": 1232.8327831651416,
+        "speed": 134.4254699999999,
+        "heading": 2.000497875302674,
+        "t": 0.583400000000001,
+        "firm": 4,
+        "road": 4,
+        "contact": null
+      },
+      {
+        "x": -2472.175417879217,
+        "y": 1233.7870726928902,
+        "speed": 137.99181399999998,
+        "heading": 2.000497875302674,
+        "t": 0.6000000000000014,
+        "firm": 4,
+        "road": 4,
+        "contact": null
+      },
+      {
+        "x": -2470.039178428497,
+        "y": 1234.7660254570503,
+        "speed": 141.55815799999965,
+        "heading": 2.000497875302674,
+        "t": 0.6166,
+        "firm": 4,
+        "road": 4,
+        "contact": null
+      },
+      {
+        "x": -2467.835600360045,
+        "y": 1235.7758368058794,
+        "speed": 145.1459859999998,
+        "heading": 2.000497875302674,
+        "t": 0.6333000000000011,
+        "firm": 4,
+        "road": 4,
+        "contact": null
+      },
+      {
+        "x": -2465.5913980431815,
+        "y": 1236.8042646165761,
+        "speed": 148.71232999999987,
+        "heading": 2.000497875302674,
+        "t": 0.6499000000000015,
+        "firm": 4,
+        "road": 4,
+        "contact": null
+      },
+      {
+        "x": -2463.3142363711127,
+        "y": 1237.8477963763514,
+        "speed": 149.1,
+        "heading": 2.000497875302674,
+        "t": 0.6667000000000005,
+        "firm": 4,
+        "road": 4,
+        "contact": null
+      },
+      {
+        "x": -2461.064183766568,
+        "y": 1238.8789051389865,
+        "speed": 149.1,
+        "heading": 2.000497875302674,
+        "t": 0.6833000000000009,
+        "firm": 4,
+        "road": 4,
+        "contact": null
+      },
+      {
+        "x": -2458.8005766282613,
+        "y": 1239.9162254001917,
+        "speed": 149.1,
+        "heading": 2.000497875302674,
+        "t": 0.700000000000002,
+        "firm": 4,
+        "road": 4,
+        "contact": null
+      },
+      {
+        "x": -2456.550524023717,
+        "y": 1240.9473341628268,
+        "speed": 149.1,
+        "heading": 2.000497875302674,
+        "t": 0.7166000000000006,
+        "firm": 4,
+        "road": 4,
+        "contact": null
+      },
+      {
+        "x": -2454.273362351648,
+        "y": 1241.990865922602,
+        "speed": 149.1,
+        "heading": 2.000497875302674,
+        "t": 0.7334000000000014,
+        "firm": 4,
+        "road": 4,
+        "contact": null
+      },
+      {
+        "x": -2452.023309747103,
+        "y": 1243.0219746852372,
+        "speed": 149.1,
+        "heading": 2.000497875302674,
+        "t": 0.7500000000000018,
+        "firm": 4,
+        "road": 4,
+        "contact": null
+      },
+      {
+        "x": -2449.8348507221554,
+        "y": 1244.0248575835012,
+        "speed": 144.15012000000033,
+        "heading": 2.000497875302674,
+        "t": 0.766700000000001,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2447.7274070855046,
+        "y": 1244.9906143823073,
+        "speed": 139.65,
+        "heading": 2.000497875302674,
+        "t": 0.7833000000000014,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2445.6072680052594,
+        "y": 1245.9621889931545,
+        "speed": 139.65,
+        "heading": 2.000497875302674,
+        "t": 0.8000000000000025,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2443.4998243686086,
+        "y": 1246.9279457919606,
+        "speed": 139.65,
+        "heading": 2.000497875302674,
+        "t": 0.8166000000000011,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2441.3796852883634,
+        "y": 1247.8995204028079,
+        "speed": 139.65,
+        "heading": 2.000497875302674,
+        "t": 0.8333000000000022,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2439.259546208118,
+        "y": 1248.8710950136551,
+        "speed": 139.65,
+        "heading": 2.000497875302674,
+        "t": 0.8500000000000032,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2437.1394071278733,
+        "y": 1249.8426696245022,
+        "speed": 139.65,
+        "heading": 2.000497875302674,
+        "t": 0.8667000000000025,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2435.0319634912225,
+        "y": 1250.8084264233082,
+        "speed": 139.65,
+        "heading": 2.000497875302674,
+        "t": 0.8833000000000029,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2432.9118244109773,
+        "y": 1251.7800010341555,
+        "speed": 139.65,
+        "heading": 2.000497875302674,
+        "t": 0.9000000000000039,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2430.8043807743265,
+        "y": 1252.7457578329615,
+        "speed": 139.65,
+        "heading": 2.000497875302674,
+        "t": 0.9166000000000025,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2428.6842416940813,
+        "y": 1253.7173324438088,
+        "speed": 139.65,
+        "heading": 2.000497875302674,
+        "t": 0.9333000000000036,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2426.564102613836,
+        "y": 1254.688907054656,
+        "speed": 139.65,
+        "heading": 2.000497875302674,
+        "t": 0.9500000000000046,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2424.4566589771853,
+        "y": 1255.6546638534621,
+        "speed": 139.65,
+        "heading": 2.000497875302674,
+        "t": 0.9666000000000032,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2422.33651989694,
+        "y": 1256.6262384643094,
+        "speed": 139.65,
+        "heading": 2.000497875302674,
+        "t": 0.9833000000000043,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2420.2163808166947,
+        "y": 1257.5978130751566,
+        "speed": 139.65,
+        "heading": 2.000497875302674,
+        "t": 1.0000000000000053,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2418.09624173645,
+        "y": 1258.5693876860037,
+        "speed": 139.65,
+        "heading": 2.000497875302674,
+        "t": 1.0167000000000046,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2415.988798099799,
+        "y": 1259.5351444848097,
+        "speed": 139.65,
+        "heading": 2.000497875302674,
+        "t": 1.033300000000005,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2413.942488744959,
+        "y": 1260.472885896978,
+        "speed": 134.7869599999998,
+        "heading": 2.000497875302674,
+        "t": 1.050000000000006,
+        "firm": 2,
+        "road": 2,
+        "contact": null
+      },
+      {
+        "x": -2411.9776540762023,
+        "y": 1261.373290731955,
+        "speed": 130.20000000000002,
+        "heading": 2.000497875302674,
+        "t": 1.0666000000000047,
+        "firm": 2,
+        "road": 2,
+        "contact": null
+      },
+      {
+        "x": -2410.000983054019,
+        "y": 1262.279119692444,
+        "speed": 130.20000000000002,
+        "heading": 2.000497875302674,
+        "t": 1.0833000000000057,
+        "firm": 2,
+        "road": 2,
+        "contact": null
+      },
+      {
+        "x": -2408.0361483852616,
+        "y": 1263.1795245274213,
+        "speed": 130.20000000000002,
+        "heading": 2.000497875302674,
+        "t": 1.099900000000006,
+        "firm": 2,
+        "road": 2,
+        "contact": null
+      },
+      {
+        "x": -2406.0594773630783,
+        "y": 1264.0853534879104,
+        "speed": 130.20000000000002,
+        "heading": 2.000497875302674,
+        "t": 1.1166000000000054,
+        "firm": 2,
+        "road": 2,
+        "contact": null
+      },
+      {
+        "x": -2404.082806340895,
+        "y": 1264.9911824483995,
+        "speed": 130.20000000000002,
+        "heading": 2.000497875302674,
+        "t": 1.1333000000000064,
+        "firm": 2,
+        "road": 2,
+        "contact": null
+      },
+      {
+        "x": -2402.1061353187115,
+        "y": 1265.8970114088886,
+        "speed": 130.20000000000002,
+        "heading": 2.000497875302674,
+        "t": 1.1500000000000075,
+        "firm": 2,
+        "road": 2,
+        "contact": null
+      }
+    ],
+    "distance": 120.11509578300122,
+    "speed": 130.20000000000002
+  },
+  "surfaces": [
+    "lane",
+    "lane",
+    "grass",
+    "grass",
+    "lane",
+    "lane",
+    "grass",
+    "grass",
+    "road"
+  ],
+  "hullCamera": {
+    "frames": [
+      {
+        "x": -2327.4836482627215,
+        "y": 1338.9529265122205,
+        "speed": 3.347568000000218,
+        "heading": 2.4940015880518125,
+        "t": 0.016800000000000814,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2327.417000710243,
+        "y": 1339.0410368358362,
+        "speed": 6.655283999999929,
+        "heading": 2.4940015880518125,
+        "t": 0.03339999999999943,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2327.3164271446053,
+        "y": 1339.1739984988828,
+        "speed": 9.982926000000074,
+        "heading": 2.4940015880518125,
+        "t": 0.05010000000000048,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2327.1823290570883,
+        "y": 1339.3512807162783,
+        "speed": 13.310568000000218,
+        "heading": 2.4940015880518125,
+        "t": 0.06680000000000152,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2327.0159097194623,
+        "y": 1339.5712927219536,
+        "speed": 16.618283999999928,
+        "heading": 2.4940015880518125,
+        "t": 0.08340000000000014,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2326.816366149167,
+        "y": 1339.8350960860726,
+        "speed": 19.926000000000002,
+        "heading": 2.4940015880518125,
+        "t": 0.10000000000000053,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2326.582095987292,
+        "y": 1340.1448091814327,
+        "speed": 23.25364200000015,
+        "heading": 2.4940015880518125,
+        "t": 0.11670000000000158,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2326.3124957948476,
+        "y": 1340.5012297748337,
+        "speed": 26.601210000000005,
+        "heading": 2.4940015880518125,
+        "t": 0.13350000000000062,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2326.0129808958345,
+        "y": 1340.8971986243762,
+        "speed": 29.90892600000008,
+        "heading": 2.4940015880518125,
+        "t": 0.150100000000001,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2325.678137168322,
+        "y": 1341.3398733827828,
+        "speed": 33.236568000000226,
+        "heading": 2.4940015880518125,
+        "t": 0.16680000000000206,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2325.3121742604008,
+        "y": 1341.8236887525768,
+        "speed": 36.544283999999934,
+        "heading": 2.4940015880518125,
+        "t": 0.18340000000000067,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2324.9104822347695,
+        "y": 1342.3547392271403,
+        "speed": 39.87192600000008,
+        "heading": 2.4940015880518125,
+        "t": 0.20010000000000172,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2324.4780713179402,
+        "y": 1342.926401117186,
+        "speed": 43.17964200000015,
+        "heading": 2.4940015880518125,
+        "t": 0.2167000000000021,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2324.0095309941903,
+        "y": 1343.5458273079062,
+        "speed": 46.507283999999935,
+        "heading": 2.4940015880518125,
+        "t": 0.23340000000000138,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2323.507466148561,
+        "y": 1344.209574052975,
+        "speed": 49.83492600000008,
+        "heading": 2.4940015880518125,
+        "t": 0.25010000000000243,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2322.975283446584,
+        "y": 1344.9131376250803,
+        "speed": 53.14264200000015,
+        "heading": 2.4940015880518125,
+        "t": 0.2667000000000028,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2322.4063703028364,
+        "y": 1345.665260086306,
+        "speed": 56.470283999999936,
+        "heading": 2.4940015880518125,
+        "t": 0.2834000000000021,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2321.8039326372095,
+        "y": 1346.4617031018806,
+        "speed": 59.79792600000008,
+        "heading": 2.4940015880518125,
+        "t": 0.30010000000000314,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2321.1679704497033,
+        "y": 1347.302466671804,
+        "speed": 63.12556800000023,
+        "heading": 2.4940015880518125,
+        "t": 0.3168000000000042,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2320.5026921863396,
+        "y": 1348.1819870877764,
+        "speed": 66.43328399999994,
+        "heading": 2.4940015880518125,
+        "t": 0.3334000000000028,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2319.7998817007146,
+        "y": 1349.1111263738567,
+        "speed": 69.76092600000008,
+        "heading": 2.4940015880518125,
+        "t": 0.35010000000000385,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2319.0681554284424,
+        "y": 1350.0784933100808,
+        "speed": 73.06864200000015,
+        "heading": 2.4940015880518125,
+        "t": 0.36670000000000424,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2318.2984966446993,
+        "y": 1351.0960083123177,
+        "speed": 76.39628399999994,
+        "heading": 2.4940015880518125,
+        "t": 0.3834000000000035,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2317.500322363519,
+        "y": 1352.1512217687934,
+        "speed": 79.70400000000001,
+        "heading": 2.4940015880518125,
+        "t": 0.4000000000000039,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2316.658604309505,
+        "y": 1353.2640015690151,
+        "speed": 83.05156800000023,
+        "heading": 2.4940015880518125,
+        "t": 0.4168000000000047,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2315.793782475846,
+        "y": 1354.4073253491065,
+        "speed": 86.35928399999995,
+        "heading": 2.4940015880518125,
+        "t": 0.43340000000000334,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2314.8902263502255,
+        "y": 1355.6018571761979,
+        "speed": 89.68692600000008,
+        "heading": 2.4940015880518125,
+        "t": 0.4501000000000044,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2313.9589565076585,
+        "y": 1356.8330274765408,
+        "speed": 92.99464200000016,
+        "heading": 2.4940015880518125,
+        "t": 0.4667000000000048,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2312.98855208392,
+        "y": 1358.1159350197888,
+        "speed": 96.32228399999994,
+        "heading": 2.4940015880518125,
+        "t": 0.48340000000000405,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2311.9846231383017,
+        "y": 1359.443163117386,
+        "speed": 99.64992600000008,
+        "heading": 2.4940015880518125,
+        "t": 0.5001000000000051,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2310.953581510587,
+        "y": 1360.8062350997884,
+        "speed": 102.95764200000015,
+        "heading": 2.4940015880518125,
+        "t": 0.5167000000000055,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2309.88280426685,
+        "y": 1362.2218389135421,
+        "speed": 106.28528399999993,
+        "heading": 2.4940015880518125,
+        "t": 0.5334000000000048,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2308.7853146302273,
+        "y": 1363.6727574161962,
+        "speed": 109.593,
+        "heading": 2.4940015880518125,
+        "t": 0.5500000000000052,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2307.647689088372,
+        "y": 1365.1767369461068,
+        "speed": 112.92064200000014,
+        "heading": 2.4940015880518125,
+        "t": 0.5667000000000062,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2306.4765390246375,
+        "y": 1366.725037030366,
+        "speed": 116.24828399999993,
+        "heading": 2.4940015880518125,
+        "t": 0.5834000000000055,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2305.279277602867,
+        "y": 1368.3078572150794,
+        "speed": 119.556,
+        "heading": 2.4940015880518125,
+        "t": 0.6000000000000059,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2304.0336641294607,
+        "y": 1369.954600451108,
+        "speed": 122.90356800000022,
+        "heading": 2.4940015880518125,
+        "t": 0.6168000000000067,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2302.769755155212,
+        "y": 1371.6255309594371,
+        "speed": 126.21128399999994,
+        "heading": 2.4940015880518125,
+        "t": 0.6334000000000053,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2301.472721948294,
+        "y": 1373.3402528262102,
+        "speed": 129.519,
+        "heading": 2.4940015880518125,
+        "t": 0.6500000000000057,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2300.134350766443,
+        "y": 1375.1096248971319,
+        "speed": 132.84664200000014,
+        "heading": 2.4940015880518125,
+        "t": 0.6667000000000067,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2298.762455062713,
+        "y": 1376.9233175224022,
+        "speed": 136.17428399999991,
+        "heading": 2.4940015880518125,
+        "t": 0.683400000000006,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2297.357034837103,
+        "y": 1378.7813307020217,
+        "speed": 139.50192600000005,
+        "heading": 2.4940015880518125,
+        "t": 0.700100000000007,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2295.958547454201,
+        "y": 1380.6301784285702,
+        "speed": 139.65,
+        "heading": 2.4940015880518125,
+        "t": 0.7167000000000074,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2294.5516354485103,
+        "y": 1382.4901637920254,
+        "speed": 139.65,
+        "heading": 2.4940015880518125,
+        "t": 0.7334000000000067,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2293.153148065608,
+        "y": 1384.339011518574,
+        "speed": 139.65,
+        "heading": 2.4940015880518125,
+        "t": 0.7500000000000071,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2291.7462360599175,
+        "y": 1386.1989968820294,
+        "speed": 139.65,
+        "heading": 2.4940015880518125,
+        "t": 0.7667000000000082,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      },
+      {
+        "x": -2290.339324054227,
+        "y": 1388.0589822454847,
+        "speed": 139.65,
+        "heading": 2.4940015880518125,
+        "t": 0.7834000000000074,
+        "firm": 3,
+        "road": 3,
+        "contact": null
+      }
+    ],
+    "distance": 61.62819323340006,
+    "speed": 139.65
+  },
+  "existing": {
+    "road": {
+      "frames": [
+        {
+          "x": -869.93139306,
+          "y": 1209,
+          "speed": 4.108199999999732,
+          "heading": 1.5707963267948966,
+          "t": 0.01669999999999927,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -869.11098306,
+          "y": 1209,
+          "speed": 16.40819999999973,
+          "heading": 1.5707963267948966,
+          "t": 0.0666999999999991,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -868.76835918,
+          "y": 1209,
+          "speed": 20.516399999999464,
+          "heading": 1.5707963267948966,
+          "t": 0.08339999999999836,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -868.3571283599999,
+          "y": 1209,
+          "speed": 24.624599999999646,
+          "heading": 1.5707963267948966,
+          "t": 0.10009999999999941,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -867.8805722399999,
+          "y": 1209,
+          "speed": 28.708199999999735,
+          "heading": 1.5707963267948966,
+          "t": 0.1166999999999998,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -867.33253836,
+          "y": 1209,
+          "speed": 32.81639999999947,
+          "heading": 1.5707963267948966,
+          "t": 0.13339999999999907,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -866.7158975399999,
+          "y": 1209,
+          "speed": 36.92459999999965,
+          "heading": 1.5707963267948966,
+          "t": 0.15010000000000012,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -866.03064978,
+          "y": 1209,
+          "speed": 41.03279999999938,
+          "heading": 1.5707963267948966,
+          "t": 0.1667999999999994,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -865.2817175399999,
+          "y": 1209,
+          "speed": 45.11639999999947,
+          "heading": 1.5707963267948966,
+          "t": 0.18339999999999979,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -864.4596667199999,
+          "y": 1209,
+          "speed": 49.224599999999654,
+          "heading": 1.5707963267948966,
+          "t": 0.20010000000000083,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -863.5747505999998,
+          "y": 1209,
+          "speed": 53.308199999999744,
+          "heading": 1.5707963267948966,
+          "t": 0.21670000000000122,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -862.6158967199999,
+          "y": 1209,
+          "speed": 57.41639999999948,
+          "heading": 1.5707963267948966,
+          "t": 0.2334000000000005,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -861.5884358999999,
+          "y": 1209,
+          "speed": 61.52459999999966,
+          "heading": 1.5707963267948966,
+          "t": 0.25010000000000154,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -860.4993397799999,
+          "y": 1209,
+          "speed": 65.60819999999975,
+          "heading": 1.5707963267948966,
+          "t": 0.26670000000000194,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -859.3350759,
+          "y": 1209,
+          "speed": 69.71639999999948,
+          "heading": 1.5707963267948966,
+          "t": 0.2834000000000012,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -858.10220508,
+          "y": 1209,
+          "speed": 73.82459999999966,
+          "heading": 1.5707963267948966,
+          "t": 0.30010000000000225,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -856.80892896,
+          "y": 1209,
+          "speed": 77.90819999999975,
+          "heading": 1.5707963267948966,
+          "t": 0.31670000000000265,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -855.4392550800001,
+          "y": 1209,
+          "speed": 82.01639999999948,
+          "heading": 1.5707963267948966,
+          "t": 0.3334000000000019,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -854.00097426,
+          "y": 1209,
+          "speed": 86.12459999999966,
+          "heading": 1.5707963267948966,
+          "t": 0.35010000000000296,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -852.50351814,
+          "y": 1209,
+          "speed": 90.20819999999975,
+          "heading": 1.5707963267948966,
+          "t": 0.36670000000000336,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -850.9284342600001,
+          "y": 1209,
+          "speed": 94.31639999999948,
+          "heading": 1.5707963267948966,
+          "t": 0.3834000000000026,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -849.28474344,
+          "y": 1209,
+          "speed": 98.42459999999966,
+          "heading": 1.5707963267948966,
+          "t": 0.4001000000000037,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -847.5831073200001,
+          "y": 1209,
+          "speed": 102.50819999999975,
+          "heading": 1.5707963267948966,
+          "t": 0.41670000000000407,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -845.8026134400002,
+          "y": 1209,
+          "speed": 106.61639999999947,
+          "heading": 1.5707963267948966,
+          "t": 0.43340000000000334,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -843.9649934400002,
+          "y": 1209,
+          "speed": 110.69999999999956,
+          "heading": 1.5707963267948966,
+          "t": 0.45000000000000373,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -842.0358024000003,
+          "y": 1209,
+          "speed": 114.83279999999938,
+          "heading": 1.5707963267948966,
+          "t": 0.46680000000000277,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -840.0617901600003,
+          "y": 1209,
+          "speed": 118.91639999999947,
+          "heading": 1.5707963267948966,
+          "t": 0.48340000000000316,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -838.0199901600002,
+          "y": 1209,
+          "speed": 122.99999999999956,
+          "heading": 1.5707963267948966,
+          "t": 0.5000000000000036,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -835.8841591200004,
+          "y": 1209,
+          "speed": 127.13279999999938,
+          "heading": 1.5707963267948966,
+          "t": 0.5168000000000026,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -833.7059668800003,
+          "y": 1209,
+          "speed": 131.21639999999945,
+          "heading": 1.5707963267948966,
+          "t": 0.533400000000003,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -831.4460460600003,
+          "y": 1209,
+          "speed": 135.32459999999963,
+          "heading": 1.5707963267948966,
+          "t": 0.550100000000004,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -829.1175183000005,
+          "y": 1209,
+          "speed": 139.43279999999936,
+          "heading": 1.5707963267948966,
+          "t": 0.5668000000000033,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -826.7351460600005,
+          "y": 1209,
+          "speed": 143.51639999999946,
+          "heading": 1.5707963267948966,
+          "t": 0.5834000000000037,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -824.2698152400004,
+          "y": 1209,
+          "speed": 147.62459999999965,
+          "heading": 1.5707963267948966,
+          "t": 0.6001000000000047,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -821.7358774800006,
+          "y": 1209,
+          "speed": 151.73279999999937,
+          "heading": 1.5707963267948966,
+          "t": 0.616800000000004,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -819.1493252400005,
+          "y": 1209,
+          "speed": 155.81639999999948,
+          "heading": 1.5707963267948966,
+          "t": 0.6334000000000044,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -816.4785844200004,
+          "y": 1209,
+          "speed": 159.92459999999966,
+          "heading": 1.5707963267948966,
+          "t": 0.6501000000000055,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -813.7560483000003,
+          "y": 1209,
+          "speed": 164.00819999999976,
+          "heading": 1.5707963267948966,
+          "t": 0.6667000000000058,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -810.9504483000005,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 0.6834000000000051,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -808.1448483000004,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 0.7001000000000062,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -805.3560483000003,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 0.7167000000000066,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -802.5504483000005,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 0.7334000000000058,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -799.7616483000005,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 0.7500000000000062,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -796.9560483000004,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 0.7667000000000073,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -794.1504483000006,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 0.7834000000000065,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -791.3448483000004,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 0.8001000000000076,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -788.5392483000006,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 0.8168000000000069,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -785.7504483000006,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 0.8334000000000072,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -782.9616483000005,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 0.8500000000000076,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -780.1560483000004,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 0.8667000000000087,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -777.3504483000006,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 0.883400000000008,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -774.5616483000006,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 0.9000000000000083,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -771.7560483000004,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 0.9167000000000094,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -768.9504483000006,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 0.9334000000000087,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -766.1616483000006,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 0.9500000000000091,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -763.3560483000005,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 0.9667000000000101,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -760.5504483000007,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 0.9834000000000094,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -757.7448483000005,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.0001000000000104,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -754.9560483000005,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.0167000000000108,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -752.1504483000007,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.03340000000001,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -749.3616483000006,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.0500000000000105,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -746.5560483000005,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.0667000000000115,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -743.7504483000007,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.0834000000000108,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -740.9616483000007,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.1000000000000112,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -738.1560483000005,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.1167000000000122,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -735.3672483000007,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.1333000000000109,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -732.5616483000006,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.150000000000012,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -729.7560483000004,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.166700000000013,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -726.9672483000006,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.1833000000000116,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -724.1616483000005,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.2000000000000126,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -721.3560483000003,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.2167000000000137,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -718.5672483000005,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.2333000000000123,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -715.7616483000004,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.2500000000000133,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -712.9560483000002,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.2667000000000144,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -710.1672483000004,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.283300000000013,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -707.3448483000003,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.3001000000000138,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -704.5560483000003,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.3167000000000142,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -701.7504483000005,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.3334000000000126,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -698.9616483000004,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.350000000000013,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -696.1560483000003,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.3667000000000131,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -693.3504483000005,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.3834000000000115,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -690.5616483000005,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.400000000000012,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -687.7560483000003,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.416700000000012,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -684.9672483000005,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.4333000000000107,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -682.1448483000004,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.4501000000000124,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -679.3560483000003,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.4667000000000128,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -676.5504483000005,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.4834000000000112,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -673.7616483000005,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.5000000000000115,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -670.9560483000004,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.5167000000000117,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -668.1672483000006,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.5333000000000103,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -665.3616483000004,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.5500000000000105,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -662.5728483000004,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.5666000000000109,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -659.7672483000006,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.5833000000000093,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        },
+        {
+          "x": -656.9616483000004,
+          "y": 1209,
+          "speed": 168,
+          "heading": 1.5707963267948966,
+          "t": 1.6000000000000094,
+          "firm": 6,
+          "road": 6,
+          "contact": null
+        }
+      ],
+      "distance": 213.03835169999957,
+      "speed": 168
+    },
+    "grass": {
+      "frames": [
+        {
+          "x": -869.9579715888,
+          "y": 1320,
+          "speed": 2.5318320000000556,
+          "heading": 1.5707963267948966,
+          "t": 0.016600000000000392,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -869.8723895664,
+          "y": 1320,
+          "speed": 5.094167999999945,
+          "heading": 1.5707963267948966,
+          "t": 0.03340000000000032,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -869.7457979664,
+          "y": 1320,
+          "speed": 7.626,
+          "heading": 1.5707963267948966,
+          "t": 0.05000000000000071,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -869.5759074636,
+          "y": 1320,
+          "speed": 10.173084000000111,
+          "heading": 1.5707963267948966,
+          "t": 0.06670000000000087,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -869.0680158636,
+          "y": 1320,
+          "speed": 15.252,
+          "heading": 1.5707963267948966,
+          "t": 0.09999999999999964,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -868.3884538524,
+          "y": 1320,
+          "speed": 20.346167999999945,
+          "heading": 1.5707963267948966,
+          "t": 0.13339999999999996,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -868.0086790523999,
+          "y": 1320,
+          "speed": 22.878,
+          "heading": 1.5707963267948966,
+          "t": 0.15000000000000036,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -867.0777137495999,
+          "y": 1320,
+          "speed": 27.95691599999989,
+          "heading": 1.5707963267948966,
+          "t": 0.18329999999999913,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -866.5682969495998,
+          "y": 1320,
+          "speed": 30.504,
+          "heading": 1.5707963267948966,
+          "t": 0.1999999999999993,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -866.0163438467998,
+          "y": 1320,
+          "speed": 33.05108400000011,
+          "heading": 1.5707963267948966,
+          "t": 0.21669999999999945,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -865.4218544411999,
+          "y": 1320,
+          "speed": 35.598167999999944,
+          "heading": 1.5707963267948966,
+          "t": 0.23339999999999783,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -864.7888964411999,
+          "y": 1320,
+          "speed": 38.13,
+          "heading": 1.5707963267948966,
+          "t": 0.24999999999999822,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -864.1095891383999,
+          "y": 1320,
+          "speed": 40.677084000000114,
+          "heading": 1.5707963267948966,
+          "t": 0.2666999999999984,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -863.3923211327999,
+          "y": 1320,
+          "speed": 43.208915999999896,
+          "heading": 1.5707963267948966,
+          "t": 0.283299999999997,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -862.6281959327998,
+          "y": 1320,
+          "speed": 45.75600000000001,
+          "heading": 1.5707963267948966,
+          "t": 0.29999999999999716,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -861.8215344299998,
+          "y": 1320,
+          "speed": 48.30308400000012,
+          "heading": 1.5707963267948966,
+          "t": 0.3166999999999973,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -860.9776748243999,
+          "y": 1320,
+          "speed": 50.8349159999999,
+          "heading": 1.5707963267948966,
+          "t": 0.33329999999999593,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -860.0861954243998,
+          "y": 1320,
+          "speed": 53.38200000000001,
+          "heading": 1.5707963267948966,
+          "t": 0.3499999999999961,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -859.1521797215997,
+          "y": 1320,
+          "speed": 55.929084000000124,
+          "heading": 1.5707963267948966,
+          "t": 0.36669999999999625,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -858.1817285159998,
+          "y": 1320,
+          "speed": 58.460915999999905,
+          "heading": 1.5707963267948966,
+          "t": 0.38329999999999487,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -857.1628949159998,
+          "y": 1320,
+          "speed": 61.00800000000002,
+          "heading": 1.5707963267948966,
+          "t": 0.399999999999995,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -856.1081337047998,
+          "y": 1320,
+          "speed": 63.539832000000075,
+          "heading": 1.5707963267948966,
+          "t": 0.4165999999999954,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -855.0044822075998,
+          "y": 1320,
+          "speed": 66.0869159999999,
+          "heading": 1.5707963267948966,
+          "t": 0.4332999999999938,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -853.8582944075998,
+          "y": 1320,
+          "speed": 68.63400000000001,
+          "heading": 1.5707963267948966,
+          "t": 0.44999999999999396,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -852.6769415963998,
+          "y": 1320,
+          "speed": 71.16583200000007,
+          "heading": 1.5707963267948966,
+          "t": 0.46659999999999435,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -851.4459358992,
+          "y": 1320,
+          "speed": 73.7129159999999,
+          "heading": 1.5707963267948966,
+          "t": 0.48329999999999274,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -850.1723938992,
+          "y": 1320,
+          "speed": 76.26,
+          "heading": 1.5707963267948966,
+          "t": 0.4999999999999929,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -848.8644494879999,
+          "y": 1320,
+          "speed": 78.79183200000006,
+          "heading": 1.5707963267948966,
+          "t": 0.5165999999999933,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -847.4976994655999,
+          "y": 1320,
+          "speed": 81.35416799999994,
+          "heading": 1.5707963267948966,
+          "t": 0.5333999999999932,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -846.1051918655999,
+          "y": 1320,
+          "speed": 83.886,
+          "heading": 1.5707963267948966,
+          "t": 0.5499999999999936,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -844.6706558543998,
+          "y": 1320,
+          "speed": 86.41783200000005,
+          "heading": 1.5707963267948966,
+          "t": 0.566599999999994,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -843.1849417571999,
+          "y": 1320,
+          "speed": 88.96491599999987,
+          "heading": 1.5707963267948966,
+          "t": 0.5832999999999924,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -841.6566913571999,
+          "y": 1320,
+          "speed": 91.51199999999999,
+          "heading": 1.5707963267948966,
+          "t": 0.5999999999999925,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -840.0955637459998,
+          "y": 1320,
+          "speed": 94.04383200000004,
+          "heading": 1.5707963267948966,
+          "t": 0.6165999999999929,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -838.4824954487999,
+          "y": 1320,
+          "speed": 96.59091599999986,
+          "heading": 1.5707963267948966,
+          "t": 0.6332999999999913,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -836.8268908487998,
+          "y": 1320,
+          "speed": 99.13799999999998,
+          "heading": 1.5707963267948966,
+          "t": 0.6499999999999915,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -835.1287499459997,
+          "y": 1320,
+          "speed": 101.68508400000009,
+          "heading": 1.5707963267948966,
+          "t": 0.6666999999999916,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -833.3987491403999,
+          "y": 1320,
+          "speed": 104.21691599999987,
+          "heading": 1.5707963267948966,
+          "t": 0.6832999999999902,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -831.6267199235997,
+          "y": 1320,
+          "speed": 106.7487480000002,
+          "heading": 1.5707963267948966,
+          "t": 0.6998999999999924,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -829.7902937123997,
+          "y": 1320,
+          "speed": 109.3110840000001,
+          "heading": 1.5707963267948966,
+          "t": 0.7166999999999923,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -827.9427137123998,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 0.733299999999991,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -826.0840037123997,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 0.7499999999999911,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -824.2252937123997,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 0.7666999999999913,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -822.3665837123996,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 0.7833999999999914,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -820.5190037123997,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 0.79999999999999,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -818.6602937123996,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 0.8166999999999902,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -816.8127137123997,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 0.8332999999999888,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -814.9540037123996,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 0.849999999999989,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -813.1064237123998,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 0.8665999999999876,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -811.2477137123997,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 0.8832999999999878,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -809.4001337123995,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 0.8998999999999899,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -807.5302937123995,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 0.9166999999999899,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -805.6827137123996,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 0.9332999999999885,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -803.8240037123995,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 0.9499999999999886,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -801.9764237123997,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 0.9665999999999872,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -800.1177137123996,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 0.9832999999999874,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -798.2590037123995,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 0.9999999999999876,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -796.4002937123994,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.0166999999999877,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -794.5527137123995,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.0332999999999863,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -792.7051337123993,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.0498999999999885,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -790.8352937123993,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.0666999999999884,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -788.9877137123995,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.083299999999987,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -787.1290037123994,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.0999999999999872,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -785.2814237123995,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.1165999999999858,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -783.4227137123994,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.133299999999986,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -781.5751337123992,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.1498999999999882,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -779.7164237123995,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.1665999999999848,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -777.8577137123995,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.183299999999985,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -776.0101337123992,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.199899999999987,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -774.1514237123996,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.2165999999999837,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -772.2927137123995,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.2332999999999839,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -770.4340037123994,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.249999999999984,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -768.5752937123993,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.2666999999999842,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -766.7277137123995,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.2832999999999828,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -764.8690037123994,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.299999999999983,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -763.0214237123995,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.3165999999999816,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -761.1627137123994,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.3332999999999817,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -759.3151337123992,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.349899999999984,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -757.4564237123996,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.3665999999999805,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -755.5977137123995,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.3832999999999807,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -753.7390037123994,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.3999999999999808,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -751.8914237123995,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.4165999999999794,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -750.0327137123994,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.4332999999999796,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -748.1740037123993,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.4499999999999797,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -746.3264237123994,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.4665999999999784,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -744.4788437123992,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.4831999999999805,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -742.6201337123991,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.4998999999999807,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -740.7614237123995,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.5165999999999773,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -738.9027137123994,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.5332999999999775,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -737.0551337123992,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.5498999999999796,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -735.1964237123996,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.5665999999999762,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -733.3377137123995,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.5832999999999764,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -731.4790037123994,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.5999999999999766,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        },
+        {
+          "x": -729.6202937123993,
+          "y": 1320,
+          "speed": 111.3,
+          "heading": 1.5707963267948966,
+          "t": 1.6166999999999767,
+          "firm": 0,
+          "road": 0,
+          "contact": null
+        }
+      ],
+      "distance": 140.3797062876007,
+      "speed": 111.3
+    }
+  },
+  "pageErrors": []
+}

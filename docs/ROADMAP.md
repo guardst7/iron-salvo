@@ -10,12 +10,19 @@
 
 See the [map object design and phased plan](MAP-OBJECTS.md) for the data design, focused verification, and optional owner playtests.
 
+## Terrain resistance and proposed follow-ons
+
+1. Firm road and grass handling is implemented in River Farms and verified in Brave with the existing artwork.
+2. Extend the same material lookup to additional surfaces such as mud, then verify bridge support and unsupported deep water. Give shallow fords a separate crossing test.
+3. Introduce crops as a layer over soil and fences as physical objects when those slices are assigned. Tree destruction remains an optional later object family.
+
+The first slice has its own measurable road, grass, and mixed-surface checks. [Terrain design and verification plan](TERRAIN.md#first-playable-slice--firm-road-and-grass)
+
 ## Other proposed work
 
 | Candidate work | Possible scope | Example verification |
 |---|---|---|
 | **Existing visual and movement foundation** | Task 001, overhead corrections, separate maps, chunk preload, River Farms expansion. Existing renderer/art/configuration retained. | Current repo records direct motion/camera/control/cache tests; owner overall aesthetic approval still pending, northwest task status needs reconciliation. No need to start over. |
-| **Terrain and water traversal** | Use world geometry to explore traction, road and grass behavior, deep water, bridge support, and fords. Validate visual and physical alignment. | Stations B–C cover measured traversal, mixed-surface stability, water transitions, and resets. |
 | **Tank tracks and deformable crops/ground** | Sparse track and crop-state updates along actual swept tank contact, mud rut visual feedback; scalable field overlays and persistent-in-session changes. | Station E; test pivot/reverse, signed chunk seams, blocked path, eviction/re-entry, reset, performance. No per-plant physics. |
 | **Integrate and enrich French-inspired countryside** | Migrate proven mechanics through River Farms map data, classify roads and lanes, improve narrow tracks/road scale, crop layouts, farms/hedgerows, crossings, additional overhead period-appropriate props (windmill/water tower candidates), art consistency and pose/footprint alignment. Do not remake whole map or mass-produce new assets before proven. | Station F: real routes, meaningful terrain and object families, visually cohesive landscape, bounded cache, both cameras and controls. Owner visual review before treating aesthetic target as met. |
 | **Tank and weapon systems** | Build from the first damage experiments. Explore armor, ammunition, reload, and inert defensive targets if assigned. | Station G covers repeatable tests against passive targets. |

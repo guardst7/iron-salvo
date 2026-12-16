@@ -4,6 +4,35 @@ function orientedRectangle(x, y, heading, { width, length, offsetX = 0, offsetY 
     halfWidth: width / 2, halfLength: length / 2, axes: [[cos, sin], [-sin, cos]] };
 }
 
+function footprintBox(x, y, heading, shape) {
+  return shape.radius ? { x, y, radius: shape.radius } : orientedRectangle(x, y, heading, shape);
+}
+
+const footprintRadius = box => box.radius ?? Math.hypot(box.halfWidth, box.halfLength);
+
+function footprintSeparation(a, b, contact) {
+  if (!a.radius && !b.radius) return rectangleSeparation(a, b, contact);
+  if (a.radius && b.radius) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const distance = Math.hypot(dx, dy);
+    if (contact) contact.normal = distance ? [dx / distance, dy / distance] : [1, 0];
+    return distance - a.radius - b.radius;
+  }
+  const circle = a.radius ? a : b, box = a.radius ? b : a;
+  const [[ux, uy], [vx, vy]] = box.axes;
+  const dx = circle.x - box.x, dy = circle.y - box.y;
+  const x = dx * ux + dy * uy, y = dx * vx + dy * vy;
+  const gapX = Math.abs(x) - box.halfWidth, gapY = Math.abs(y) - box.halfLength;
+  const outerX = Math.max(0, gapX), outerY = Math.max(0, gapY);
+  const distance = Math.hypot(outerX, outerY);
+  if (contact) {
+    const nx = (x < 0 ? -1 : 1) * (distance ? outerX / distance : Number(gapX >= gapY));
+    const ny = (y < 0 ? -1 : 1) * (distance ? outerY / distance : Number(gapY > gapX));
+    contact.normal = [nx * ux + ny * vx, nx * uy + ny * vy];
+  }
+  return distance + Math.min(0, Math.max(gapX, gapY)) - circle.radius;
+}
+
 // A positive separation on any of the four face normals means the boxes are clear.
 function rectangleSeparation(a, b, contact) {
   const dx = b.x - a.x, dy = b.y - a.y;
@@ -51,7 +80,7 @@ function rectangleContactPoint(hull, fixture) {
 
 function createSolidContact(placements, hull, solidBuildings) {
   let fixtures = placements.flatMap(({ id, type, x, y, angle, width, height, anchor, footprint, damageProfile }) => {
-    if (footprint) return [{ id, heading: angle, damageProfile, ...orientedRectangle(x, y, angle, footprint) }];
+    if (footprint) return [{ id, heading: angle, damageProfile, ...footprintBox(x, y, angle, footprint) }];
     if (!solidBuildings || !type.building) return [];
     const cos = Math.cos(angle), sin = Math.sin(angle);
     return type.footprints.map(([left, top, right, bottom]) => {
@@ -63,7 +92,7 @@ function createSolidContact(placements, hull, solidBuildings) {
       return { id, heading: angle, damageProfile, ...box };
     });
   });
-  const index = () => indexTerrainItems(fixtures, box => Math.hypot(box.halfWidth, box.halfLength));
+  const index = () => indexTerrainItems(fixtures, footprintRadius);
   let query = index();
   const moving = new Map();
   const clearance = .000001;
@@ -71,7 +100,7 @@ function createSolidContact(placements, hull, solidBuildings) {
   function nearby(bounds) {
     const found = query(bounds);
     for (const box of moving.values()) {
-      const radius = Math.hypot(box.halfWidth, box.halfLength);
+      const radius = footprintRadius(box);
       if (box.x + radius >= bounds[0] && box.y + radius >= bounds[1] &&
           box.x - radius <= bounds[2] && box.y - radius <= bounds[3]) found.push(box);
     }
@@ -82,7 +111,7 @@ function createSolidContact(placements, hull, solidBuildings) {
     const dx = target.x - start.x, dy = target.y - start.y;
     const turn = target.heading - start.heading;
     if (!dx && !dy && !turn) return null;
-    const radius = Math.hypot(shape.width, shape.length) / 2 + Math.hypot(shape.offsetX ?? 0, shape.offsetY ?? 0);
+    const radius = shape.radius ?? (Math.hypot(shape.width, shape.length) / 2 + Math.hypot(shape.offsetX ?? 0, shape.offsetY ?? 0));
     const candidates = nearby([
       Math.min(start.x, target.x) - radius, Math.min(start.y, target.y) - radius,
       Math.max(start.x, target.x) + radius, Math.max(start.y, target.y) + radius,
@@ -92,15 +121,14 @@ function createSolidContact(placements, hull, solidBuildings) {
 
     const pose = t => ({ x: start.x + dx * t, y: start.y + dy * t, heading: start.heading + turn * t });
     const blockingFixture = ({ x, y, heading }) => {
-      const box = orientedRectangle(x, y, heading, shape);
+      const box = footprintBox(x, y, heading, shape);
       if (bounds) {
-        const [horizontal, vertical] = box.axes;
-        const extentX = Math.abs(horizontal[0]) * box.halfWidth + Math.abs(vertical[0]) * box.halfLength;
-        const extentY = Math.abs(horizontal[1]) * box.halfWidth + Math.abs(vertical[1]) * box.halfLength;
+        const extentX = box.radius ?? (Math.abs(box.axes[0][0]) * box.halfWidth + Math.abs(box.axes[1][0]) * box.halfLength);
+        const extentY = box.radius ?? (Math.abs(box.axes[0][1]) * box.halfWidth + Math.abs(box.axes[1][1]) * box.halfLength);
         if (box.x - extentX < bounds[0] || box.y - extentY < bounds[1] ||
             box.x + extentX > bounds[2] || box.y + extentY > bounds[3]) return { id: 'world-edge' };
       }
-      return candidates.find(fixture => fixture.id !== ignore && rectangleSeparation(box, fixture) <= clearance);
+      return candidates.find(fixture => fixture.id !== ignore && footprintSeparation(box, fixture) <= clearance);
     };
     // Bound each sample by half a world unit of corner travel, including pivoting.
     const steps = Math.ceil((Math.hypot(dx, dy) + radius * Math.abs(turn)) / .5);
@@ -120,8 +148,8 @@ function createSolidContact(placements, hull, solidBuildings) {
       const accepted = pose(low);
       const result = { pose: accepted, fixture: fixture.id };
       const blocked = pose(high);
-      if (fixture.axes) {
-        rectangleSeparation(orientedRectangle(blocked.x, blocked.y, blocked.heading, shape), fixture, result);
+      if (fixture.axes || fixture.radius) {
+        footprintSeparation(footprintBox(blocked.x, blocked.y, blocked.heading, shape), fixture, result);
         if (shape === hull && fixture.damageProfile) {
           result.point = rectangleContactPoint(orientedRectangle(accepted.x, accepted.y, accepted.heading, shape), fixture);
         }
@@ -137,6 +165,7 @@ function createSolidContact(placements, hull, solidBuildings) {
       Math.max(x, endX) + clearance, Math.max(y, endY) + clearance]);
     let closest = null;
     for (const box of candidates) {
+      if (box.radius) continue; // Straw bales keep the existing projectile path.
       let entry = 0, exit = length;
       for (const [axis, half] of [[box.axes[0], box.halfWidth], [box.axes[1], box.halfLength]]) {
         const offset = (x - box.x) * axis[0] + (y - box.y) * axis[1];
@@ -168,7 +197,7 @@ function createSolidContact(placements, hull, solidBuildings) {
 
   function moveFixture(prop, shape) {
     if (!moving.has(prop.id)) replace(prop, []);
-    moving.set(prop.id, { id: prop.id, heading: prop.angle, ...orientedRectangle(prop.x, prop.y, prop.angle, shape) });
+    moving.set(prop.id, { id: prop.id, heading: prop.angle, ...footprintBox(prop.x, prop.y, prop.angle, shape) });
   }
 
   return { get fixtures() { return [...fixtures, ...moving.values()]; }, sweep, trace, replace, moveFixture };

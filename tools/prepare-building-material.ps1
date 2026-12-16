@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$Material, [int]$SplitX, [int]$SplitY)
+param([Parameter(Mandatory)][string]$Material, [int]$SplitX, [int]$SplitY, [int]$MaxEdge = 360)
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
@@ -31,7 +31,7 @@ try {
         $x = [Math]::Max($left, $minX - 6)
         $y = [Math]::Max($top, $minY - 6)
         $source = [Drawing.Rectangle]::new($x, $y, [Math]::Min($right, $maxX + 7) - $x, [Math]::Min($bottom, $maxY + 7) - $y)
-        $scale = [Math]::Min(1, 360 / [Math]::Max($source.Width, $source.Height))
+        $scale = [Math]::Min(1.0, $MaxEdge / [Math]::Max($source.Width, $source.Height))
         $sprite = [Drawing.Bitmap]::new([int]($source.Width * $scale), [int]($source.Height * $scale))
         $g = [Drawing.Graphics]::FromImage($sprite)
         try {

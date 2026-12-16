@@ -43,6 +43,8 @@ Task 001 inspected and adapted specific Blackwater Bay patterns (see [TASK-001.m
 
 Record substantive new reuse decisions with source file/function and adaptation. The owner expressly authorizes relevant Blackwater Bay reuse inside Iron Salvo; preserve applicable third-party notices, remove inherited branding, and keep Blackwater Bay strictly read-only. See DESIGN.md.
 
+Iron Salvo's release build and scope-specific offline cache adapt Blackwater Bay's `build-site.cjs`, `assets/pwa/sw.js`, and `.github/workflows/pages.yml`. The install prompt handling follows `assets/pwa/app.js`. Iron Salvo uses its own manifest and icons, packages its modular runtime, and gives the player an explicit restart action for an update during the open battlefield.
+
 ## 4. Coordinate and rendering contract
 
 Use a consistent angle convention documented in code. One candidate is zero = north, positive = clockwise, world X right and world Y down. Then a unit heading vector is `(sin(h), -cos(h))` with radians internally, and world turret heading is `wrap(hullHeading + turretRelativeAngle)`. Other conventions are acceptable if consistent and directly tested.

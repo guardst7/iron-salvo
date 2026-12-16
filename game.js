@@ -26,6 +26,8 @@ let solidContact;
 let objectDamage;
 let tractorInteraction;
 let contactFixture = null;
+let groundHandling = firmHandling;
+let simulationTime = 0;
 let terrain;
 let tankShadows;
 
@@ -165,15 +167,20 @@ function pressed(key, alternate) {
 }
 
 function update(dt) {
+  simulationTime += dt;
   objectDamage.update(dt);
   tractorInteraction.update(dt, tank);
   const throttle = clamp(pressed('KeyW', 'ArrowUp') - pressed('KeyS', 'ArrowDown') - drive.y, -1, 1);
   const turn = clamp(pressed('KeyD', 'ArrowRight') - pressed('KeyA', 'ArrowLeft') + drive.x, -1, 1);
   const tune = tuning.tank;
-  const speedTarget = throttle * (throttle < 0 ? tune.reverse : tune.forward);
-  const accelerate = throttle && (tank.speed === 0 || Math.sign(throttle) === Math.sign(tank.speed));
-  tank.speed = toward(tank.speed, speedTarget, (accelerate ? tune.acceleration : tune.braking) * dt);
-  const heading = tank.heading + turn * tune.turn * dt;
+  groundHandling = battlefield.handling?.sample(tank) ?? firmHandling;
+  const speedLimit = groundHandling.speed * (throttle < 0 ? tune.reverse : tune.forward);
+  const speedTarget = throttle * speedLimit;
+  const accelerating = throttle && Math.abs(tank.speed) <= speedLimit &&
+    (tank.speed === 0 || Math.sign(throttle) === Math.sign(tank.speed));
+  const rate = accelerating ? tune.acceleration * groundHandling.acceleration : tune.braking * groundHandling.braking;
+  tank.speed = toward(tank.speed, speedTarget, rate * dt);
+  const heading = tank.heading + turn * tune.turn * groundHandling.turn * dt;
   const distance = tank.speed * dt;
   const left = map.left ?? 0;
   const top = map.top ?? 0;
@@ -327,7 +334,7 @@ async function start() {
   }
   const verifying = launchParams.has('verify');
   resize();
-  const extraAssets = new Set();
+  const extraAssets = new Set(map.rollingHay ? ['hay-bale-rolling'] : []);
   const buildingProfiles = new Set(Object.values(map.damageTypes ?? {}));
   for (const placement of map.objects ?? []) {
     if (placement.damageProfile) buildingProfiles.add(placement.damageProfile);
@@ -345,10 +352,11 @@ async function start() {
     turret: shadowSprite(art.turret, Math.ceil(tuning.turret.width), 1.5),
   };
   battlefield = composeBattlefield(art, map, verifying && launchParams.get('crossing') === 'diagonal' ? .46 : undefined);
-  solidContact = createSolidContact(battlefield.placements, tuning.hullFootprint, map.solidBuildings);
+  const interactivePlacements = [...battlefield.placements, ...battlefield.hayBales];
+  solidContact = createSolidContact(interactivePlacements, tuning.hullFootprint, map.solidBuildings);
   terrain = createTerrainChunks(battlefield.paintGround);
   objectDamage = createObjectDamage(battlefield.placements, art, solidContact, bounds => terrain.refresh(bounds));
-  tractorInteraction = createTractorInteraction(battlefield.placements, art, solidContact, map, bounds => terrain.refresh(bounds));
+  tractorInteraction = createTractorInteraction(interactivePlacements, art, solidContact, map, bounds => terrain.refresh(bounds));
   await terrain.prime(camera, view);
   terrain.resize(camera, view);
   render();
@@ -372,9 +380,12 @@ async function start() {
       fixedWorldPoint: worldToScreen(940, 700),
       map: { id: map.id, width: map.width, height: map.height, left: map.left ?? 0, top: map.top ?? 0 },
       terrain: terrain.inspect(),
+      groundHandling,
+      simulationTime,
       contactFixture,
       damage: objectDamage.inspect(),
       tractors: tractorInteraction.inspect(),
+      hayBales: tractorInteraction.inspectHay(),
     });
     window.ironSalvoEnvironmentVerification = () => {
       const { bridge, placements, crossing } = battlefield;

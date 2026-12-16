@@ -1,6 +1,6 @@
 # Iron Salvo — Environmental damage and destruction
 
-**Status.** The starting River Farms barn is the first implemented damage family. The broader model and additional object families remain proposals. [Roadmap](ROADMAP.md) · [Task record](../TASK.md)
+**Status.** River Farms implements damage for all building types, red and green tractors, and farm carts. Terrain, trees, and other future object responses remain proposals. [Roadmap](ROADMAP.md) · [Task record](../TASK.md)
 
 The starting barn combines bump, ram, shell, and fire damage on one instance. The first hit can mark the intact roof while the walls remain solid. A hard strike on a weakened long face can open the west side. The eastern end still blocks until the barn becomes low rubble. The neighboring tractor affects the angle of approach to the opening. The game animates flames and drifting smoke when a shell ignites the barn. Its visible damage remains after the fire burns out.
 

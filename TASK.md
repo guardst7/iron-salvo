@@ -1,8 +1,69 @@
 # Iron Salvo — Current Task Record
 
+## Installable Iron Salvo and GitHub Pages release
+
+**Status:** Owner authorized an installable offline release, touch joysticks, Blackwater Bay-style updates, and publication from pushes to the Iron Salvo repository. The existing left drive and right aim/fire controls stay available in portrait and landscape. Verify touch movement and aim, service worker scope under `/iron-salvo/`, a complete offline cold launch, and an update between two releases. Build and publish only the runtime, then verify the public Pages release. [Design baseline](DESIGN.md)
+
+- Desktop Brave verified both touch layouts with emulated input, the install button's prompt wiring and menu fallback, a cold offline launch, and the verified update between two builds. Switching orientation preserved the tank state. The open game kept the current release until the player chose to restart. Physical handset installation remains unverified. [Local browser evidence](evidence/pwa/browser-results.json)
+
+## River Farms two-track trail rollout
+
+**Outcome:** SUCCESS. The owner approved the appearance of the three tractor-width trails and deferred making the ruts look a little messier to a later tuning pass. One trail is visible on the tank's right at spawn and curves south beside the river. Another turns north from the main road just after the first bridge. The lower-west field spur is the third. [Spawn view](evidence/farm-trail-rollout/verified/desktop-north.png) · [East of the bridge](evidence/farm-trail-rollout/verified/east-bridge-trail.png)
+
+- Desktop Brave verified that both new routes read as dirt in the ruts and grass in the center and on the verge. The two new junctions and curves were inspected at gameplay zoom. The 13,259 placement records and the north-village and woodland views matched their pre-rollout baselines. [Rollout evidence](evidence/farm-trail-rollout/verified/browser-results.json)
+- The full terrain-handling regression passed in desktop Brave. It checks forward and reverse speeds, acceleration, braking, turning, surface transitions, and camera independence. The ordinary narrow-lane drive now uses the intact continuation farther south because its previous test location became part of the starting-farm trail. [Handling evidence](evidence/farm-trail-rollout/handling-regression/browser-results.json)
+- Reproduce the rollout checks with `node tools/verify-browser.mjs --farm-trail-rollout` using `IRON_SALVO_CHROME` set to Brave. The pre-rollout captures and pilot evidence remain available.
+
+## River Farms two-track trail pilot
+
+**Outcome:** PARTIAL pending owner visual approval. The single-trail implementation and desktop Brave checks are complete. The first West Farm candidate was already inside a dirt yard. The pilot uses the existing lower-west field spur from `(-2510, 1210)` to `(-2210, 1520)` with the original tractor-based dimensions. [Design and verification plan](docs/TERRAIN.md#river-farms-pilot--tractor-width-two-track-trail)
+
+- The baseline and pilot screenshots at gameplay zoom show two continuous dirt ruts, a visible grassy center, and a junction that blends into the main road. The ruts use the rear tires of the existing red and green tractors for scale. The heading-up capture also shows the trail aligned beneath the tank. [Before](evidence/farm-trail/lower-west-baseline/spur-bend.png) · [After](evidence/farm-trail/verified/spur-bend.png) · [Heading-up](evidence/farm-trail/verified/spur-hull-camera.png)
+- The centered pass hit zero dirt samples and covered 47.5 units in 0.783 seconds. The offset pass hit three and covered 61.6 units in the same time. The junction went from six road samples to partial rut contact with continuous speed. Point probes passed on both ruts, grass, and the road junction. [Brave measurements](evidence/farm-trail/verified/browser-results.json)
+- All 13,259 placements and the spawn screenshot matched the baseline. Full road and open grass held 168 and 111.3 units per second. No page errors were recorded. Reproduce with `node tools/verify-browser.mjs --farm-trail` using `IRON_SALVO_CHROME` set to Brave.
+
+## Road width and speed tuning
+
+**Outcome:** The revised speeds, road-width checks, and off-road barn regression passed in desktop Brave. Owner feedback on handling feel remains open.
+
+- River Farms' main road widened from 65 to 73 world units. Drawing and track sampling use that width, which fits the existing placement clearance. The map kept all 13,259 draw placements. Narrow lanes stay 29 units wide. [New visual baseline](evidence/road-width/baseline/)
+- Forward top speeds measured **168 on a fully sampled road** and **111.3 on grass**, compared with 159 and 116.1 on the previous tuning. A real drive 12 world units off the reference centerline held all six road samples and reached 168. Partial track contact still blends rates, and baseline yard, bridge and water handling keeps its previous cap. [Measurements](evidence/road-width/handling/browser-results.json) · [Offset driving capture](evidence/road-width/handling/road-offset.png)
+- The existing barn damage and ram-through checks passed at the lower grass speed. To reproduce in Brave, run `node tools/verify-browser.mjs --terrain-resistance --road-width-tuning` and `node tools/verify-browser.mjs --barn-damage --road-width-tuning`. The earlier visual evidence remains in its original folders. [Barn regression](evidence/road-width/barn-regression/)
+
+## More noticeable road and grass handling
+
+**Outcome:** The revised contrast and existing barn progression passed in desktop Brave. Owner feedback on driving feel remains open.
+
+- Grass now uses 73% of the firm-ground top speed and 62% of its acceleration. Brave measured 159 versus 116.1 world units per second and about 0.35 versus 0.53 seconds to reach 80. In approximately 2.2 seconds the road run traveled 297 units, and the parallel grass run traveled 214. The narrow-lane blend, road-edge transition, reverse, steering, and braking checks also passed. [Measurements](evidence/terrain-tuning/browser-results.json)
+- The starting barn still took progressive damage and opened a drivable breach on a hard ram. Both runs matched the intact spawn baseline and recorded zero page errors. [Barn regression](evidence/terrain-tuning/barn-regression/)
+- Reproduce in Brave with `node tools/verify-browser.mjs --terrain-resistance --terrain-tuning` and `node tools/verify-browser.mjs --barn-damage --terrain-tuning`. The previous tuning and its evidence are retained below.
+
+## River Farms road and grass resistance
+
+**Outcome:** SUCCESS for the first terrain-resistance slice. Firm roads and tagged yards retain the previous rates. Grass reduces speed, acceleration, braking rate, and hull turn rate. Six track samples blend the two profiles. Existing deck and river geometry retain the previous handling rates while the water-support work remains open. [Terrain design and tuning](docs/TERRAIN.md#first-playable-slice--firm-road-and-grass)
+
+- Desktop Brave measured road and grass forward limits of 159 and 130.4 world units per second. Time to reach 80 was about 0.33 and 0.43 seconds. Stopping distances from 80 were 9.6 and 10.7 world units. Reverse limits were 91 and 74.6, and the measured grass turn rate was about 86% of the road rate. All runs used normal keyboard input except that the braking comparison initialized both runs to the same speed. [Measurements](evidence/terrain-resistance/browser-results.json)
+- Three of six samples read as firm on the narrow lane. Crossing a road edge changed the mix without a speed snap. Both camera modes gave the same surface result at the same pose, and mouse aiming worked independently. [Mixed lane](evidence/terrain-resistance/mixed-lane.png) · [Road crossing](evidence/terrain-resistance/road-crossing.png)
+- Three matched views were byte-identical to the intact baseline. Solid contact, retreat, the hay shove, and the existing barn progression through fire and breach passed again. All three focused Brave runs had zero page errors. [Visual and contact regression](evidence/terrain-resistance/regression/) · [Barn regression](evidence/terrain-resistance/barn-regression/)
+- Terrain lookup is in `terrain-handling.js`, connected to `battlefield.js` and `game.js`. Tuning is in `config.js` and River Farms opts in through its map descriptor. To reproduce, set `IRON_SALVO_CHROME` to the Brave executable and run `node tools/verify-browser.mjs --terrain-resistance`, `node tools/verify-browser.mjs --terrain-regression --building-contact --map-visual`, and `node tools/verify-browser.mjs --terrain-regression --barn-damage`. This verification covers desktop input.
+
+## Rolling hay bales
+
+**Outcome:** The rolling and tumbling checks passed in desktop Brave. The new rolling art is ready for owner review.
+
+- The five River Farms stacks contain 15 individual circular fixtures. The original stack stays visible until disturbed. The tank can shove individual bales, and bales can transfer motion to their neighbors. Rolls use the distance traveled. A harder strike triggers a short end-over-end tumble, then drag brings the bales to rest.
+- A real keyboard run into the stack by the starting barn displaced all three bales by about 95–97 world units in the recorded run. The lead bale tumbled, and all three finished at rest with their collision footprints at their new positions. The audit found no initial overlap across the 15 bales. [Tumbling](evidence/hay-rollout/tumbling.png) · [Settled bales](evidence/hay-rollout/settled.png) · [Measurements](evidence/hay-rollout/browser-results.json)
+- All three matched Brave views were byte-identical to the baseline. The east farm stack moved 13 world units south to clear the barn wall. All other object placements matched. The previous contact suite passed against the updated layout, including a mirrored barn corner approach and real displacement through the hay stack. [Regression](evidence/hay-rollout/regression/)
+- The shared movable-object solver now handles circular footprints and bale-to-bale pushes. The runtime changes are in `battlefield.js`, `game.js`, `solid-contact.js`, `tractor-interaction.js`, and `maps/river-farms.js`. The side-on bale uses generated art. Reproduce with `node tools/verify-browser.mjs --hay-rollout` and `node tools/verify-browser.mjs --building-contact --map-visual --hay-regression` using Brave via `IRON_SALVO_CHROME`. [Art and rebuild instructions](art-source/HAY-BALE-ROLL-PROMPT.md)
+
 ## River Farms object-by-object rollout
 
-**Status:** In progress. The owner authorized the rollout across the remaining buildings, tractors, and farm carts. Complete and verify one object type at a time. Reuse matching art where possible and update HANDOFF after each verified checkpoint.
+**Outcome:** PARTIAL pending owner art review. The rollout and functional checks passed for all 55 buildings across 15 types, five tractors, and six farm carts. The handoff records each completed type.
+
+- **Buildings verified.** Added damage to both remaining corrugated barns and the four red-roof barns. Those barns can open a drivable breach. All other building types take localized bump and shell damage and can collapse into passable rubble. Light structures and heavier masonry have separate resistance values. Existing intact sprites and building-specific outlines remain the basis for drawing. New clay, slate, metal and wood artwork is reused only across types with matching materials. [Per-type checkpoints and evidence](HANDOFF.md) · [Generated art and prompts](art-source/OBJECT-ROLLOUT-PROMPTS.md)
+- **Vehicles verified.** Both red tractors, all three green tractors, and all six carts have stable interactive identities and mapped footprints. Real input at representative placements verified shoving, tipping, and wreck formation when fired upon. Carts are easier to tip and break into wooden debris. The north village cart uses an inset footprint to fit beside the shed with its original map placement. [Vehicle captures and measurements](evidence/object-rollout/)
+- **Integrated River Farms verified in desktop Brave.** The fixture audit covered all 66 target objects. All 13,259 placement records matched the baseline, and three intact captures matched byte for byte. Representative static solid contacts and the original barn damage, animated fire, and breach regression passed with zero page errors. Individual type checks used real controls from selected setup poses. The audit covers every map instance, and driving and firing checks cover representative instances by type. [Integrated evidence](evidence/object-rollout/integration/) · [Original barn regression](evidence/object-rollout/barn-regression/)
+- The rollout changes map descriptors, object damage, movable-object profiles, drawing and shadow updates, and the existing browser harness. Set `IRON_SALVO_CHROME` to the Brave executable and run `node tools/verify-browser.mjs --building-contact --map-visual --rollout-integration` and `node tools/verify-browser.mjs --rollout-barn-regression`. Focused modes are `--barn-rollout`, `--building-rollout=<type>`, and `--push-rollout=<type>`. Mobile and final visual approval remain open.
 
 ## Localized barn contact damage
 

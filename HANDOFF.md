@@ -1,8 +1,12 @@
 # Iron Salvo — Development Handoff
 
-**Date:** 2026-12-15  
+**Date:** 2026-12-16
 
-**Handoff state:** The starting barn and red tractor are proven in desktop Brave. The owner authorized extending those interactions across River Farms one object type at a time, with this handoff updated at each checkpoint.
+**Handoff state:** River Farms now blends firm-ground and grass handling under the tank's tracks. Desktop Brave verified the handling difference, mixed-surface transitions, and the existing visual, contact, and barn scenarios.
+
+**Installable release.** The Pages workflow builds a runtime-only release. Offline startup and updates reuse Blackwater Bay's verified-file cache strategy. Iron Salvo applies a waiting update through **Update and restart**, which suits the open battlefield. Touch driving, aiming, tap-to-fire, and orientation changes passed emulated checks in Brave. [Usage and workflow](README.md#install-play-offline-and-update) · [Local evidence](evidence/pwa/browser-results.json)
+
+**Two-track trails.** River Farms has three paired-rut routes sized from the red and green tractors. Desktop Brave verified the new surfaces and scenery placement. The owner approved the current appearance and deferred making the ruts messier to a later tuning pass. [Design and locations](docs/TERRAIN.md#two-track-trail-rollout) · [Spawn screenshot](evidence/farm-trail-rollout/verified/desktop-north.png) · [Rollout measurements](evidence/farm-trail-rollout/verified/browser-results.json)
 
 | Rollout checkpoint | Status |
 |---|---|
@@ -17,10 +21,16 @@
 | inn | Verified in Brave. All 2 placements are enabled, with localized impact art and verified structural failure. [Evidence](evidence/object-rollout/inn/) |
 | market-shed | Verified in Brave. All 3 placements are enabled, with localized impact art and verified structural failure. [Evidence](evidence/object-rollout/market-shed/) |
 | store | Verified in Brave. All 2 placements are enabled, with localized impact art and verified structural failure. [Evidence](evidence/object-rollout/store/) |
-| chapel | Verified in Brave. All 1 placements are enabled, with localized impact art and verified structural failure. [Evidence](evidence/object-rollout/chapel/) |
+| Chapel | Verified in Brave. The chapel took localized impacts and collapsed into slate and masonry rubble. [Evidence](evidence/object-rollout/chapel/) |
 | slate-farmhouse | Verified in Brave. All 5 placements are enabled, with localized impact art and verified structural failure. [Evidence](evidence/object-rollout/slate-farmhouse/) |
 | granary | Verified in Brave. All 4 placements are enabled, with localized impact art and verified structural failure. [Evidence](evidence/object-rollout/granary/) |
-| Other buildings | Pending. Complete and verify each remaining building type separately, with type-specific art and footprints. |
+| workshop | Verified in Brave. All 3 placements are enabled, with localized impact art and verified structural failure. [Evidence](evidence/object-rollout/workshop/) |
+| machine-shed | Verified in Brave. All 5 placements are enabled, with localized impact art and verified structural failure. [Evidence](evidence/object-rollout/machine-shed/) |
+| cabin | Verified in Brave. All 3 placements are enabled, with localized impact art and verified structural failure. [Evidence](evidence/object-rollout/cabin/) |
+| privy | Verified in Brave. All 6 placements are enabled, with localized impact art and verified structural failure. [Evidence](evidence/object-rollout/privy/) |
+| Integrated River Farms | Verified in desktop Brave. All 66 target placements are enabled. All 13,259 drawing records and three before-and-after views matched the baseline. Solid contact and the starting barn's fire and breach passed. [Map integration](evidence/object-rollout/integration/) · [Barn regression](evidence/object-rollout/barn-regression/) |
+| Rolling hay bales | All 15 bales are wired to the movable-object system. Desktop Brave verified separate motion, a hard-hit tumble, rest, and footprint tracking at the starting farm. The east stack moved 13 world units clear of a barn wall. [Evidence](evidence/hay-rollout/) |
+| Road and grass handling | The main road is now 73 units wide. Brave measured 168 on road and 111.3 on grass. A run 12 units off the tested centerline kept six road samples and full speed. All object placements, narrow lanes, and the off-road barn ram were checked. [Current evidence](evidence/road-width/) |
 
 **Working directory:** `C:\Repos\iron-salvo`  
 **Read-only reference:** `C:\Repos\blackwater-bay-enhanced-v2` or <https://github.com/guardst7/blackwater-bay>
@@ -122,12 +132,13 @@ At a meaningful task boundary or session transfer, update this section from actu
 | Files changed / deliverables | Shared object types in `map-objects.js`, used by `battlefield.js`, `game.js`, and `index.html`. The browser harness adds a focused visual comparison. |
 | Launch and reproduce | Open `index.html`. Run `node tools/verify-browser.mjs --map-visual` to compare the current render against the saved baseline. |
 | Verified results / evidence paths | Three byte-identical desktop screenshots, 13,259 matching object placements, normal keyboard driving, and zero page errors. [Baseline](evidence/map-visual/baseline/) · [Verified results](evidence/map-visual/verified/) |
-| Known limitations | One production battlefield plus a test fixture. Theater progression and physical-device frame pacing remain open. Terrain and structures remain visual scenery. |
+| Known limitations | The first handling slice covers firm ground and grass in River Farms. Mud, physical water support, sinking, fords, crop drag, and fence damage remain future slices. Physical-device verification remains open. |
 | Material owner decisions needed | Task 001 aesthetic acceptance. |
 | Starting barn damage | Desktop Brave verified accumulated damage, two ignition outcomes with controlled randomness, animation, burnout, breach traversal, and the final ruin. [Evidence](evidence/barn-damage/) · [Art sources and prompts](art-source/BARN-DAMAGE-PROMPTS.md) |
 | Reproduce barn damage | Set `IRON_SALVO_CHROME` to the Brave executable and run `node tools/verify-browser.mjs --barn-damage`. The art packer is `tools/prepare-barn-art.ps1`. |
 | Starting tractor | Shove, wall pinning, rollover variation, and explosion-to-wreck verified. [Design](docs/TRACTOR-INTERACTION.md) · [Evidence](evidence/tractor-interaction/) |
 | Localized barn marks | New artwork for four sides and four corners. All eight contacts and accumulated marks passed in Brave, along with the earlier barn damage scenario. [Evidence](evidence/barn-impact-locations/) · [Art source](art-source/BARN-IMPACT-LOCATIONS-PROMPTS.md) |
-| Next implementation assignment | Open after owner review of the tractor. |
+| Terrain reproduction | Set `IRON_SALVO_CHROME` to the Brave executable. Run `node tools/verify-browser.mjs --terrain-resistance --road-width-tuning` for the current handling and road-width measurements. The task record lists the damage check. |
+| Next proposed implementation | The owner identified the river as the likely next focus. Start with intact bridge support and deep-water sinking, then test a shallow ford as a separate step. [River plan](docs/TERRAIN.md#4-water-bridges-and-fords) |
 
 When work exists, record reproducible build/run/test commands, exact evidence locations, failed checks, remaining work and relevant uncommitted changes. Do not mark aesthetic acceptance as verified on the owner's behalf. Do not automatically start another milestone or publish changes.

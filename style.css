@@ -32,6 +32,28 @@ h1 { margin: 0; padding: 8px 13px; font: 700 clamp(15px, 3vw, 22px) Georgia, ser
 select { font: inherit; font-size: 13px; color: inherit; background: #29372b; min-height: 34px; border: 1px solid var(--edge); border-radius: 3px; }
 .controls { position: fixed; left: 14px; bottom: 14px; padding: 8px 11px; font-size: 12px; }
 #status { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 12px 17px; margin: 0; }
+.app-panel {
+  position: fixed;
+  top: calc(max(14px, env(safe-area-inset-top)) + 49px);
+  left: max(14px, env(safe-area-inset-left));
+  max-width: min(290px, calc(100vw - 28px));
+  padding: 6px 8px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  font-size: 12px;
+}
+.app-panel button {
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  background: #29372b;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.app-panel [data-install-help]:not([hidden]) { display: block; margin-top: 5px; }
 .stick {
   position: fixed;
   display: none;
