@@ -1,0 +1,196 @@
+{
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "start": {
+    "tank": {
+      "x": 1100,
+      "y": 930,
+      "heading": -0.35999999999999943,
+      "turret": 0.68,
+      "speed": 0
+    },
+    "camera": {
+      "x": 1100,
+      "y": 930,
+      "angle": 0,
+      "cos": 1,
+      "sin": 0,
+      "mode": "north"
+    },
+    "view": {
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "zoom": 1
+    },
+    "startupMs": 6849.39999999851,
+    "shotCount": 0,
+    "lastShot": null,
+    "canvas": {
+      "width": 1280,
+      "height": 800
+    },
+    "tankScreen": {
+      "x": 640,
+      "y": 400
+    },
+    "hullTip": {
+      "x": 622.3862883362456,
+      "y": 353.2051588161032
+    },
+    "fixedWorldPoint": {
+      "x": 480,
+      "y": 170
+    },
+    "map": {
+      "id": "river-farms",
+      "width": 13000,
+      "height": 10000,
+      "left": -3400,
+      "top": -2800
+    },
+    "terrain": {
+      "initialChunks": 49,
+      "backgroundBuilds": 0,
+      "visibleMisses": 0,
+      "resizeBuilds": 0,
+      "evictions": 0,
+      "peakChunks": 49,
+      "maxBakeMs": 67.69999999552965,
+      "cachedChunks": 49,
+      "targetChunks": 49,
+      "buffered": true,
+      "rasterBytes": 36900864
+    },
+    "contactFixture": null,
+    "damage": [
+      {
+        "id": "starting-farm-barn",
+        "integrity": 100,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0
+      }
+    ]
+  },
+  "damage": {
+    "unlitShell": {
+      "id": "starting-farm-barn",
+      "integrity": 76,
+      "stage": "damaged",
+      "bumped": false,
+      "shelled": true,
+      "fire": null,
+      "lastImpact": {
+        "cause": "shell",
+        "x": 1075,
+        "y": 709
+      },
+      "impacts": 1
+    },
+    "bump": {
+      "id": "starting-farm-barn",
+      "integrity": 93,
+      "stage": "damaged",
+      "bumped": true,
+      "shelled": false,
+      "fire": null,
+      "lastImpact": {
+        "cause": "bump",
+        "x": 1050,
+        "y": 784.5001312996483
+      },
+      "impacts": 1
+    },
+    "ignited": {
+      "id": "starting-farm-barn",
+      "integrity": 69,
+      "stage": "damaged",
+      "bumped": true,
+      "shelled": true,
+      "fire": {
+        "age": 0,
+        "x": 1099,
+        "y": 695
+      },
+      "lastImpact": {
+        "cause": "shell",
+        "x": 1099,
+        "y": 683.5
+      },
+      "impacts": 2
+    },
+    "animationFrames": [
+      0.7832000000000012,
+      1.8499000000000012
+    ],
+    "afterFire": {
+      "id": "starting-farm-barn",
+      "integrity": 41.00000000000044,
+      "stage": "damaged",
+      "bumped": true,
+      "shelled": true,
+      "fire": null,
+      "lastImpact": {
+        "cause": "shell",
+        "x": 1099,
+        "y": 683.5
+      },
+      "impacts": 2
+    },
+    "breach": {
+      "id": "starting-farm-barn",
+      "integrity": 7.0000000000004405,
+      "stage": "breached",
+      "bumped": true,
+      "shelled": true,
+      "fire": null,
+      "lastImpact": {
+        "cause": "ram",
+        "x": 1050,
+        "y": 784.5002689521867
+      },
+      "impacts": 3
+    },
+    "remnantContact": {
+      "x": 1112,
+      "y": 643,
+      "heading": 1.9362215184452864,
+      "turret": 0,
+      "speed": 0
+    },
+    "ruin": {
+      "id": "starting-farm-barn",
+      "integrity": 0,
+      "stage": "ruined",
+      "bumped": true,
+      "shelled": true,
+      "fire": null,
+      "lastImpact": {
+        "cause": "shell",
+        "x": 1120,
+        "y": 683.5
+      },
+      "impacts": 4
+    }
+  },
+  "through": {
+    "before": {
+      "x": 1050,
+      "y": 784.5002689521867,
+      "heading": 0,
+      "turret": 0,
+      "speed": 0
+    },
+    "after": {
+      "x": 1050,
+      "y": 624.4066158321862,
+      "heading": 0,
+      "turret": 0,
+      "speed": 159
+    }
+  },
+  "pageErrors": []
+}

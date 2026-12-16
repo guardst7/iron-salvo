@@ -1,0 +1,623 @@
+{
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "start": {
+    "tank": {
+      "x": 1100,
+      "y": 930,
+      "heading": -0.35999999999999943,
+      "turret": 0.68,
+      "speed": 0
+    },
+    "camera": {
+      "x": 1100,
+      "y": 930,
+      "angle": 0,
+      "cos": 1,
+      "sin": 0,
+      "mode": "north"
+    },
+    "view": {
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "zoom": 1
+    },
+    "startupMs": 4351.89999999851,
+    "shotCount": 0,
+    "lastShot": null,
+    "canvas": {
+      "width": 1280,
+      "height": 800
+    },
+    "tankScreen": {
+      "x": 640,
+      "y": 400
+    },
+    "hullTip": {
+      "x": 622.3862883362456,
+      "y": 353.2051588161032
+    },
+    "fixedWorldPoint": {
+      "x": 480,
+      "y": 170
+    },
+    "map": {
+      "id": "river-farms",
+      "width": 13000,
+      "height": 10000,
+      "left": -3400,
+      "top": -2800
+    },
+    "terrain": {
+      "initialChunks": 49,
+      "backgroundBuilds": 0,
+      "visibleMisses": 0,
+      "resizeBuilds": 0,
+      "evictions": 0,
+      "peakChunks": 49,
+      "maxBakeMs": 58.899999998509884,
+      "cachedChunks": 49,
+      "targetChunks": 49,
+      "buffered": true,
+      "rasterBytes": 36900864
+    },
+    "contactFixture": null,
+    "damage": [
+      {
+        "id": "house:842:652:0",
+        "integrity": 125,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "starting-farm-barn",
+        "integrity": 100,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "red-barn:795:1292:0",
+        "integrity": 100,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "town-cottage:660:1350:0",
+        "integrity": 105,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "store:3450:684:0",
+        "integrity": 130,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "inn:3655:676:0",
+        "integrity": 150,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "market-shed:3800:710:0",
+        "integrity": 65,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "town-cottage:3530:969:0",
+        "integrity": 105,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "house:3790:940:0",
+        "integrity": 125,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "shed:6725:3150:0",
+        "integrity": 75,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "red-barn:3410:4245:0",
+        "integrity": 100,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "house:4240:4775:0",
+        "integrity": 125,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "town-cottage:1530:4070:0",
+        "integrity": 105,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "south-farm-barn",
+        "integrity": 100,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "market-shed:8080:5125:0",
+        "integrity": 65,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "red-barn:-2325:596:0",
+        "integrity": 100,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "shed:-2990:-1515:0",
+        "integrity": 75,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "town-cottage:-2235:1770:0",
+        "integrity": 105,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "lower-west-farm-barn",
+        "integrity": 100,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "store:-500:-1638:0",
+        "integrity": 130,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "inn:-331:-1660:0",
+        "integrity": 150,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "town-cottage:-145:-1647:0",
+        "integrity": 105,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "shed:309:-1768:0",
+        "integrity": 75,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "market-shed:-505:-1427:0",
+        "integrity": 65,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "house:-282:-1392:0",
+        "integrity": 125,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "chapel:166:-1340:0",
+        "integrity": 175,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "house:515:-1355:0",
+        "integrity": 125,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "house:2320:-1480:0",
+        "integrity": 125,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "red-barn:2260:-1305:0",
+        "integrity": 100,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      }
+    ],
+    "tractors": [
+      {
+        "id": "starting-farm-tractor",
+        "x": 1112,
+        "y": 774,
+        "angle": 0.62,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      },
+      {
+        "id": "starting-farm-cart",
+        "x": 884,
+        "y": 1290,
+        "angle": 1.3,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      },
+      {
+        "id": "east-hamlet-cart",
+        "x": 3910,
+        "y": 998,
+        "angle": 1.5,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      },
+      {
+        "id": "quarry-cart",
+        "x": 6380,
+        "y": 3080,
+        "angle": 0.8,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      },
+      {
+        "id": "lower-farm-green-tractor",
+        "x": 3440,
+        "y": 4350,
+        "angle": 1.35,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      },
+      {
+        "id": "west-farm-green-tractor",
+        "x": -2115,
+        "y": 832,
+        "angle": -0.84,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      },
+      {
+        "id": "west-farm-red-tractor",
+        "x": -2445,
+        "y": 550,
+        "angle": 1.2,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      },
+      {
+        "id": "west-farm-cart",
+        "x": -1980,
+        "y": 829,
+        "angle": 0.95,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      },
+      {
+        "id": "lower-west-farm-cart",
+        "x": -2100,
+        "y": 1810,
+        "angle": 1.7,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      },
+      {
+        "id": "north-village-cart",
+        "x": 345,
+        "y": -1762,
+        "angle": 0.8,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      },
+      {
+        "id": "east-farm-green-tractor",
+        "x": 2360,
+        "y": -1360,
+        "angle": 1.3,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      }
+    ]
+  },
+  "ruin": {
+    "id": "chapel:166:-1340:0",
+    "integrity": 0,
+    "stage": "ruined",
+    "bumped": true,
+    "shelled": true,
+    "fire": null,
+    "lastImpact": {
+      "cause": "shell",
+      "x": 179,
+      "y": -1272.1218953488371,
+      "location": "south"
+    },
+    "impacts": 7,
+    "marks": [
+      {
+        "location": "south",
+        "x": -0.3674999999999784,
+        "y": 67.87810465116286,
+        "cause": "bump"
+      },
+      {
+        "location": "south",
+        "x": 13,
+        "y": 67.87810465116286,
+        "cause": "shell"
+      }
+    ]
+  },
+  "rollout": {
+    "all": [
+      {
+        "id": "chapel:166:-1340:0",
+        "x": 166,
+        "y": -1340,
+        "profile": "chapel"
+      }
+    ],
+    "bump": {
+      "id": "chapel:166:-1340:0",
+      "integrity": 172,
+      "stage": "damaged",
+      "bumped": true,
+      "shelled": false,
+      "fire": null,
+      "lastImpact": {
+        "cause": "bump",
+        "x": 165.63250000000002,
+        "y": -1272.1218953488371,
+        "location": "south"
+      },
+      "impacts": 1,
+      "marks": [
+        {
+          "location": "south",
+          "x": -0.3674999999999784,
+          "y": 67.87810465116286,
+          "cause": "bump"
+        }
+      ]
+    },
+    "shell": {
+      "id": "chapel:166:-1340:0",
+      "integrity": 140,
+      "stage": "damaged",
+      "bumped": true,
+      "shelled": true,
+      "fire": null,
+      "lastImpact": {
+        "cause": "shell",
+        "x": 179,
+        "y": -1272.1218953488371,
+        "location": "south"
+      },
+      "impacts": 2,
+      "marks": [
+        {
+          "location": "south",
+          "x": -0.3674999999999784,
+          "y": 67.87810465116286,
+          "cause": "bump"
+        },
+        {
+          "location": "south",
+          "x": 13,
+          "y": 67.87810465116286,
+          "cause": "shell"
+        }
+      ]
+    }
+  }
+}

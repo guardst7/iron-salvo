@@ -1,27 +1,35 @@
-# Iron Salvo — Development Roadmap
+# Iron Salvo — World-first development roadmap
 
-Status: candidate work packages, not an approved sequence, budget or authorization. The current authorized work is defined only in [TASK.md](../TASK.md).
+**Status: Planning only.** The owner set the order for map objects. Other work remains a proposal, with scope and acceptance criteria chosen when assigned. The earlier proving-ground assignment remains stopped. [Design baseline](../DESIGN.md) · [Task record](../TASK.md)
 
-## Objective
+## Map object sequence
 
-Develop the game using the top-down architecture and practical reuse established in [DESIGN.md](../DESIGN.md), while avoiding speculative implementation and the failed 3D asset approach.
+1. Migrate River Farms to shared object definitions and placements. Verify the map looks the same with before-and-after captures.
+2. Verify solid contact with selected intact River Farms objects. Confirm that the tank stops against a barn and a differently shaped fixture and can reverse away.
+3. Design the first damage family after solid contact works. Compare visible responses to ramming and shooting, then extend the system by object family.
 
-## Candidate work packages and dependencies
+See the [map object design and phased plan](MAP-OBJECTS.md) for the data design, focused verification, and optional owner playtests.
 
-| Work package | Purpose | Dependency / decision |
+## Other proposed work
+
+| Candidate work | Possible scope | Example verification |
 |---|---|---|
-| Design closure for initial scope | Agree art direction, era and initial gameplay/world requirements needed for the first assignment. | Owner decisions; do not require every future mechanic to be finalized. |
-| Reference and capability assessment | Inspect relevant Blackwater Bay code and establish actual art-tool availability. | Authorized task; read-only reference access. |
-| Reusable art and rendering | Create real assets and demonstrate them in the intended 2D rendering approach. | Approved scope and relevant art direction; direct visual evidence. |
-| Movement, controls and camera | Implement agreed movement rules, relative turret, both camera modes and responsive input. | Validated relevant artwork/rendering assumptions and approved handling scope. |
-| World interaction | Implement approved terrain, traversal and collision. | Approved world structure and mechanics. |
-| Combat and opponents | Implement agreed firing, damage and opponent behavior. | Approved combat/AI rules. |
-| Engineering and strategy | Add approved construction, resources, bases and territory mechanics. | Specific approved design rules. |
-| Application packaging | Adapt installation/offline/update behavior from Blackwater Bay. | Authorized packaging work and actual build. |
-| Playable release | Integrate approved scope and verify acceptance criteria. | Owner-approved release scope and evidence. |
+| **Existing visual and movement foundation** | Task 001, overhead corrections, separate maps, chunk preload, River Farms expansion. Existing renderer/art/configuration retained. | Current repo records direct motion/camera/control/cache tests; owner overall aesthetic approval still pending, northwest task status needs reconciliation. No need to start over. |
+| **Terrain and water traversal** | Use world geometry to explore traction, road and grass behavior, deep water, bridge support, and fords. Validate visual and physical alignment. | Stations B–C cover measured traversal, mixed-surface stability, water transitions, and resets. |
+| **Tank tracks and deformable crops/ground** | Sparse track and crop-state updates along actual swept tank contact, mud rut visual feedback; scalable field overlays and persistent-in-session changes. | Station E; test pivot/reverse, signed chunk seams, blocked path, eviction/re-entry, reset, performance. No per-plant physics. |
+| **Integrate and enrich French-inspired countryside** | Migrate proven mechanics through River Farms map data, classify roads and lanes, improve narrow tracks/road scale, crop layouts, farms/hedgerows, crossings, additional overhead period-appropriate props (windmill/water tower candidates), art consistency and pose/footprint alignment. Do not remake whole map or mass-produce new assets before proven. | Station F: real routes, meaningful terrain and object families, visually cohesive landscape, bounded cache, both cameras and controls. Owner visual review before treating aesthetic target as met. |
+| **Tank and weapon systems** | Build from the first damage experiments. Explore armor, ammunition, reload, and inert defensive targets if assigned. | Station G covers repeatable tests against passive targets. |
+| **Living world (optional scoped work)** | Non-hostile wildlife/livestock, ambient activities, sounds, environmental animation if chosen. Keep separately togglable/testable and economical on mobile. | Prove ambient actors do not alter already accepted core world behavior unexpectedly; retain enemy-free mode. |
+| **Review before hostile AI** | A candidate review of the world interactions the owner wants in place before starting opponents. | The owner chooses the criteria and authorizes AI work separately. |
+| **Military AI** | Candidate enemies include tanks, pillboxes, infantry and defensive positions. Use the existing traversal/contact/damage rules; add navigation, perception, behavior and balance only with an approved design. Provide enemy-free proving ground permanently. | Verify agents respect the same obstacles, crossings, damaged/traversability logic and combat rules; isolated AI tests, then integrated scenarios. |
+| **Objectives, logistics and engineering** | Brainstormed map-traversal/fort assault, capture/defend, supply, repairs, construction and strategy. Exact scope, factions, missions, resources and progression owner-selected later. Can be separately sequenced as design requires. | Approved objectives and victory/failure rules measured in a playable scenario. No assumption of Bolo's exact gameplay or assets. |
 
-Persistence and multiplayer are future considerations, not commitments. Some packages may be combined or parallelized if authorized and practical. Do not require separate owner approvals for routine work within a clearly authorized assignment; do require approval for material changes and work beyond that assignment. Do not enforce arbitrary agent counts, numeric token limits or release numbering.
+## Considerations for assigned work
 
-## Current state
+- Every phase retains true-overhead artwork, north-up/hull-up camera, desktop input, portrait and landscape overlays and state continuity. Document render/collision/visual evidence.
+- Keep single-player offline PWA constraints in mind from the start: local assets, no runtime service dependency. Installation/offline and release packaging have their own explicit authorized milestones; schedule a real device performance and installability checkpoint before any release claim, not only after combat is implemented.
+- For experiments involving changed scenery, decide what should persist when the player leaves and returns. Save/resume, multiplayer, online services and editors are separate decisions.
+- Continue ordinary tuning in scope. Do not invent a global token/agent cap. An authorized swarm can work on independent pieces with lead integration; avoid duplicate source reviews, testing or artwork generation. If an essential assumption fails, stop dependent work; report precise evidence and choices.
+- Each phase exit: record tests/results/limitations/affected files and exact next recommended assignment in TASK/HANDOFF. Phases may be split into smaller vertical slices; do not automatically start a later phase. No requirement for owner supervision of routine implementation details.
 
-Project directory created by owner; name selected; governance and design baseline documented. No Iron Salvo implementation, art assets, source audit, engine selection, release or actual runtime tests are established here. The failed 3D prototype is superseded. The next task must be explicitly authorized; this roadmap does not authorize it.
+See [WORLD-SIMULATION.md](WORLD-SIMULATION.md), [TERRAIN.md](TERRAIN.md), [DESTRUCTION.md](DESTRUCTION.md), [PROVING-GROUND.md](PROVING-GROUND.md).

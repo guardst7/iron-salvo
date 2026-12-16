@@ -1,0 +1,198 @@
+{
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "start": {
+    "tank": {
+      "x": 1100,
+      "y": 930,
+      "heading": -0.35999999999999943,
+      "turret": 0.68,
+      "speed": 0
+    },
+    "camera": {
+      "x": 1100,
+      "y": 930,
+      "angle": 0,
+      "cos": 1,
+      "sin": 0,
+      "mode": "north"
+    },
+    "view": {
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "zoom": 1
+    },
+    "startupMs": 3974.5,
+    "shotCount": 0,
+    "lastShot": null,
+    "canvas": {
+      "width": 1280,
+      "height": 800
+    },
+    "tankScreen": {
+      "x": 640,
+      "y": 400
+    },
+    "hullTip": {
+      "x": 622.3862883362456,
+      "y": 353.2051588161032
+    },
+    "fixedWorldPoint": {
+      "x": 480,
+      "y": 170
+    },
+    "map": {
+      "id": "river-farms",
+      "width": 13000,
+      "height": 10000,
+      "left": -3400,
+      "top": -2800
+    },
+    "terrain": {
+      "initialChunks": 49,
+      "backgroundBuilds": 0,
+      "visibleMisses": 0,
+      "resizeBuilds": 0,
+      "evictions": 0,
+      "peakChunks": 49,
+      "maxBakeMs": 41.600000001490116,
+      "cachedChunks": 49,
+      "targetChunks": 49,
+      "buffered": true,
+      "rasterBytes": 36900864
+    },
+    "contactFixture": null,
+    "damage": [
+      {
+        "id": "starting-farm-barn",
+        "integrity": 100,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0
+      }
+    ],
+    "tractors": [
+      {
+        "id": "starting-farm-tractor",
+        "x": 1112,
+        "y": 774,
+        "angle": 0.62,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      }
+    ]
+  },
+  "tractor": {
+    "original": {
+      "id": "starting-farm-tractor",
+      "x": 1112,
+      "y": 774,
+      "angle": 0.62,
+      "stage": "upright",
+      "explosion": null,
+      "tipAge": 0,
+      "detonations": 0,
+      "vx": 0,
+      "vy": 0,
+      "spin": 0
+    },
+    "pinned": {
+      "item": {
+        "id": "starting-farm-tractor",
+        "x": 1112,
+        "y": 762.2168448983712,
+        "angle": 0.6295566710828648,
+        "stage": "upright",
+        "explosion": 0,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      },
+      "separation": {
+        "barn": 0.000016370307044155652,
+        "tank": 0.0000021893069472866955
+      }
+    },
+    "upright": {
+      "id": "starting-farm-tractor",
+      "x": 1056.4982590446955,
+      "y": 767.0172387390141,
+      "angle": 0.4191366092728668,
+      "stage": "upright",
+      "explosion": 0,
+      "tipAge": 0,
+      "detonations": 0,
+      "vx": 0,
+      "vy": 0,
+      "spin": 0
+    },
+    "tipped": {
+      "id": "starting-farm-tractor",
+      "x": 1010.5405344112858,
+      "y": 761.2425141059832,
+      "angle": 0.2543336079111249,
+      "stage": "tipped",
+      "explosion": 0,
+      "tipAge": 0,
+      "detonations": 0,
+      "vx": 0,
+      "vy": 0,
+      "spin": 0
+    },
+    "wreck": {
+      "id": "starting-farm-tractor",
+      "x": 1010.5405344112858,
+      "y": 761.2425141059832,
+      "angle": 0.2543336079111249,
+      "stage": "wreck",
+      "explosion": 0,
+      "tipAge": 0,
+      "detonations": 1,
+      "vx": 0,
+      "vy": 0,
+      "spin": 0
+    },
+    "exploded": {
+      "id": "starting-farm-tractor",
+      "x": 1010.5405344112858,
+      "y": 761.2425141059832,
+      "angle": 0.2543336079111249,
+      "stage": "wreck",
+      "explosion": 1.1,
+      "tipAge": 0,
+      "detonations": 1,
+      "vx": 0,
+      "vy": 0,
+      "spin": 0
+    },
+    "footprint": {
+      "id": "starting-farm-tractor",
+      "heading": 0.2543336079111249,
+      "x": 1010.5405344112858,
+      "y": 761.2425141059832,
+      "halfWidth": 14.5,
+      "halfLength": 21,
+      "axes": [
+        [
+          0.9678311751617195,
+          0.25160050950879453
+        ],
+        [
+          -0.25160050950879453,
+          0.9678311751617195
+        ]
+      ]
+    }
+  },
+  "pageErrors": []
+}

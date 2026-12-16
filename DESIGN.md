@@ -1,6 +1,6 @@
 # Iron Salvo — Design Baseline
 
-Status: initial governing baseline; design discussion remains open.
+Status: governing baseline with world-first direction recorded 2026-12-15; specific mechanics, tuning and future scope remain open.
 
 This file records the requirements and decisions established in the project discussion. Proposed details are not approved work. Changes to approved requirements require the project owner's authorization.
 
@@ -35,6 +35,24 @@ The name was selected by the owner after preliminary game-title screening. Trade
 | R-12 | Reuse Blackwater Bay's applicable implementation patterns or code rather than unnecessarily reinventing established systems. Verify actual reuse feasibility from the source. |
 | R-13 | Treat time, quota, compute and money as limited resources; prioritize direct evidence and avoid unnecessary complexity and rework. |
 
+## 2a. Owner's vision for the world
+
+The owner wants a countryside that responds visibly to a tank's movement and fire. Combat, enemies, and objectives deserve their own design discussion.
+
+For map objects, the owner set the order. Build a shared way to define object types and place instances, then verify River Farms still looks the same. Next, prove that the tank stops at physical boundaries of selected intact objects on that map. Once contact works, design cause-specific damage stages, corresponding artwork and footprints, and effects such as fire where appropriate. The system must serve multiple object types. [Map object design and phased plan](docs/MAP-OBJECTS.md)
+
+| ID | World design intent |
+|---|---|
+| R-14 | Make the environment respond to what the player does. A tank can hit or run over appropriate objects, and the result depends on what it encounters. |
+| R-15 | Deep river water should sink a tank. A shallow ford may allow a tank to cross. Water thresholds, bridge support rules, and handling on different land surfaces remain open. |
+| R-16 | A barn can be damaged by a collision and show different damage when shot, possibly including fire. Selected trees can fall and farm equipment such as a tractor can break when run over. Damage stages, openings, and individual object responses are open design choices. |
+| R-17 | Driving through a crop field, such as corn, can leave a visibly damaged path. Visible tank tracks in susceptible ground, their lifetime, and how long environmental changes persist are design proposals. |
+| R-18 | Make the rural setting convincing. Some narrow paths may read as paired tire tracks. Other routes may need modest widening. Fields, farm buildings, equipment, and landmarks can give routes their character. |
+
+The owner is exploring a **French countryside after D-Day, WWII-era** setting: working farms, villages, field roads and rutted tracks, crops (corn is a requested example), trees, barns, farm machinery, metal windmill, water tower, possible wildlife/livestock. This is the preferred direction to design toward, not final historical dates, factions, equipment roster, region, exact artwork style or release scope. Later possible enemies include tanks, pillboxes, infantry and trenches; one possible mission is crossing a map to attack a fortified objective. These are brainstorming items requiring a separate gameplay design and assignment, not permission to implement them now.
+
+The supporting notes propose ways to realize this vision, including a shared world simulation, mud handling, visible track marks, and an enemy-free proving ground. The roadmap offers one possible sequence. Each playable slice and its acceptance criteria are chosen in TASK when the owner assigns work. [World simulation](docs/WORLD-SIMULATION.md) · [Terrain](docs/TERRAIN.md) · [Destruction](docs/DESTRUCTION.md) · [Proving ground](docs/PROVING-GROUND.md) · [Roadmap](docs/ROADMAP.md)
+
 ## 3. Technical interpretation of established requirements
 
 These describe the intended baseline, not a final architecture or authorization to implement it.
@@ -57,7 +75,7 @@ Do not substitute a single painted battlefield for independently placeable asset
 
 Represent the hull orientation in world coordinates and the turret angle relative to the hull. With a consistent angle convention, world firing heading is the wrapped sum of hull heading and relative turret angle. Convert input between screen and world coordinates as needed. Camera mode changes rendering and input transforms, not the underlying world simulation. The camera follows hull heading in heading-up mode, never turret heading.
 
-Blackwater Bay's movement, camera, input and PWA systems are candidates for reuse. Tanks differ from ships in traction and steering; the precise tank motion model is still open. Canvas 2D is a candidate because Blackwater Bay uses it, but an engine decision is not finalized. Do not introduce a new engine or full physics library merely because it is available.
+Blackwater Bay's movement, camera, input and PWA systems are candidates for reuse. Tanks differ from ships in traction and steering; the precise tank motion model is still open. Canvas 2D is the working demonstration renderer and recommended incremental foundation for the proposed world phases; production engine decision is not finalized. Do not introduce a new engine or full physics library merely because it is available.
 
 ### Controls
 
@@ -72,15 +90,15 @@ Reuse suitable installation, offline release, input and update patterns from Bla
 | Topic | Status / candidates |
 |---|---|
 | Artwork style | Open: realistic overhead vs illustrated in the spirit of Blackwater Bay. |
-| Military era and factions | Open: WWII, Cold War, modern or fictional setting. |
-| World structure | Open: large explorable world, bounded battlefields, or both; procedural vs handcrafted. |
-| Tank movement | Open: acceleration, reverse, pivot turning, traction, momentum, terrain modifiers and other details. |
-| Combat | Open: projectiles, reload, ammunition, armor, damage model and environmental destruction details. |
+| Military era and factions | Owner is exploring WWII French countryside after D-Day; exact time, location, historical fidelity, factions and roster remain open. |
+| World structure | Separate map descriptors and a large River Farms battlefield exist; theater progression, future maps and handcrafted/procedural mix remain open. |
+| Tank movement | Existing demonstration implements acceleration, reverse, pivot turning; terrain and obstacle behavior to be designed as above; final tuning and realism level open. |
+| Combat | Current tracer/muzzle flash demonstration only. Environmental contact and real projectile-hit behavior are proposed ahead of hostile combat. Reload, ammunition, armor and detailed damage rules open. |
 | Engineering | Bolo-inspired engineering, bridges, pillboxes, mines and repairs discussed; specific mechanics not approved. |
 | Logistics and territory | Bases, resupply, resources and capture discussed; exact rules open. |
-| Opponents and objectives | Open: AI, victory conditions, modes, exploration and strategy balance. |
-| Persistence and multiplayer | Future considerations, not approved implementation scope. |
-| Rendering engine and code reuse | Canvas 2D and reuse are candidates; source review and evidence needed before committing. |
+| Opponents and objectives | The owner wants a separate design discussion for combat and objectives. Candidate enemies and a fortified objective are listed above. AI rules, victory conditions, modes, progression and balance remain open. |
+| Persistence and multiplayer | Retaining visible environmental changes when revisiting an area is a proposal. Save/resume across restarts and multiplayer remain open. |
+| Rendering engine and code reuse | Working Canvas 2D demo and documented Blackwater Bay adaptations exist; continue incrementally unless evidence supports an owner-authorized change. Final production engine remains open. |
 | First playable release | Feature list, sequencing and acceptance criteria not yet approved. |
 | Licensing, distribution and branding artwork | Open; project name selected, no license or remote deployment authorized. |
 
@@ -94,7 +112,8 @@ The earlier dedicated portrait control panel has been superseded by overlay cont
 
 - Task 001 exercised the native image-generation tool and produced reusable artwork and a local renderer for feasibility assessment. See TASK.md for verification and acceptance status.
 - Task 001 inspected Blackwater Bay and recorded specific code adaptations. Production reuse beyond the demonstration remains to be assessed against the relevant scope.
-- No Iron Salvo laptop or physical phone performance has been measured.
+- Reported browser motion/cache checks exist; physical phone performance, offline installation and production runtime performance remain unverified. Do not infer these from emulated touch.
+- River Farms now has a large explorable world, but terrain and props remain visual scenery in the reviewed source. Direct tests for world simulation, collision, support, damage and terrain state do not yet exist.
 - The final art style and graphical quality acceptance decision remain with the owner.
 
 These gaps are not permission to change the project direction. Use direct, bounded evidence when the corresponding work is authorized.

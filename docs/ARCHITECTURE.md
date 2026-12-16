@@ -1,6 +1,6 @@
 # Iron Salvo — Architecture
 
-Status: design elaboration and proposed implementation boundaries; no engine or implementation selected. The authoritative requirements are in [DESIGN.md](../DESIGN.md). Work requires an assignment in [TASK.md](../TASK.md).
+Status: design elaboration and proposed implementation boundaries. Canvas 2D is the existing working demonstration renderer; a new engine is not selected or needed by default. The authoritative requirements are in [DESIGN.md](../DESIGN.md). Work requires an assignment in [TASK.md](../TASK.md).
 
 ## 1. Architectural intent
 
@@ -20,9 +20,15 @@ Use a continuous 2D world with separate world simulation, camera transformation,
 
 These are conceptual boundaries, not a requirement to create a large framework. Use simple functions or modules if sufficient. Keep game logic independent of the artwork and viewport so that rendering changes do not change simulation behavior.
 
+## 2a. Incremental migration
+
+Read [WORLD-SIMULATION.md](WORLD-SIMULATION.md) for the source-reviewed baseline and logical world model. The current implementation has a mutable tank in the browser frame loop, authored map data and cached scenery; it does not yet have physical terrain or obstacle interaction. Keep the current map catalog, direct local launch, input/camera code and raster renderer. Move only the necessary gameplay logic behind an authoritative world-step interface and exercise real collisions in the shared engine via the proving ground. Use simple type definitions, stable object IDs, spatial queries and in-session sparse state. No generic framework or heavy physics library unless justified.
+
+Immutable map data and derived visual/raster caches are not authoritative runtime state. Rendering cannot decide collision or destruction. Mutable objects, shadows and terrain changes must either be rendered separately or use explicit dirty-region invalidation including the stitched cached image. Collision, material/support and render geometry derive from shared world-space descriptions rather than from screenshot colors. See [TERRAIN.md](TERRAIN.md), [DESTRUCTION.md](DESTRUCTION.md) and [PROVING-GROUND.md](PROVING-GROUND.md).
+
 ## 3. Blackwater Bay reuse assessment
 
-Inspect the actual reference source read-only before selecting an implementation strategy. The following is a candidate mapping, not a completed code audit:
+Task 001 inspected and adapted specific Blackwater Bay patterns (see [TASK-001.md](TASK-001.md)). The following is a candidate mapping for further reuse; inspect relevant source read-only if the new assignment requires it rather than repeating the audit:
 
 | Reference capability | Potential adaptation / evidence needed |
 |---|---|
@@ -35,7 +41,7 @@ Inspect the actual reference source read-only before selecting an implementation
 | Runtime configuration | Review external configuration and validation before introducing another approach. |
 | PWA build and updates | Inspect manifest, offline inventory, service worker, release verification and tests when packaging is authorized. |
 
-Record each substantive reuse decision with source file/function, proposed adaptation and any licensing constraints. Do not copy code or artwork solely because it is visible in a public repository. The project owner controls reuse authorization and licensing; confirm any ambiguity. Do not modify the reference project.
+Record substantive new reuse decisions with source file/function and adaptation. The owner expressly authorizes relevant Blackwater Bay reuse inside Iron Salvo; preserve applicable third-party notices, remove inherited branding, and keep Blackwater Bay strictly read-only. See DESIGN.md.
 
 ## 4. Coordinate and rendering contract
 
@@ -47,9 +53,9 @@ Suggested layer order: terrain and water; roads and ground decals; structures/ve
 
 ## 5. Decisions and dependencies
 
-- Canvas 2D is the natural initial candidate due to Blackwater Bay. No final engine choice is recorded; compare actual reuse fit before proposing a different engine.
-- Native image-generation availability and the quality of reusable overhead assets are not yet established for the intended development session.
-- The world model, terrain representation, physics details, persistence beyond settings, multiplayer and exact data structures are open.
+- Canvas 2D is the working and default incremental foundation; production choice remains open. Do not change it without evidence of need and explicit owner authorization.
+- Native image generation succeeded in Task 001; re-establish actual tool access when new artwork is necessary. Final owner aesthetic acceptance remains pending.
+- World model and incremental interaction contracts are proposed in WORLD-SIMULATION, TERRAIN and DESTRUCTION. Exact implementation, tuning, cross-session saves and multiplayer remain open.
 - No new dependency, backend, asset service, engine or framework should be added simply for completeness. Resolve ordinary implementation issues autonomously within authorized scope.
 
 ## 6. Verification

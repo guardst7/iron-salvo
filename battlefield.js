@@ -1,20 +1,12 @@
 const assetNames = [
-  'hull', 'turret', 'grass', 'dirt', 'water', 'bank', 'oak', 'gold-tree',
-  'conifer', 'shrub', 'house', 'barn', 'shed', 'bridge-overhead', 'rocks', 'fence-overhead', 'tuft', 'reeds',
-  'store', 'inn', 'chapel', 'town-cottage', 'workshop', 'market-shed',
-  'slate-farmhouse', 'red-barn', 'cabin', 'privy', 'machine-shed', 'granary',
-  'red-tractor', 'green-tractor', 'farm-wagon', 'hay-bales', 'water-trough', 'supply-crates',
+  'hull', 'turret', 'grass', 'dirt', 'water', 'bank', ...Object.keys(mapObjectTypes),
 ];
 
 const worldShadow = { x: .10, y: .12 };
-const buildings = new Set(['house', 'barn', 'shed', 'store', 'inn', 'chapel', 'town-cottage', 'workshop',
-  'market-shed', 'slate-farmhouse', 'red-barn', 'cabin', 'privy', 'machine-shed', 'granary']);
-const freelyRotatable = new Set(['bridge-overhead', 'fence-overhead', 'tuft', 'red-tractor', 'green-tractor',
-  'farm-wagon', 'hay-bales', 'water-trough', 'supply-crates']);
 const detailAssets = new Set(['grass', 'dirt', 'bank', 'oak', 'gold-tree', 'conifer', 'shrub', 'rocks', 'tuft', 'reeds']);
 
-async function loadArtwork() {
-  const pairs = await Promise.all(assetNames.map(async name => {
+async function loadArtwork(extraAssets = []) {
+  const pairs = await Promise.all([...assetNames, ...extraAssets].map(async name => {
     const image = new Image();
     const folder = detailAssets.has(name) ? 'assets/detail' : 'assets';
     image.src = `${folder}/${name}.png`;
@@ -64,7 +56,7 @@ function mirroredTile(image, size) {
 
 function shadowSprite(image, width, blur) {
   const inset = Math.ceil(blur * 3);
-  const height = Math.ceil(width * image.naturalHeight / image.naturalWidth);
+  const height = Math.ceil(width * (image.naturalHeight ?? image.height) / (image.naturalWidth ?? image.width));
   const surface = document.createElement('canvas');
   surface.width = width + 2 * inset;
   surface.height = height + 2 * inset;
@@ -139,6 +131,7 @@ function composeBattlefield(art, map, crossingAngle) {
   }
 
   const props = [];
+  const placementsAtPose = new Map();
   const placementCells = new Map();
   const placementCellSize = 72;
   const blockedAuthored = [];
@@ -174,16 +167,27 @@ function composeBattlefield(art, map, crossingAngle) {
     return false;
   }
 
-  function place(key, x, y, width, angle = 0, anchor = .5, height) {
+  function place(key, x, y, width, angle = 0, anchor = .5, height, solid) {
+    const type = mapObjectTypes[key];
     const image = art[key];
     const prop = {
-      key, image, x, y, width, height: height ?? width * image.naturalHeight / image.naturalWidth,
-      angle: freelyRotatable.has(key) ? angle : 0, anchor,
+      type, image, x, y, width, height: height ?? width * image.naturalHeight / image.naturalWidth,
+      angle: type.rotates ? angle : 0, anchor,
     };
     if (key !== 'bridge-overhead' && overlapsRoute(prop)) {
       if (authoring) blockedAuthored.push({ key, x, y });
       return null;
     }
+    // Legacy placements have no authored IDs. Distinct positions remain stable
+    // when unrelated props are inserted or when render chunks come and go.
+    const positionKey = `${key}:${x}:${y}`;
+    const occurrence = placementsAtPose.get(positionKey) ?? 0;
+    placementsAtPose.set(positionKey, occurrence + 1);
+    prop.id = solid?.id ?? `${positionKey}:${occurrence}`;
+    if (solid) prop.footprint = solid.footprint;
+    const damageProfile = solid?.damageProfile ?? map.damageTypes?.[key];
+    if (damageProfile) prop.damageProfile = damageProfile;
+    if (solid?.pushProfile) prop.pushProfile = solid.pushProfile;
     props.push(prop);
     const cell = `${Math.floor(x / placementCellSize)},${Math.floor(y / placementCellSize)}`;
     if (!placementCells.has(cell)) placementCells.set(cell, []);
@@ -197,7 +201,7 @@ function composeBattlefield(art, map, crossingAngle) {
       for (let i = cx - 1; i <= cx + 1; i++) {
         const neighbors = placementCells.get(`${i},${j}`) ?? [];
         for (const prop of neighbors) {
-          const clearance = buildings.has(prop.key) ? 68 : 29;
+          const clearance = prop.type.building ? 68 : 29;
           if ((prop.x - x) ** 2 + (prop.y - y) ** 2 < clearance ** 2) return true;
         }
       }
@@ -210,7 +214,13 @@ function composeBattlefield(art, map, crossingAngle) {
   for (const { x, y, width, angle, height } of map.bridges ?? []) {
     decks.add(place('bridge-overhead', x, y, width, angle, .5, height));
   }
-  for (const object of map.objects ?? []) place(...object);
+  for (const object of map.objects ?? []) {
+    if (Array.isArray(object)) place(...object);
+    else {
+      const { type, x, y, width, angle, anchor, height } = object;
+      place(type, x, y, width, angle, anchor, height, object);
+    }
+  }
 
   for (const [x, y, heading, steps] of map.fences ?? []) {
     for (let i = 0; i < steps; i++) {
@@ -218,7 +228,7 @@ function composeBattlefield(art, map, crossingAngle) {
     }
   }
   authoring = false;
-  const buildingIndex = indexTerrainItems(props.filter(prop => buildings.has(prop.key)),
+  const buildingIndex = indexTerrainItems(props.filter(prop => prop.type.building),
     prop => Math.hypot(prop.width / 2, prop.height) + 25);
   function nearBuilding(x, y, margin) {
     return buildingIndex([x - margin, y - margin, x + margin, y + margin]).some(prop =>
@@ -285,8 +295,29 @@ function composeBattlefield(art, map, crossingAngle) {
 
   const tintIndex = indexTerrainItems(tints, item => item.r);
   const propIndex = indexTerrainItems(props, item => Math.hypot(item.width / 2, item.height) + 38);
+  const pushableProps = props.filter(prop => prop.pushProfile);
   const shadows = new Map();
+  const ruinShadows = new WeakMap();
   let roadClearance;
+
+  function drawShadow(g, prop) {
+    g.save();
+    const shadowSize = decks.has(prop) ? 68 : prop.width;
+    g.translate(prop.x + shadowSize * worldShadow.x, prop.y + shadowSize * worldShadow.y);
+    g.rotate(prop.angle);
+    g.globalAlpha = .27;
+    const width = Math.ceil(prop.width / 16) * 16;
+    const key = `${prop.image.src}/${width}`;
+    const cache = prop.shadowSurface ? ruinShadows : shadows;
+    const cacheKey = prop.shadowSurface ?? key;
+    if (!cache.has(cacheKey)) cache.set(cacheKey, shadowSprite(prop.shadowSurface ?? prop.image, width, 4));
+    const shadow = cache.get(cacheKey);
+    const insetX = shadow.inset * prop.width / shadow.width;
+    const insetY = shadow.inset * prop.height / shadow.height;
+    g.drawImage(shadow.surface, -prop.width / 2 - insetX, -prop.height * prop.anchor - insetY,
+      prop.width + 2 * insetX, prop.height + 2 * insetY);
+    g.restore();
+  }
 
   function paintGround(g, x, y, size) {
     const tile = [x, y, x + size, y + size];
@@ -338,37 +369,29 @@ function composeBattlefield(art, map, crossingAngle) {
 
     const localProps = propIndex(tile);
     for (const prop of localProps) {
+      if (prop.moving) continue;
       if (prop.width < 35) {
         drawProp(g, prop);
         continue;
       }
-      g.save();
-      const shadowSize = decks.has(prop) ? 68 : prop.width;
-      g.translate(prop.x + shadowSize * worldShadow.x, prop.y + shadowSize * worldShadow.y);
-      g.rotate(prop.angle);
-      g.globalAlpha = .27;
-      const width = Math.ceil(prop.width / 16) * 16;
-      const key = `${prop.key}/${width}`;
-      if (!shadows.has(key)) shadows.set(key, shadowSprite(prop.image, width, 4));
-      const shadow = shadows.get(key);
-      const insetX = shadow.inset * prop.width / shadow.width;
-      const insetY = shadow.inset * prop.height / shadow.height;
-      g.drawImage(shadow.surface, -prop.width / 2 - insetX, -prop.height * prop.anchor - insetY,
-        prop.width + 2 * insetX, prop.height + 2 * insetY);
-      g.restore();
+      drawShadow(g, prop);
     }
     for (const prop of localProps) if (decks.has(prop)) drawProp(g, prop);
   }
 
   return {
     paintGround, crossing, bridge: bridgeProp, placements: props,
-    visibleProps: bounds => propIndex(bounds).filter(prop => prop.width >= 35 && !decks.has(prop)),
+    visibleProps: bounds => [
+      ...propIndex(bounds).filter(prop => !prop.moving && prop.width >= 35 && !decks.has(prop)),
+      ...pushableProps.filter(prop => prop.moving),
+    ],
+    drawShadow,
     inspectRoadClearance() {
       if (roadClearance) return roadClearance;
       const checked = props.filter(prop => !decks.has(prop));
       roadClearance = { inspected: checked.length, blockedAuthored,
-        overlaps: checked.filter(overlapsRoute).map(({ key, x, y }) => ({ key, x, y })),
-        buildingTypes: Array.from(new Set(checked.filter(prop => buildings.has(prop.key)).map(prop => prop.key))) };
+        overlaps: checked.filter(overlapsRoute).map(({ type, x, y }) => ({ key: type.id, x, y })),
+        buildingTypes: Array.from(new Set(checked.filter(prop => prop.type.building).map(prop => prop.type.id))) };
       return roadClearance;
     },
     onCrossingRoad(x, y) {
@@ -378,10 +401,11 @@ function composeBattlefield(art, map, crossingAngle) {
   };
 }
 
-function drawProp(g, prop) {
+function drawProp(g, prop, widthScale = 1) {
   g.save();
   g.translate(prop.x, prop.y);
   if (prop.angle) g.rotate(prop.angle);
-  g.drawImage(prop.image, -prop.width / 2, -prop.height * prop.anchor, prop.width, prop.height);
+  if (widthScale !== 1) g.scale(widthScale, 1);
+  g.drawImage(prop.damageSurface ?? prop.image, -prop.width / 2, -prop.height * prop.anchor, prop.width, prop.height);
   g.restore();
 }

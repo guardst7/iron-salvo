@@ -17,6 +17,11 @@ Status: verification guidance, not a command to implement all tests. Apply only 
 | R-12: reuse | Identify actual reference code/patterns reviewed, adaptation decisions and evidence. |
 | R-13: resource stewardship | Report material deviations, failed assumptions and stopping decisions; avoid invented or unverifiable budget claims. |
 | Performance | Record device/browser, viewport/render resolution, scenario, frame-time/FPS measurement method and limitations. No numeric target currently approved. |
+| R-14: physical world and test isolation | Shared simulation, enemy-free proving ground using real input, actual pose/contact shape and reset; collision is not verified by a road clearance audit. |
+| R-15: terrain and support | Measured travel/acceleration and turn on comparable material routes; intact bridge and shallow ford crossing vs unsupported deep-water sink/disable; partial immersion, deck edge, signed coordinates. |
+| R-16: damage | Record target ID/cause/location, state before/after, actual body/shot contact and passability; visually inspect distinct cause/extent, rubble, shadows/fire as in scope. |
+| R-17: terrain mutations | Actual accepted hull/track sweep, affected cells/mask and unaffected area; inspect track/crop result, leave and return after cache eviction, reset restores pristine state. |
+| R-18: world quality | Inspect real gameplay route and representative places (not concept art), compare widths/scale, placement, visual/physics alignment and variation. Owner aesthetic decision remains pending. |
 | Build success | Actual build command, result and errors. This verifies compilation only. |
 
 ## Proposed test layers
@@ -27,6 +32,10 @@ Status: verification guidance, not a command to implement all tests. Apply only 
 - Physical-device testing for device-specific performance and installation claims where accessible.
 
 Select the smallest adequate evidence set for the current assignment. Avoid building a large test framework for an unvalidated idea. Do not change acceptance tests to hide defects.
+
+## Map objects and regressions
+
+For map objects, verify River Farms visual parity first, then verify real hull contact on that map. Match launch settings and camera poses for before-and-after captures. Reuse the browser harness and historical evidence. Use focused geometry checks for hard-to-repeat poses and real driving for gameplay verification. If intentional contact changes an older route, document the change and retain equivalent coverage. A proving ground is optional where it offers a cheaper or more repeatable setup. [Map object plan](MAP-OBJECTS.md) · [Proving-ground examples](PROVING-GROUND.md)
 
 ## Evidence record
 

@@ -1,0 +1,205 @@
+{
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.0.0 Safari/537.36",
+  "start": {
+    "tank": {
+      "x": 1100,
+      "y": 930,
+      "heading": -0.35999999999999943,
+      "turret": 0.68,
+      "speed": 0
+    },
+    "camera": {
+      "x": 1100,
+      "y": 930,
+      "angle": 0,
+      "cos": 1,
+      "sin": 0,
+      "mode": "north"
+    },
+    "view": {
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "zoom": 1
+    },
+    "startupMs": 3728.39999999851,
+    "shotCount": 0,
+    "lastShot": null,
+    "canvas": {
+      "width": 1280,
+      "height": 800
+    },
+    "tankScreen": {
+      "x": 640,
+      "y": 400
+    },
+    "hullTip": {
+      "x": 622.3862883362456,
+      "y": 353.2051588161032
+    },
+    "fixedWorldPoint": {
+      "x": 480,
+      "y": 170
+    },
+    "map": {
+      "id": "river-farms",
+      "width": 13000,
+      "height": 10000,
+      "left": -3400,
+      "top": -2800
+    },
+    "terrain": {
+      "initialChunks": 49,
+      "backgroundBuilds": 0,
+      "visibleMisses": 0,
+      "resizeBuilds": 0,
+      "evictions": 0,
+      "peakChunks": 49,
+      "maxBakeMs": 49.70000000298023,
+      "cachedChunks": 49,
+      "targetChunks": 49,
+      "buffered": true,
+      "rasterBytes": 36900864
+    },
+    "contactFixture": null
+  },
+  "fixtures": [
+    {
+      "id": "starting-farm-barn",
+      "heading": 0,
+      "x": 1075,
+      "y": 709,
+      "halfWidth": 57.5,
+      "halfLength": 25.5,
+      "axes": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "starting-farm-tractor",
+      "heading": 0.62,
+      "x": 1112,
+      "y": 774,
+      "halfWidth": 15.5,
+      "halfLength": 23,
+      "axes": [
+        [
+          0.8138784566625339,
+          0.5810351605373051
+        ],
+        [
+          -0.5810351605373051,
+          0.8138784566625339
+        ]
+      ]
+    }
+  ],
+  "drives": [
+    {
+      "name": "barn-south",
+      "id": "starting-farm-barn",
+      "from": {
+        "x": 1040,
+        "y": 930,
+        "heading": 0,
+        "turret": 0.68,
+        "speed": 0
+      },
+      "stopped": {
+        "x": 1040,
+        "y": 784.5000327844136,
+        "heading": 0,
+        "turret": 0.68,
+        "speed": 0
+      },
+      "separation": 0.00003278441363363527,
+      "backed": {
+        "x": 1040,
+        "y": 815.4320887444135,
+        "heading": 0,
+        "turret": 0.68,
+        "speed": -91
+      },
+      "backedGap": 30.932088744413477
+    },
+    {
+      "name": "barn-north-in-reverse",
+      "id": "starting-farm-barn",
+      "from": {
+        "x": 1040,
+        "y": 562,
+        "heading": 0,
+        "turret": 0.68,
+        "speed": 0
+      },
+      "stopped": {
+        "x": 1040,
+        "y": 633.4999759559377,
+        "heading": 0,
+        "turret": 0.68,
+        "speed": 0
+      },
+      "separation": 0.000024044062342909456,
+      "backed": {
+        "x": 1040,
+        "y": 601.7249628359376,
+        "heading": 0,
+        "turret": 0.68,
+        "speed": 123
+      },
+      "backedGap": 31.775037164062383
+    },
+    {
+      "name": "tractor-oblique",
+      "id": "starting-farm-tractor",
+      "from": {
+        "x": 1177.4222815078533,
+        "y": 928.7382469924847,
+        "heading": -0.4,
+        "turret": 0.68,
+        "speed": 0
+      },
+      "stopped": {
+        "x": 1141.301822333038,
+        "y": 843.3053271301038,
+        "heading": -0.40000000000000036,
+        "turret": 0.68,
+        "speed": 0
+      },
+      "separation": 0.000009356699731455365,
+      "backed": {
+        "x": 1155.1191857466831,
+        "y": 875.9864648618866,
+        "heading": -0.40000000000000036,
+        "turret": 0.68,
+        "speed": -91
+      },
+      "backedGap": 35.48206531669864
+    }
+  ],
+  "pivot": {
+    "pose": {
+      "x": 1164,
+      "y": 675,
+      "heading": 0.020122562255860288,
+      "turret": 0.68,
+      "speed": 0
+    },
+    "separation": 0.00011456934095832594
+  },
+  "decorativePassage": {
+    "x": 1180,
+    "y": 748.0797780399994,
+    "heading": -3.141592653589793,
+    "turret": 0.68,
+    "speed": 159
+  },
+  "pageErrors": []
+}

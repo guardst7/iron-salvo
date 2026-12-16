@@ -2,7 +2,7 @@
 
 A top-down tactical tank game inspired by Bolo, using Blackwater Bay as a reference for movement, presentation and installable web application behavior.
 
-**Project status:** Task 001 is a local artwork and rendering feasibility demonstration. See [TASK.md](TASK.md) for the acceptance record.
+**Project status:** All 55 River Farms buildings have solid contact. The starting barn can take progressive damage, catch fire, and open a drivable breach. The red tractor beside it can be shoved, tipped, or destroyed by a cannon hit. Reload the page to reset both. See [TASK.md](TASK.md) for the task record.
 
 ## Launch the demonstration
 
@@ -25,7 +25,13 @@ The renderer prepares the visible area and an off-screen buffer that covers came
 | [AGENTS.md](AGENTS.md) | Mandatory project agent governance. |
 | [DESIGN.md](DESIGN.md) | Authoritative approved design baseline and open decisions. |
 | [TASK.md](TASK.md) | Current authorization, acceptance criteria and evidence. |
-| [Architecture](docs/ARCHITECTURE.md) | Proposed technical boundaries and Blackwater Bay reuse assessment. |
+| [Handoff](HANDOFF.md) | Current state and next assignment. |
+| [Architecture](docs/ARCHITECTURE.md) | Technical boundaries and Blackwater Bay reuse assessment. |
+| [World simulation](docs/WORLD-SIMULATION.md) | Source-reviewed simulation and state architecture for world-first mechanics. |
+| [Map objects](docs/MAP-OBJECTS.md) | Shared object design and phases for River Farms visual parity, solid contact, and later damage. |
+| [Terrain and traversal](docs/TERRAIN.md) | Tank contact, roads, surface behavior, water and tracks/crops. |
+| [Destruction](docs/DESTRUCTION.md) | Cause-specific damage states, collision changes and fire. |
+| [Proving ground](docs/PROVING-GROUND.md) | Proposed enemy-free interaction stations and evidence gates. |
 | [Gameplay and mechanics](docs/GAMEPLAY.md) | Established mechanics, candidate rules and design questions. |
 | [Controls and camera](docs/CONTROLS.md) | Input, rotation, viewport and camera behavior. |
 | [World and artwork](docs/ARTWORK.md) | Original asset pipeline, rendering conventions and quality evidence. |
@@ -44,4 +50,4 @@ The project owner determines objectives and approves material changes. AGENTS go
 - Read-only reference: `C:\Repos\blackwater-bay-enhanced-v2`
 - Public reference: <https://github.com/guardst7/blackwater-bay>
 
-Task 001 uses Canvas 2D. The production rendering engine, artwork style, military era, world structure, first release scope, licensing, and deployment remain open.
+Task 001 uses Canvas 2D; keep it as the incremental foundation. French countryside after D-Day is the owner’s setting direction under consideration; exact era details, factions, final artwork style, production engine, future maps, first release scope, licensing and deployment remain open. The proposed world-first roadmap does not authorize implementation.

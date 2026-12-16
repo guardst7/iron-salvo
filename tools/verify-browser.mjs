@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -7,7 +8,27 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const evidence = join(root, 'evidence', 'northwest-settlements');
+const baseline = process.argv.includes('--baseline');
+const visual = process.argv.includes('--map-visual');
+const contact = process.argv.includes('--solid-contact');
+const buildingContact = process.argv.includes('--building-contact');
+const barnRegression = process.argv.includes('--tractor-barn-regression');
+const impactRegression = process.argv.includes('--barn-impact-regression');
+const impactLocations = process.argv.includes('--barn-impact-locations');
+const damage = process.argv.includes('--barn-damage') || barnRegression || impactRegression;
+const mobileTractor = process.argv.includes('--tractor-interaction');
+const barnRollout = process.argv.includes('--barn-rollout');
+const pushRollout = process.argv.find(arg => arg.startsWith('--push-rollout='))?.split('=')[1];
+const buildingRollout = process.argv.find(arg => arg.startsWith('--building-rollout='))?.split('=')[1];
+const visualRoot = join(root, 'evidence', buildingContact ? 'building-contact' : 'map-visual');
+const evidence = buildingRollout || pushRollout ? join(root, 'evidence', 'object-rollout', buildingRollout ?? pushRollout) :
+  barnRollout ? join(root, 'evidence', 'object-rollout', 'barn') :
+  impactLocations || impactRegression ? join(root, 'evidence', 'barn-impact-locations', impactRegression ? 'progression' : 'contacts') :
+  mobileTractor ? join(root, 'evidence', 'tractor-interaction') :
+  barnRegression ? join(root, 'evidence', 'tractor-interaction', 'barn-regression') :
+  damage ? join(root, 'evidence', 'barn-damage') : contact ? join(root, 'evidence', 'solid-contact') :
+  join(visual ? visualRoot : join(root, 'evidence', 'phase-1'), baseline ? 'baseline' : 'verified');
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const browserPath = process.env.IRON_SALVO_CHROME || [
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
@@ -72,7 +93,7 @@ const browser = spawn(browserPath, [
 browser.stderr.on('data', data => log.push(data.toString()));
 let cdp;
 
-try {
+verification: try {
   const activePort = join(profile, 'DevToolsActivePort');
   await until(() => existsSync(activePort), 'Chromium debugging port');
   const port = (await readFile(activePort, 'utf8')).split('\n')[0].trim();
@@ -154,6 +175,680 @@ try {
   assert(northEnvironment.trees.length > 0 && northEnvironment.trees.every(angle => angle === 0));
   assert(northEnvironment.approaches.every(entrance => entrance.onRoad));
   await screenshot('desktop-north');
+  if (buildingRollout) {
+    const rollout = {
+      'red-barn': { id: 'red-barn:795:1292:0', count: 4, outcome: 'breached' },
+      'town-cottage': { id: 'town-cottage:660:1350:0', count: 5 },
+      'inn': { id: 'inn:3655:676:0', count: 2 },
+      'market-shed': { id: 'market-shed:-505:-1427:0', count: 3, outcome: 'ruined' },
+      'store': { id: 'store:3450:684:0', count: 2 },
+      'chapel': { id: 'chapel:166:-1340:0', count: 1 },
+      'slate-farmhouse': { id: 'slate-farmhouse:1738:620:0', count: 5 },
+      'granary': { id: 'granary:2470:-1410:0', count: 4 },
+      shed: { id: 'shed:6725:3150:0', count: 3, outcome: 'ruined' },
+      house: { id: 'house:842:652:0', count: 6 },
+    }[buildingRollout];
+    const prior = JSON.parse(await readFile(join(root, 'evidence', 'building-contact', 'baseline', 'browser-results.json'), 'utf8'));
+    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), prior.screenshots['desktop-north']);
+    const all = await evaluate(`battlefield.placements.filter(prop => prop.type.id === ${JSON.stringify(buildingRollout)})
+      .map(prop => ({ id:prop.id, x:prop.x, y:prop.y, profile:prop.damageProfile }))`);
+    assert.equal(all.length, rollout.count);
+    assert(all.every(prop => prop.profile === buildingRollout && start.damage.some(state => state.id === prop.id)));
+    const { x, y } = all.find(prop => prop.id === rollout.id);
+    const boxes = await evaluate(`solidContact.fixtures.filter(fixture => fixture.id === ${JSON.stringify(rollout.id)})`);
+    const face = Math.max(...boxes.filter(box => Math.abs(box.x - x) <= box.halfWidth + 30.5)
+      .map(box => box.y + box.halfLength));
+    const stateFor = async () => (await snapshot()).damage.find(item => item.id === rollout.id);
+    const put = (x, y) => evaluate(`Object.assign(tank, {x:${x}, y:${y}, heading:0, speed:0, turret:0});
+      Object.assign(camera, {x:${x}, y:${y}}); pointerTarget = null;`);
+    const fire = async () => {
+      await mouse('mouseMoved', 640, 180);
+      await mouse('mousePressed', 640, 180);
+      await mouse('mouseReleased', 640, 180);
+    };
+    stage = `${buildingRollout} localized contact`;
+    await put(x, face + 58);
+    await key('w', true);
+    const bump = await until(async () => {
+      const state = await stateFor();
+      return state.lastImpact?.cause === 'bump' && state;
+    }, 'localized bump');
+    assert.equal(bump.lastImpact.location, 'south');
+    await key('w', false);
+    await screenshot('bump');
+    stage = `${buildingRollout} localized cannon hit`;
+    await evaluate('Math.random = () => .99');
+    await put(x + (rollout.shellX ?? 13), y + 242);
+    await fire();
+    const shell = await until(async () => {
+      const state = await stateFor();
+      return state.lastImpact?.cause === 'shell' && state;
+    }, 'localized shell wound', 4500);
+    assert(shell.integrity < bump.integrity && shell.marks.length === 2);
+    await screenshot('mixed-damage');
+    if (rollout.outcome) {
+      stage = `${buildingRollout} structural failure`;
+      await put(x, y + 267);
+      await key('w', true);
+      const breached = await until(async () => {
+        const state = await stateFor();
+        return state.stage === rollout.outcome && state;
+      }, 'structural failure from a hard ram', 5500);
+      await until(async () => (await snapshot()).tank.y < y - 104, 'cross the opening', 6500);
+      await key('w', false);
+      await still();
+      observations.breached = breached;
+      await screenshot('through-breach');
+    } else {
+      stage = `${buildingRollout} repeated shell collapse`;
+      for (let shot = 0; shot < 12; shot++) {
+        const before = await stateFor();
+        if (before.stage === 'ruined') break;
+        await fire();
+        await until(async () => (await stateFor()).impacts > before.impacts, 'another shell hits', 4500);
+      }
+      const ruined = await stateFor();
+      assert.equal(ruined.stage, 'ruined');
+      assert.equal(await evaluate(`solidContact.fixtures.some(fixture => fixture.id === ${JSON.stringify(rollout.id)})`), false);
+      observations.ruin = ruined;
+      await screenshot('ruin');
+    }
+    assert.deepEqual(errors, []);
+    observations.rollout = { all, bump, shell };
+    await writeFile(join(evidence, 'browser-results.json'), `${JSON.stringify(observations, null, 2)}\n`);
+    console.log(`${buildingRollout} rollout passed.`);
+    break verification;
+  }
+  if (pushRollout) {
+    const profiles = {
+      'red-tractor': { id: 'west-farm-red-tractor', total: 2, heading: 0 },
+      'green-tractor': { id: 'west-farm-green-tractor', total: 3, heading: 0 },
+      'farm-wagon': { id: 'starting-farm-cart', total: 6, heading: 0, approachX: 16 },
+    };
+    const { id, total, heading, approachX = -13 } = profiles[pushRollout];
+    const prior = JSON.parse(await readFile(join(root, 'evidence', 'building-contact', 'baseline', 'browser-results.json'), 'utf8'));
+    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), prior.screenshots['desktop-north']);
+    const enabled = await evaluate(`battlefield.placements.filter(prop => prop.type.id === ${JSON.stringify(pushRollout)})
+      .map(prop => [prop.id, prop.pushProfile])`);
+    assert.equal(enabled.length, total);
+    assert(enabled.every(([, profile]) => profile === pushRollout));
+    assert(enabled.every(([id]) => start.tractors.some(item => item.id === id)));
+    const overlaps = await evaluate(`(() => {
+      const ids = new Set(${JSON.stringify(enabled.map(([id]) => id))});
+      const boxes = solidContact.fixtures;
+      return boxes.filter(box => ids.has(box.id)).flatMap(box =>
+        boxes.filter(other => other.id !== box.id && rectangleSeparation(box, other) < 0)
+          .map(other => [box.id, other.id]));
+    })()`);
+    assert.deepEqual(overlaps, [], 'Interactive objects must start clear of other solid fixtures');
+    const locate = async () => (await snapshot()).tractors.find(item => item.id === id);
+    const original = await locate();
+    const put = (x, y, heading) => evaluate(`Object.assign(tank, {x:${x}, y:${y}, heading:${heading}, speed:0, turret:0});
+      Object.assign(camera, {x:${x}, y:${y}}); pointerTarget = null;`);
+    stage = `${pushRollout} shove and roll`;
+    await put(original.x + approachX, original.y + 209, heading);
+    await evaluate('Math.random = () => 0');
+    await key('w', true);
+    await until(async () => (await locate()).stage === 'tipped', 'rollover from player input', 7000);
+    await key('w', false);
+    const tipped = await until(async () => {
+      const object = await locate();
+      return distance(object, original) > 5 && !object.vx && !object.vy && !object.spin && object;
+    }, 'settled tipped object', 6000);
+    assert(Math.abs(wrap(tipped.angle - original.angle)) > .015);
+    await screenshot('tipped');
+    stage = `${pushRollout} cannon impact`;
+    await put(tipped.x, tipped.y - 180, Math.PI);
+    await mouse('mouseMoved', 640, 570);
+    await mouse('mousePressed', 640, 570);
+    await mouse('mouseReleased', 640, 570);
+    const wreck = await until(async () => {
+      const object = await locate();
+      return object.stage === 'wreck' && object;
+    }, 'shell reaches moved object', 4500);
+    assert(distance(wreck, tipped) < .01);
+    assert.equal(wreck.detonations, 1);
+    await until(async () => (await locate()).explosion === 0, 'destruction effects settle', 4500);
+    await screenshot('wreck');
+    assert.deepEqual(errors, []);
+    observations.rollout = { enabled, original, tipped, wreck };
+    await writeFile(join(evidence, 'browser-results.json'), `${JSON.stringify(observations, null, 2)}\n`);
+    console.log(`${pushRollout} rollout passed.`);
+    break verification;
+  }
+  if (barnRollout) {
+    const prior = JSON.parse(await readFile(join(root, 'evidence', 'building-contact', 'baseline', 'browser-results.json'), 'utf8'));
+    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), prior.screenshots['desktop-north']);
+    const ids = ['starting-farm-barn', 'south-farm-barn', 'lower-west-farm-barn'];
+    assert.deepEqual(start.damage.filter(state => ids.includes(state.id)).map(state => state.id), ids);
+    const fixtures = await evaluate(`solidContact.fixtures.filter(box => ${JSON.stringify(ids)}.includes(box.id))`);
+    observations.rollout = [];
+    for (const fixture of fixtures.slice(1)) {
+      stage = fixture.id;
+      const x = fixture.x;
+      const y = fixture.y + fixture.halfLength + 50;
+      const stateFor = async () => (await snapshot()).damage.find(item => item.id === fixture.id);
+      await evaluate(`Object.assign(tank,{x:${x},y:${y + 8},heading:0,speed:0,turret:0});
+        Object.assign(camera,{x:${x},y:${y + 8}}); pointerTarget = null;`);
+      await key('w', true);
+      const bump = await until(async () => {
+        const state = await stateFor();
+        return state.lastImpact?.cause === 'bump' && state;
+      }, 'barn takes a localized bump', 4000);
+      assert.equal(bump.lastImpact.location, 'south');
+      assert.equal(bump.integrity, 93);
+      await key('w', false);
+      await screenshot(`${fixture.id}-bump`);
+      for (let ram = 0; ram < 2; ram++) {
+        await evaluate(`Object.assign(tank,{x:${x},y:${y + 128},heading:0,speed:0,turret:0});
+          Object.assign(camera,{x:${x},y:${y + 128}});`);
+        await key('w', true);
+        await until(async () => (await stateFor()).impacts === ram + 2, 'hard ram', 5000);
+        if (!ram) await key('w', false);
+      }
+      const through = await until(async () => {
+        const state = await snapshot();
+        // The west cottage stops a straight run just beyond the barn.
+        const crossing = fixture.id === 'lower-west-farm-barn' ? 51 : 70;
+        return state.tank.y < fixture.y - crossing && state;
+      }, 'drive through enlarged barn breach', 5000);
+      await key('w', false);
+      await still();
+      const damage = await stateFor();
+      assert.equal(damage.stage, 'breached');
+      const remaining = await evaluate(`solidContact.fixtures.find(box => box.id === ${JSON.stringify(fixture.id)})`);
+      assert(remaining.x - fixture.x > 46 && remaining.halfWidth > 11.5);
+      observations.rollout.push({ id: fixture.id, damage, through: through.tank, remaining });
+      await screenshot(`${fixture.id}-breach`);
+    }
+    assert.equal((await snapshot()).damage.find(item => item.id === ids[0]).integrity, 100);
+    assert.deepEqual(errors, []);
+    await writeFile(join(evidence, 'browser-results.json'), `${JSON.stringify(observations, null, 2)}\n`);
+    console.log('All corrugated barn placements are enabled and both additional barns passed.');
+    break verification;
+  }
+  if (impactLocations) {
+    const prior = JSON.parse(await readFile(join(root, 'evidence', 'building-contact', 'baseline', 'browser-results.json'), 'utf8'));
+    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), prior.screenshots['desktop-north']);
+    const put = (x, y, heading) => evaluate(`Object.assign(tank, {x:${x}, y:${y}, heading:${heading}, speed:0, turret:0});
+      Object.assign(camera, {x:${x}, y:${y}}); pointerTarget = null;`);
+
+    // Use normal controls to clear space for the southeast approach.
+    stage = 'clear space around the barn';
+    await put(990, 786, Math.PI / 2);
+    await key('w', true);
+    await until(async () => (await snapshot()).tractors[0].x > 1215, 'shove tractor clear of corner', 6000);
+    await key('w', false);
+    await still();
+
+    observations.impacts = [];
+    const left = 1017.5, right = 1132.5, top = 683.5, bottom = 734.5;
+    for (const [location, x, y, dx, dy] of [
+      ['north', 1062, top, 0, 1], ['south', 1050, bottom, 0, -1],
+      ['east', right, 709, -1, 0], ['west', left, 709, 1, 0],
+      ['northwest', left, top, 1, 1], ['northeast', right, top, -1, 1],
+      ['southwest', left, bottom, 1, -1], ['southeast', right, bottom, -1, -1],
+    ]) {
+      stage = `barn impact on ${location}`;
+      const heading = Math.atan2(dx, -dy);
+      const approach = 58 / Math.hypot(dx, dy);
+      await put(x - dx * approach, y - dy * approach, heading);
+      await key('w', true);
+      const next = observations.impacts.length + 1;
+      const stopped = await until(async () => {
+        const state = await snapshot();
+        return state.contactFixture === 'starting-farm-barn' && state.damage[0].impacts === next && state;
+      }, `contact on ${location}`, 5500);
+      const { lastImpact, marks } = stopped.damage[0];
+      assert.equal(lastImpact.location, location);
+      assert.equal(lastImpact.cause, 'bump');
+      assert(Math.hypot(lastImpact.x - x, lastImpact.y - y) < .02,
+        `Expected ${location} contact at (${x}, ${y}); got (${lastImpact.x}, ${lastImpact.y})`);
+      assert.equal(marks.length, next, 'Earlier damage marks must remain visible');
+      await key('w', false);
+      await key('s', true);
+      // The neighboring house limits the western runout.
+      const clearance = location.includes('west') ? 8 : 24;
+      await until(async () => distance(stopped.tank, (await snapshot()).tank) > clearance, 'back clear of contact');
+      await key('s', false);
+      await still();
+      await screenshot(location);
+      observations.impacts.push({ expected: { x, y, location }, actual: lastImpact, marks });
+    }
+    observations.pageErrors = errors;
+    assert.deepEqual(errors, []);
+    await writeFile(join(evidence, 'browser-results.json'), `${JSON.stringify(observations, null, 2)}\n`);
+    console.log('All eight localized barn contacts passed.');
+    break verification;
+  }
+  if (mobileTractor) {
+    const prior = JSON.parse(await readFile(join(root, 'evidence', 'building-contact', 'baseline', 'browser-results.json'), 'utf8'));
+    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), prior.screenshots['desktop-north']);
+    const original = start.tractors[0];
+    const tractor = async () => (await snapshot()).tractors[0];
+    const put = (x, y, heading) => evaluate(`Object.assign(tank, {x:${x}, y:${y}, heading:${heading}, speed:0, turret:0});
+      Object.assign(camera, {x:${x}, y:${y}}); pointerTarget = null;`);
+    const settle = () => until(async () => {
+      const state = await snapshot();
+      const item = state.tractors[0];
+      return state.tank.speed === 0 && !item.vx && !item.vy && !item.spin && item;
+    }, 'tractor and tank at rest', 8000);
+    const gaps = () => evaluate(`(() => {
+      const item = solidContact.fixtures.find(box => box.id === 'starting-farm-tractor');
+      const barn = solidContact.fixtures.find(box => box.id === 'starting-farm-barn');
+      return { barn: rectangleSeparation(item, barn),
+        tank: rectangleSeparation(item, orientedRectangle(tank.x,tank.y,tank.heading,tuning.hullFootprint)) };
+    })()`);
+    const fireAlong = async heading => {
+      const x = 640 + Math.sin(heading) * 180, y = 400 - Math.cos(heading) * 180;
+      await mouse('mouseMoved', x, y);
+      await until(async () => Math.abs((await snapshot()).tank.turret) < .02, 'turret aimed');
+      await mouse('mousePressed', x, y);
+      await mouse('mouseReleased', x, y);
+    };
+    const random = async draw => evaluate(`Math.random = () => ${draw}`);
+    observations.tractor = { original };
+
+    stage = 'slow push against barn';
+    await random(0);
+    await put(1114, 855, 0);
+    await key('w', true);
+    await until(async () => original.y - (await tractor()).y > 4, 'tractor shoved toward barn');
+    const pinned = await until(async () => {
+      const state = await snapshot();
+      const separation = await gaps();
+      return separation.barn >= 0 && separation.barn < .25 && state.tank.speed === 0 &&
+        state.contactFixture === original.id && { item: state.tractors[0], separation };
+    }, 'tractor pinned without overlap', 6000);
+    assert.equal(pinned.item.stage, 'upright');
+    assert(pinned.separation.tank >= 0);
+    await screenshot('pinned-at-barn');
+    await key('w', false);
+    observations.tractor.pinned = pinned;
+
+    stage = 'reload and hard hit without rollover';
+    await send('Page.navigate', { url: new URL('../index.html?verify', import.meta.url).href });
+    await until(async () => (await snapshot())?.tractors?.[0]?.x === original.x, 'reload intact tractor');
+    await random(.99);
+    await put(1330, 789, -Math.PI / 2);
+    await key('w', true);
+    await until(async () => original.x - (await tractor()).x > 12, 'hard hit displaces tractor');
+    await key('w', false);
+    const upright = await settle();
+    assert.equal(upright.stage, 'upright');
+    assert(Math.abs(wrap(upright.angle - original.angle)) > .04, 'Off-center impact must turn tractor');
+    await screenshot('shoved-upright');
+    observations.tractor.upright = upright;
+
+    stage = 'hard hit rolls tractor';
+    await random(0);
+    await put(upright.x + 209, upright.y + 14, -Math.PI / 2);
+    await key('w', true);
+    await until(async () => (await tractor()).stage === 'tipped', 'tractor rolls on hard hit');
+    await key('w', false);
+    const tipped = await settle();
+    assert(distance(tipped, upright) > 5, 'Rollover also displaces tractor');
+    await screenshot('tipped');
+    observations.tractor.tipped = tipped;
+
+    stage = 'shot through the old tractor position';
+    const diagonal = Math.atan2(-3, -4);
+    await put(original.x - Math.sin(diagonal) * 180, original.y + Math.cos(diagonal) * 180, diagonal);
+    await fireAlong(diagonal);
+    await delay(570);
+    assert.equal((await tractor()).stage, 'tipped');
+    assert.equal((await snapshot()).damage[0].stage, 'intact');
+
+    stage = 'explosion and wreck at moved position';
+    await put(tipped.x, tipped.y + 180, 0);
+    await fireAlong(0);
+    const exploded = await until(async () => {
+      const item = await tractor();
+      return item.stage === 'wreck' && item.explosion > .65 && item;
+    }, 'cannon detonates moved tractor');
+    assert(distance(exploded, tipped) < .01);
+    assert.equal(exploded.detonations, 1);
+    await screenshot('explosion');
+    const wreck = await until(async () => {
+      const item = await tractor();
+      return item.stage === 'wreck' && item.explosion === 0 && item;
+    }, 'explosion settles to wreck');
+    await screenshot('wreck');
+    await fireAlong(0);
+    await delay(550);
+    assert.equal((await tractor()).detonations, 1, 'Wreck detonated again');
+    const wreckFootprint = await evaluate("solidContact.fixtures.find(box => box.id === 'starting-farm-tractor')");
+    assert.deepEqual([wreckFootprint.x, wreckFootprint.y], [wreck.x, wreck.y]);
+    assert.equal(wreckFootprint.halfWidth, 14.5);
+    observations.tractor.wreck = wreck;
+    observations.tractor.exploded = exploded;
+    observations.tractor.footprint = wreckFootprint;
+    observations.pageErrors = errors;
+    assert.deepEqual(errors, []);
+    await writeFile(join(evidence, 'browser-results.json'), `${JSON.stringify(observations, null, 2)}\n`);
+    console.log('Tractor shove, rollover, and explosion checks passed.');
+    break verification;
+  }
+  if (damage) {
+    const prior = JSON.parse(await readFile(join(root, 'evidence', 'building-contact', 'baseline', 'browser-results.json'), 'utf8'));
+    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), prior.screenshots['desktop-north']);
+    const barn = 'starting-farm-barn';
+    assert(start.damage.some(item => item.id === barn));
+    const condition = async () => (await snapshot()).damage[0];
+    const put = (x, y, heading) => evaluate(`Object.assign(tank, { x:${x}, y:${y}, heading:${heading}, speed:0, turret:0 });
+      Object.assign(camera, { x:${x}, y:${y} }); pointerTarget = null;`);
+    const fireSouth = async () => {
+      await mouse('mouseMoved', 640, 570);
+      await until(async () => Math.abs((await snapshot()).tank.turret) < .02, 'turret aimed south');
+      await mouse('mousePressed', 640, 570);
+      await mouse('mouseReleased', 640, 570);
+    };
+    const parts = () => evaluate(`solidContact.fixtures.filter(box => box.id === ${JSON.stringify(barn)})`);
+    observations.damage = {};
+    // Exercise the other probability branch with an isolated copy of the same
+    // profile. The live barn below still receives its shell through input.
+    const dryHit = await evaluate(`(() => {
+      const prop = { ...battlefield.placements.find(prop => prop.id === ${JSON.stringify(barn)}) };
+      const copy = createObjectDamage([prop], art, solidContact, () => {});
+      const random = Math.random;
+      try {
+        Math.random = () => .95;
+        copy.shell({ fixture: prop.id, x: prop.x, y: prop.y });
+        return copy.inspect()[0];
+      } finally { Math.random = random; }
+    })()`);
+    assert.equal(dryHit.fire, null);
+    assert.equal(dryHit.integrity, 76);
+    observations.damage.unlitShell = dryHit;
+
+    stage = 'light bump and sustained throttle';
+    await put(1050, 792.5, 0);
+    await key('w', true);
+    const bumped = await until(async () => {
+      const state = await snapshot();
+      return state.damage[0].lastImpact?.cause === 'bump' && state.tank.speed === 0 && state;
+    }, 'light bump');
+    await delay(550);
+    assert.equal((await condition()).impacts, 1, 'Holding throttle repeated the damage');
+    assert.equal(bumped.damage[0].integrity, 93);
+    assert.equal((await parts()).length, 1, 'A light bump opened the barn');
+    await screenshot('bump-damage');
+    await key('w', false);
+    await key('s', true);
+    await until(async () => (await snapshot()).tank.y > 824, 'retreat from the barn');
+    await key('s', false);
+    await still();
+    observations.damage.bump = bumped.damage[0];
+
+    stage = 'shell impact and animated fire';
+    await put(1099, 565, Math.PI);
+    // Exercise the probability branch repeatably while keeping a real shot and flight.
+    await evaluate('window.damageTestRandom = Math.random; Math.random = () => .1');
+    await fireSouth();
+    const ignited = await until(async () => {
+      const value = await condition();
+      return value.fire && value;
+    }, 'projectile ignition');
+    await evaluate('Math.random = window.damageTestRandom; delete window.damageTestRandom');
+    assert.equal(ignited.lastImpact.cause, 'shell');
+    assert(ignited.integrity <= 69 && ignited.integrity > 66);
+    assert.equal(ignited.impacts, 2);
+    assert.equal((await parts()).length, 1);
+    const firstFireFrame = await until(async () => {
+      const value = await condition();
+      return value.fire?.age > .75 && value;
+    }, 'visible flames and smoke');
+    await screenshot('shell-fire');
+    await delay(260);
+    await screenshot('shell-fire-later');
+    const secondFireFrame = await condition();
+    assert(secondFireFrame.fire.age > firstFireFrame.fire.age);
+    assert.notEqual(hash(await readFile(join(evidence, 'shell-fire.png'))),
+      hash(await readFile(join(evidence, 'shell-fire-later.png'))), 'Fire frames must visually change');
+    const burned = await until(async () => {
+      const value = await condition();
+      return !value.fire && value;
+    }, 'fire burnout');
+    assert(Math.abs(burned.integrity - 41) < .01, 'Fire did not add the expected damage over time');
+    await screenshot('shell-and-bump');
+    observations.damage.ignited = ignited;
+    observations.damage.animationFrames = [firstFireFrame.fire.age, secondFireFrame.fire.age];
+    observations.damage.afterFire = burned;
+
+    stage = 'ram, breach, and drive through';
+    await put(1050, 947, 0);
+    await key('w', true);
+    const breached = await until(async () => {
+      const state = await snapshot();
+      return state.damage[0].stage === 'breached' && state;
+    }, 'hard ram breaches weakened barn');
+    assert.equal(breached.damage[0].lastImpact.cause, 'ram');
+    assert.equal(breached.damage[0].impacts, 3);
+    const remaining = await parts();
+    assert.equal(remaining.length, 1);
+    assert(remaining[0].x > 1110 && remaining[0].halfWidth < 12, 'Only the east end should stay solid');
+    await screenshot('breach');
+    const crossed = await until(async () => {
+      const state = await snapshot();
+      return state.tank.y < 630 && state;
+    }, 'tank crosses the visible breach');
+    assert.equal(crossed.contactFixture, null);
+    await key('w', false);
+    await still();
+    await screenshot('through-breach');
+    observations.damage.breach = breached.damage[0];
+    observations.through = { before: breached.tank, after: crossed.tank };
+
+    stage = 'standing barn remnant and ruin';
+    await put(1112, 643, Math.PI / 2);
+    await key('d', true);
+    const remnant = await until(async () => {
+      const state = await snapshot();
+      return state.contactFixture === barn && state.tank.speed === 0 && state;
+    }, 'standing end remains solid');
+    await key('d', false);
+    assert.equal(remnant.damage[0].stage, 'breached');
+    assert.equal(remnant.damage[0].impacts, 3, 'A stationary pivot must leave the standing end intact');
+    await put(1120, 565, Math.PI);
+    await fireSouth();
+    const ruined = await until(async () => {
+      const value = await condition();
+      return value.stage === 'ruined' && value;
+    }, 'remaining barn destroyed by a second shell');
+    assert.equal(ruined.lastImpact.cause, 'shell');
+    assert.equal(ruined.impacts, 4);
+    assert.equal((await parts()).length, 0);
+    await screenshot('ruin');
+    observations.damage.remnantContact = remnant.tank;
+    observations.damage.ruin = ruined;
+    observations.pageErrors = errors;
+    assert.deepEqual(errors, []);
+    await writeFile(join(evidence, 'browser-results.json'), `${JSON.stringify(observations, null, 2)}\n`);
+    console.log('Barn damage, animated fire, and breach checks passed.');
+    break verification;
+  }
+  async function verifySolidContact() {
+    const barn = 'starting-farm-barn';
+    const tractor = 'starting-farm-tractor';
+    const contactTolerance = .05;
+    const holdTolerance = .001;
+    const putTank = async (x, y, heading) => {
+      await evaluate(`Object.assign(tank, {x:${x}, y:${y}, heading:${heading}, speed:0});
+        Object.assign(camera, {x:${x}, y:${y}});`);
+      return snapshot();
+    };
+    const gap = id => evaluate(`(() => {
+      const hull = orientedRectangle(tank.x, tank.y, tank.heading, tuning.hullFootprint);
+      return Math.min(...solidContact.fixtures.filter(fixture => fixture.id === ${JSON.stringify(id)})
+        .map(fixture => rectangleSeparation(hull, fixture)));
+    })()`);
+    const stopAt = id => until(async () => {
+      const state = await snapshot();
+      return state.contactFixture === id && state.tank.speed === 0 && state;
+    }, `solid contact with ${id}`, 6000);
+    const afterFrames = () => evaluate(`new Promise(resolve => {
+      let remaining = 8;
+      function frame() {
+        if (--remaining) requestAnimationFrame(frame);
+        else resolve();
+      }
+      requestAnimationFrame(frame);
+    })`, true);
+    observations.fixtures = await evaluate('solidContact.fixtures');
+    const buildings = await evaluate(`battlefield.placements.filter(prop => prop.type.building)
+      .map(prop => ({ id: prop.id, type: prop.type.id }))`);
+    const fixtureIds = new Set(observations.fixtures.map(fixture => fixture.id));
+    assert.deepEqual(fixtureIds, new Set([...buildings.map(building => building.id), tractor]));
+    assert(observations.fixtures.every(box => box.halfWidth > 0 && box.halfLength > 0));
+    observations.buildingCoverage = { count: buildings.length, types: new Set(buildings.map(building => building.type)).size };
+    assert.equal(observations.buildingCoverage.types, 15);
+    assert.equal(observations.start.terrain.visibleMisses, 0);
+    const visualBaseline = JSON.parse(await readFile(join(visualRoot, 'baseline', 'browser-results.json'), 'utf8'));
+    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), visualBaseline.screenshots['desktop-north']);
+    const tractorApproach = -.4;
+    observations.drives = [];
+    await camera('north');
+    for (const [name, id, x, y, heading, drive, retreat, expectedY] of [
+      ['barn-south', barn, 1040, 930, 0, 'w', 's', 784.5],
+      ['barn-north-in-reverse', barn, 1040, 562, 0, 's', 'w', 633.5],
+      ...(start.tractors?.some(item => item.id === tractor) ? [] : [
+        ['tractor-oblique', tractor, 1112 - Math.sin(tractorApproach) * 168,
+          774 + Math.cos(tractorApproach) * 168, tractorApproach, 'w', 's', null],
+      ]),
+      ...(buildingContact ? [
+        ['west-farmhouse', 'slate-farmhouse:-2020:708:0', -2020, 970, 0, 'w', 's', null],
+        ['north-village-chapel', 'chapel:166:-1340:0', 98, -1520, Math.PI, 'w', 's', null],
+        ['woodland-workshop', 'workshop:8010:5300:0', 8040, 5550, 0, 'w', 's', null],
+      ] : []),
+    ]) {
+      stage = name;
+      const before = await putTank(x, y, heading);
+      await key(drive, true);
+      const hit = await stopAt(id);
+      assert(distance(before.tank, hit.tank) > 60);
+      if (expectedY !== null) assert(Math.abs(hit.tank.y - expectedY) < contactTolerance);
+      if (name === 'north-village-chapel') {
+        assert(hit.tank.y > -1440 && hit.tank.y < -1390, 'Tank must enter the open corner before contacting the chapel wing');
+      }
+      await afterFrames();
+      const held = await stopAt(id);
+      assert(distance(hit.tank, held.tank) < holdTolerance, 'Tank crept forward under held throttle');
+      const separation = await gap(id);
+      assert(separation >= 0 && separation < contactTolerance, `Unexpected contact gap ${separation}`);
+      if (drive === 'w') await screenshot(name);
+      await key(drive, false);
+      await key(retreat, true);
+      // Clear the chapel's adjacent wing as well as the face we drove into.
+      const retreatDistance = name === 'north-village-chapel' ? 70 : 30;
+      const backed = await until(async () => {
+        const state = await snapshot();
+        return distance(held.tank, state.tank) > retreatDistance && state.contactFixture === null && state;
+      }, `backing clear of ${id}`, 5000);
+      await key(retreat, false);
+      const backedGap = await gap(id);
+      assert(backedGap > 20, 'Retreat did not clear the obstacle');
+      observations.drives.push({ name, id, from: before.tank, stopped: held.tank, separation, backed: backed.tank, backedGap });
+      await still();
+    }
+    stage = 'pivot beside the barn corner';
+    await putTank(1164, 675, 0);
+    await key('d', true);
+    const pivoted = await stopAt(barn);
+    const pivotGap = await gap(barn);
+    assert(pivotGap >= 0 && pivotGap < contactTolerance);
+    assert(pivoted.tank.heading > .005 && pivoted.tank.heading < .25);
+    await afterFrames();
+    const heldPivot = await stopAt(barn);
+    assert(Math.abs(heldPivot.tank.heading - pivoted.tank.heading) < holdTolerance);
+    assert.deepEqual([heldPivot.tank.x, heldPivot.tank.y], [1164, 675]);
+    await key('d', false);
+    observations.pivot = { pose: heldPivot.tank, separation: pivotGap };
+
+    stage = 'drive through nearby decorative hay bales';
+    await putTank(1180, 610, Math.PI);
+    await key('w', true);
+    const through = await until(async () => {
+      const state = await snapshot();
+      return state.tank.y > 735 && state;
+    }, 'pass through scenery', 5000);
+    await key('w', false);
+    assert.equal(through.contactFixture, null);
+    observations.decorativePassage = through.tank;
+    observations.pageErrors = errors;
+    assert.deepEqual(errors, []);
+    await writeFile(join(evidence, 'browser-results.json'), `${JSON.stringify(observations, null, 2)}\n`);
+    console.log('River Farms solid-contact checks passed.');
+  }
+  if (contact) {
+    await verifySolidContact();
+    break verification;
+  }
+  if (visual) {
+    stage = 'matched River Farms views';
+    const placements = await evaluate(`battlefield.placements.map(({type,key,x,y,width,height,angle,anchor}) =>
+      [type?.id ?? key,x,y,width,height,angle,anchor])`);
+    observations.placements = { count: placements.length, sha256: hash(JSON.stringify(placements)) };
+    if (!baseline) {
+      const ids = await evaluate('battlefield.placements.map(prop => prop.id)');
+      assert(ids.every(id => typeof id === 'string' && id.length));
+      assert.equal(new Set(ids).size, placements.length, 'Map instance IDs must be unique');
+    }
+    observations.views = [];
+    for (const [name, x, y, heading, mode] of [
+      ['north-village', -220, -1540, Math.PI / 2, 'north'],
+      ['woodland-outpost', 7680, 5390, -.7, 'hull'],
+    ]) {
+      await evaluate(`Object.assign(tank, {x:${x}, y:${y}, heading:${heading}, speed:0});
+        Object.assign(camera, {x:${x}, y:${y}});`);
+      await camera(mode);
+      const view = await until(async () => {
+        const state = await snapshot();
+        return state.terrain.buffered && state.camera.x === x && state.camera.y === y && state;
+      }, `buffer near ${name}`);
+      observations.views.push({ name, tank: view.tank, camera: view.camera, view: view.view });
+      await screenshot(name);
+    }
+    stage = 'River Farms driving smoke check';
+    const before = await snapshot();
+    // The original forward route from the outpost now leads into a solid cabin.
+    const travelKey = buildingContact ? 's' : 'w';
+    await key(travelKey, true);
+    const driven = await until(async () => {
+      const state = await snapshot();
+      return distance(before.tank, state.tank) > 112 && state;
+    }, 'open-ground displacement');
+    await key(travelKey, false);
+    await still();
+    observations.driving = { worldUnits: distance(before.tank, driven.tank) };
+    observations.pageErrors = errors;
+    assert.deepEqual(errors, []);
+    observations.screenshots = {};
+    for (const name of ['desktop-north', 'north-village', 'woodland-outpost']) {
+      observations.screenshots[name] = hash(await readFile(join(evidence, `${name}.png`)));
+    }
+    await writeFile(join(evidence, 'browser-results.json'), `${JSON.stringify(observations, null, 2)}\n`);
+    if (!baseline) {
+      const prior = JSON.parse(await readFile(join(visualRoot, 'baseline', 'browser-results.json'), 'utf8'));
+      assert.equal(observations.browser, prior.browser);
+      assert.deepEqual(observations.views, prior.views);
+      assert.deepEqual(observations.placements, prior.placements);
+      assert.deepEqual(observations.screenshots, prior.screenshots, 'River Farms screenshots changed');
+    }
+    console.log(baseline ? 'River Farms visual baseline captured.' : 'River Farms screenshots and placements match the baseline.');
+    if (buildingContact && !baseline) await verifySolidContact();
+    break verification;
+  }
+  observations.northUpFrameSample = await evaluate(`new Promise(resolve => {
+    const intervals = [];
+    function sample(previous) {
+      requestAnimationFrame(now => {
+        if (previous !== undefined) intervals.push(now - previous);
+        if (intervals.length < 120) sample(now);
+        else resolve(intervals);
+      });
+    }
+    sample();
+  })`, true);
   stage = 'desktop movement and pivot';
 
   await key('w', true);

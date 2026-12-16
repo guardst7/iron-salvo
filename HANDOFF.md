@@ -1,7 +1,27 @@
 # Iron Salvo — Development Handoff
 
 **Date:** 2026-12-15  
-**Handoff state:** River Farms now extends north and west, with revised settlements and original overhead equipment sprites. See TASK.md for evidence and acceptance status.  
+
+**Handoff state:** The starting barn and red tractor are proven in desktop Brave. The owner authorized extending those interactions across River Farms one object type at a time, with this handoff updated at each checkpoint.
+
+| Rollout checkpoint | Status |
+|---|---|
+| Corrugated barn | Verified in Brave at all 3 placements. Both added barns took localized bumps, breached under ramming, and admitted the tank into the opening. [Evidence](evidence/object-rollout/barn/) |
+| Red tractor | Verified in Brave at both placements. The west tractor moved, tipped, and exploded where it settled. [Evidence](evidence/object-rollout/red-tractor/) |
+| Green tractor | Verified in Brave. All 3 placements have clear starting footprints. The west tractor tipped and wrecked at its displaced position using matching green art. [Evidence](evidence/object-rollout/green-tractor/) |
+| Farm cart | Verified in Brave. All 6 placements are enabled and begin clear of solid fixtures. The starting cart tipped and broke into a wood-and-wheel wreck at its moved position. [Evidence](evidence/object-rollout/farm-wagon/) |
+| Red-roof barn | Verified in Brave at all 4 placements, with input testing on the starting-area red barn. Local bump and shell art accumulated, and a ram opened a drivable lane. [Evidence](evidence/object-rollout/red-barn/) |
+| Shed | Verified in Brave at all 3 placements. The quarry shed took separate bump and shell wounds, then collapsed and became passable after a ram. [Evidence](evidence/object-rollout/shed/) |
+| Clay-tile house | Verified in Brave. All 6 placements are enabled. Real bumps and shells made localized wounds and repeated shells destroyed the starting farmhouse. [Evidence](evidence/object-rollout/house/) |
+| town-cottage | Verified in Brave. All 5 placements are enabled, with localized impact art and verified structural failure. [Evidence](evidence/object-rollout/town-cottage/) |
+| inn | Verified in Brave. All 2 placements are enabled, with localized impact art and verified structural failure. [Evidence](evidence/object-rollout/inn/) |
+| market-shed | Verified in Brave. All 3 placements are enabled, with localized impact art and verified structural failure. [Evidence](evidence/object-rollout/market-shed/) |
+| store | Verified in Brave. All 2 placements are enabled, with localized impact art and verified structural failure. [Evidence](evidence/object-rollout/store/) |
+| chapel | Verified in Brave. All 1 placements are enabled, with localized impact art and verified structural failure. [Evidence](evidence/object-rollout/chapel/) |
+| slate-farmhouse | Verified in Brave. All 5 placements are enabled, with localized impact art and verified structural failure. [Evidence](evidence/object-rollout/slate-farmhouse/) |
+| granary | Verified in Brave. All 4 placements are enabled, with localized impact art and verified structural failure. [Evidence](evidence/object-rollout/granary/) |
+| Other buildings | Pending. Complete and verify each remaining building type separately, with type-specific art and footprints. |
+
 **Working directory:** `C:\Repos\iron-salvo`  
 **Read-only reference:** `C:\Repos\blackwater-bay-enhanced-v2` or <https://github.com/guardst7/blackwater-bay>
 
@@ -36,6 +56,14 @@ If this handoff is stale, use the governing documents and latest explicit owner-
 
 Full requirements are in DESIGN.md, including R-01 through R-13. A candidate feature in the roadmap or supporting documents is not an approved requirement.
 
+## 2a. Owner's vision and proposed work
+
+The owner is exploring a responsive French countryside after D-Day. Barns can show different damage from ramming and shelling, trees can fall, farm equipment can break, and driving through crops can leave a visible path. Deep rivers can sink a tank while shallow fords may offer a crossing. Combat and objectives will have their own design discussion.
+
+The stopped Phase 1 is retained as history. The owner's current plan for map objects starts with visual parity on River Farms, then verifies solid contact on the existing map before designing damage. The owner offered optional driving feedback after routine verification. [Task record](TASK.md) · [Map object plan](docs/MAP-OBJECTS.md)
+
+The docs package is a proposal until the owner assigns a phase. Do not require the owner to re-explain the vision or to approve every routine implementation choice. Do not mark the prior northwest expansion or aesthetic review complete solely because a new phase has been proposed. Reconcile original task status against local evidence and preserve it.
+
 ## 3. Prior failure and lessons to retain
 
 A separate procedural 3D tank demonstration was attempted before returning to the original top-down direction. Its reported visual quality fell short of the target, and a movement check measured a speed readout rather than actual displacement. It did not establish the required 3D asset-production capability. It is not Iron Salvo's technical foundation.
@@ -62,14 +90,14 @@ These lessons supplement, not replace, AGENTS.md. Do not impose arbitrary resour
 | Engine | Canvas 2D in Task 001. Production engine decision remains open. |
 | Image-generation capability | Native tool executed successfully and supplied the reusable source images. |
 | Runtime tests | Browser evidence is in `evidence/`. Physical mobile performance, PWA installation and offline PWA behavior remain unverified. |
-| Git/release | Local work only. Publishing and production release remain outside Task 001. |
-| Current task | Northwest expansion and settlement layout. See TASK.md for acceptance status. |
+| Git/release | GitHub main exists at the reviewed commit; local newer work is unknown. Production publishing/release remains outside Task 001. |
+| Prior recorded tasks | TASK retains the northwest expansion record and the stopped Phase 1 assignment. |
 
 The previous 3D implementation is separate. Do not import or modify it as part of this handoff.
 
 ## 5. Open decisions
 
-Art style, military era/factions, world structure and generation, precise tank handling, combat rules, engineering and construction, logistics, objectives and opponents, initial release scope, rendering engine, licensing and deployment remain open. Persistence and multiplayer are future considerations. Consult DESIGN.md and docs/GAMEPLAY.md for detail.
+Final art style, historical specificity and factions, future maps, tank handling, combat, engineering, logistics, objectives and opponents, release scope, engine choice, licensing and deployment remain open. Retention of environmental changes, saves and multiplayer are open design decisions. See [DESIGN.md](DESIGN.md) and [docs/GAMEPLAY.md](docs/GAMEPLAY.md).
 
 Do not make all future decisions a prerequisite to an authorized narrow task. Resolve routine implementation details autonomously within its scope. Seek authorization only for unresolved decisions that materially affect the assignment or for material changes to the approved direction.
 
@@ -81,7 +109,7 @@ Do not make all future decisions a prerequisite to an authorized narrow task. Re
 - Inspect Blackwater Bay read-only when relevant to the authorized work. Identify reusable systems from the source rather than assuming reuse is possible.
 - Keep documentation accurate and concise. Preserve approved decisions and distinguish proposals, verified evidence and unknowns.
 
-The next material decision is the owner's aesthetic evaluation of the rendered Task 001 demonstration. Any subsequent implementation or release assignment requires separate owner authorization.
+The pending owner aesthetic evaluation of Task 001 remains a distinct acceptance item. The owner may explicitly authorize a scoped world-mechanics phase without declaring final aesthetic acceptance. Any subsequent implementation or release assignment requires separate authorization.
 
 ## 7. Continuing handoff record
 
@@ -89,13 +117,17 @@ At a meaningful task boundary or session transfer, update this section from actu
 
 | Field | Current value |
 |---|---|
-| Active task / authorization | Expand north and west, keep road and path surfaces clear, and diversify the farms and town with distinct buildings and equipment. |
-| Task outcome | See the current acceptance results in TASK.md. Overall artwork approval remains with the owner. |
-| Files changed / deliverables | Expanded map and settlement placements, signed world bounds, footprint clearance checks, original overhead sprites and generation sources, and browser evidence. |
-| Launch and reproduce | Open `index.html`. Run `node tools/verify-browser.mjs` to reproduce desktop and emulated mobile checks. |
-| Verified results / evidence paths | See TASK.md and `evidence/northwest-settlements/` for the map-wide clearance audit, north and west drives, and the settlement captures. |
+| Prior task / authorization | Expand north/west, road/path clearance, distinct buildings and equipment. Status to reconcile. See TASK. |
+| Task outcome | All 55 buildings across 15 types have footprints. Brave confirmed stops and retreats at five objects, including the starting tractor, and matched all three baseline views. [Building contact evidence](evidence/building-contact/verified/) |
+| Files changed / deliverables | Shared object types in `map-objects.js`, used by `battlefield.js`, `game.js`, and `index.html`. The browser harness adds a focused visual comparison. |
+| Launch and reproduce | Open `index.html`. Run `node tools/verify-browser.mjs --map-visual` to compare the current render against the saved baseline. |
+| Verified results / evidence paths | Three byte-identical desktop screenshots, 13,259 matching object placements, normal keyboard driving, and zero page errors. [Baseline](evidence/map-visual/baseline/) · [Verified results](evidence/map-visual/verified/) |
 | Known limitations | One production battlefield plus a test fixture. Theater progression and physical-device frame pacing remain open. Terrain and structures remain visual scenery. |
 | Material owner decisions needed | Task 001 aesthetic acceptance. |
-| Next authorized action | Owner evaluation of Task 001. Any subsequent development requires a new assignment. |
+| Starting barn damage | Desktop Brave verified accumulated damage, two ignition outcomes with controlled randomness, animation, burnout, breach traversal, and the final ruin. [Evidence](evidence/barn-damage/) · [Art sources and prompts](art-source/BARN-DAMAGE-PROMPTS.md) |
+| Reproduce barn damage | Set `IRON_SALVO_CHROME` to the Brave executable and run `node tools/verify-browser.mjs --barn-damage`. The art packer is `tools/prepare-barn-art.ps1`. |
+| Starting tractor | Shove, wall pinning, rollover variation, and explosion-to-wreck verified. [Design](docs/TRACTOR-INTERACTION.md) · [Evidence](evidence/tractor-interaction/) |
+| Localized barn marks | New artwork for four sides and four corners. All eight contacts and accumulated marks passed in Brave, along with the earlier barn damage scenario. [Evidence](evidence/barn-impact-locations/) · [Art source](art-source/BARN-IMPACT-LOCATIONS-PROMPTS.md) |
+| Next implementation assignment | Open after owner review of the tractor. |
 
 When work exists, record reproducible build/run/test commands, exact evidence locations, failed checks, remaining work and relevant uncommitted changes. Do not mark aesthetic acceptance as verified on the owner's behalf. Do not automatically start another milestone or publish changes.

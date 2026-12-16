@@ -1,0 +1,175 @@
+function orientedRectangle(x, y, heading, { width, length, offsetX = 0, offsetY = 0 }) {
+  const cos = Math.cos(heading), sin = Math.sin(heading);
+  return { x: x + offsetX * cos - offsetY * sin, y: y + offsetX * sin + offsetY * cos,
+    halfWidth: width / 2, halfLength: length / 2, axes: [[cos, sin], [-sin, cos]] };
+}
+
+// A positive separation on any of the four face normals means the boxes are clear.
+function rectangleSeparation(a, b, contact) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const projection = (box, x, y) =>
+    box.halfWidth * Math.abs(x * box.axes[0][0] + y * box.axes[0][1]) +
+    box.halfLength * Math.abs(x * box.axes[1][0] + y * box.axes[1][1]);
+  let separation = -Infinity;
+  for (const [x, y] of [...a.axes, ...b.axes]) {
+    const gap = Math.abs(dx * x + dy * y) - projection(a, x, y) - projection(b, x, y);
+    if (gap <= separation) continue;
+    separation = gap;
+    if (contact) contact.normal = [x, y];
+  }
+  return separation;
+}
+
+function rectangleContactPoint(hull, fixture) {
+  function corners(box) {
+    const [[ux, uy], [vx, vy]] = box.axes;
+    return [-box.halfWidth, box.halfWidth].flatMap(x => [-box.halfLength, box.halfLength].map(y =>
+      ({ x: box.x + x * ux + y * vx, y: box.y + x * uy + y * vy })));
+  }
+
+  function closest(box, point) {
+    const [[ux, uy], [vx, vy]] = box.axes;
+    const dx = point.x - box.x, dy = point.y - box.y;
+    const x = clamp(dx * ux + dy * uy, -box.halfWidth, box.halfWidth);
+    const y = clamp(dx * vx + dy * vy, -box.halfLength, box.halfLength);
+    return { x: box.x + x * ux + y * vx, y: box.y + x * uy + y * vy };
+  }
+
+  const pairs = [
+    ...corners(hull).map(point => [point, closest(fixture, point)]),
+    ...corners(fixture).map(point => [closest(hull, point), point]),
+  ].map(([a, b]) => ({ point: b, gap: Math.hypot(a.x - b.x, a.y - b.y) }));
+  const gap = Math.min(...pairs.map(pair => pair.gap));
+  // A parallel face can have two equally close endpoints. Center the mark
+  // on that shared contact span instead of preferring one of the endpoints.
+  const points = pairs.filter(pair => pair.gap <= gap + .001).map(pair => pair.point);
+  return {
+    x: points.reduce((sum, point) => sum + point.x, 0) / points.length,
+    y: points.reduce((sum, point) => sum + point.y, 0) / points.length,
+  };
+}
+
+function createSolidContact(placements, hull, solidBuildings) {
+  let fixtures = placements.flatMap(({ id, type, x, y, angle, width, height, anchor, footprint, damageProfile }) => {
+    if (footprint) return [{ id, heading: angle, damageProfile, ...orientedRectangle(x, y, angle, footprint) }];
+    if (!solidBuildings || !type.building) return [];
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    return type.footprints.map(([left, top, right, bottom]) => {
+      const dx = ((left + right) / 2 - .5) * width;
+      const dy = ((top + bottom) / 2 - anchor) * height;
+      const box = orientedRectangle(x + dx * cos - dy * sin, y + dx * sin + dy * cos, angle, {
+        width: (right - left) * width, length: (bottom - top) * height,
+      });
+      return { id, heading: angle, damageProfile, ...box };
+    });
+  });
+  const index = () => indexTerrainItems(fixtures, box => Math.hypot(box.halfWidth, box.halfLength));
+  let query = index();
+  const moving = new Map();
+  const clearance = .000001;
+
+  function nearby(bounds) {
+    const found = query(bounds);
+    for (const box of moving.values()) {
+      const radius = Math.hypot(box.halfWidth, box.halfLength);
+      if (box.x + radius >= bounds[0] && box.y + radius >= bounds[1] &&
+          box.x - radius <= bounds[2] && box.y - radius <= bounds[3]) found.push(box);
+    }
+    return found;
+  }
+
+  function sweep(start, target, shape = hull, { ignore, blocker, bounds } = {}) {
+    const dx = target.x - start.x, dy = target.y - start.y;
+    const turn = target.heading - start.heading;
+    if (!dx && !dy && !turn) return null;
+    const radius = Math.hypot(shape.width, shape.length) / 2 + Math.hypot(shape.offsetX ?? 0, shape.offsetY ?? 0);
+    const candidates = nearby([
+      Math.min(start.x, target.x) - radius, Math.min(start.y, target.y) - radius,
+      Math.max(start.x, target.x) + radius, Math.max(start.y, target.y) + radius,
+    ]);
+    if (blocker) candidates.push(blocker);
+    if (!candidates.length && !bounds) return null;
+
+    const pose = t => ({ x: start.x + dx * t, y: start.y + dy * t, heading: start.heading + turn * t });
+    const blockingFixture = ({ x, y, heading }) => {
+      const box = orientedRectangle(x, y, heading, shape);
+      if (bounds) {
+        const [horizontal, vertical] = box.axes;
+        const extentX = Math.abs(horizontal[0]) * box.halfWidth + Math.abs(vertical[0]) * box.halfLength;
+        const extentY = Math.abs(horizontal[1]) * box.halfWidth + Math.abs(vertical[1]) * box.halfLength;
+        if (box.x - extentX < bounds[0] || box.y - extentY < bounds[1] ||
+            box.x + extentX > bounds[2] || box.y + extentY > bounds[3]) return { id: 'world-edge' };
+      }
+      return candidates.find(fixture => fixture.id !== ignore && rectangleSeparation(box, fixture) <= clearance);
+    };
+    // Bound each sample by half a world unit of corner travel, including pivoting.
+    const steps = Math.ceil((Math.hypot(dx, dy) + radius * Math.abs(turn)) / .5);
+    for (let step = 1; step <= steps; step++) {
+      let high = step / steps;
+      let fixture = blockingFixture(pose(high));
+      if (!fixture) continue;
+      let low = (step - 1) / steps;
+      for (let pass = 0; pass < 10; pass++) {
+        const middle = (low + high) / 2;
+        const blocked = blockingFixture(pose(middle));
+        if (blocked) {
+          high = middle;
+          fixture = blocked;
+        } else low = middle;
+      }
+      const accepted = pose(low);
+      const result = { pose: accepted, fixture: fixture.id };
+      const blocked = pose(high);
+      if (fixture.axes) {
+        rectangleSeparation(orientedRectangle(blocked.x, blocked.y, blocked.heading, shape), fixture, result);
+        if (shape === hull && fixture.damageProfile) {
+          result.point = rectangleContactPoint(orientedRectangle(accepted.x, accepted.y, accepted.heading, shape), fixture);
+        }
+      }
+      return result;
+    }
+    return null;
+  }
+
+  function trace(x, y, dx, dy, length) {
+    const endX = x + dx * length, endY = y + dy * length;
+    const candidates = nearby([Math.min(x, endX) - clearance, Math.min(y, endY) - clearance,
+      Math.max(x, endX) + clearance, Math.max(y, endY) + clearance]);
+    let closest = null;
+    for (const box of candidates) {
+      let entry = 0, exit = length;
+      for (const [axis, half] of [[box.axes[0], box.halfWidth], [box.axes[1], box.halfLength]]) {
+        const offset = (x - box.x) * axis[0] + (y - box.y) * axis[1];
+        const motion = dx * axis[0] + dy * axis[1];
+        if (Math.abs(motion) < clearance) {
+          if (Math.abs(offset) > half) exit = -1;
+          continue;
+        }
+        const first = (-half - offset) / motion, last = (half - offset) / motion;
+        entry = Math.max(entry, Math.min(first, last));
+        exit = Math.min(exit, Math.max(first, last));
+      }
+      if (entry <= exit && (!closest || entry < closest.distance)) {
+        closest = { fixture: box.id, distance: entry, x: x + dx * entry, y: y + dy * entry };
+      }
+    }
+    return closest;
+  }
+
+  function replace(prop, parts) {
+    const cos = Math.cos(prop.angle), sin = Math.sin(prop.angle);
+    fixtures = fixtures.filter(box => box.id !== prop.id);
+    for (const part of parts) {
+      fixtures.push({ id: prop.id, heading: prop.angle, damageProfile: prop.damageProfile,
+        ...orientedRectangle(prop.x + part.offset * cos, prop.y + part.offset * sin, prop.angle, part) });
+    }
+    query = index();
+  }
+
+  function moveFixture(prop, shape) {
+    if (!moving.has(prop.id)) replace(prop, []);
+    moving.set(prop.id, { id: prop.id, heading: prop.angle, ...orientedRectangle(prop.x, prop.y, prop.angle, shape) });
+  }
+
+  return { get fixtures() { return [...fixtures, ...moving.values()]; }, sweep, trace, replace, moveFixture };
+}

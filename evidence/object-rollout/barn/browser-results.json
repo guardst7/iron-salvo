@@ -1,0 +1,220 @@
+{
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "start": {
+    "tank": {
+      "x": 1100,
+      "y": 930,
+      "heading": -0.35999999999999943,
+      "turret": 0.68,
+      "speed": 0
+    },
+    "camera": {
+      "x": 1100,
+      "y": 930,
+      "angle": 0,
+      "cos": 1,
+      "sin": 0,
+      "mode": "north"
+    },
+    "view": {
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "zoom": 1
+    },
+    "startupMs": 4234.30000000447,
+    "shotCount": 0,
+    "lastShot": null,
+    "canvas": {
+      "width": 1280,
+      "height": 800
+    },
+    "tankScreen": {
+      "x": 640,
+      "y": 400
+    },
+    "hullTip": {
+      "x": 622.3862883362456,
+      "y": 353.2051588161032
+    },
+    "fixedWorldPoint": {
+      "x": 480,
+      "y": 170
+    },
+    "map": {
+      "id": "river-farms",
+      "width": 13000,
+      "height": 10000,
+      "left": -3400,
+      "top": -2800
+    },
+    "terrain": {
+      "initialChunks": 49,
+      "backgroundBuilds": 0,
+      "visibleMisses": 0,
+      "resizeBuilds": 0,
+      "evictions": 0,
+      "peakChunks": 49,
+      "maxBakeMs": 48,
+      "cachedChunks": 49,
+      "targetChunks": 49,
+      "buffered": true,
+      "rasterBytes": 36900864
+    },
+    "contactFixture": null,
+    "damage": [
+      {
+        "id": "starting-farm-barn",
+        "integrity": 100,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "south-farm-barn",
+        "integrity": 100,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "lower-west-farm-barn",
+        "integrity": 100,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      }
+    ],
+    "tractors": [
+      {
+        "id": "starting-farm-tractor",
+        "x": 1112,
+        "y": 774,
+        "angle": 0.62,
+        "stage": "upright",
+        "explosion": null,
+        "tipAge": 0,
+        "detonations": 0,
+        "vx": 0,
+        "vy": 0,
+        "spin": 0
+      }
+    ]
+  },
+  "rollout": [
+    {
+      "id": "south-farm-barn",
+      "damage": {
+        "id": "south-farm-barn",
+        "integrity": 25,
+        "stage": "breached",
+        "bumped": true,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": {
+          "cause": "ram",
+          "x": 1660,
+          "y": 4113.0408333333335,
+          "location": "south"
+        },
+        "impacts": 3,
+        "marks": [
+          {
+            "location": "south",
+            "x": 0,
+            "y": 28.040833333333467
+          }
+        ]
+      },
+      "through": {
+        "x": 1660,
+        "y": 4008.8403250283413,
+        "heading": 0,
+        "turret": 0,
+        "speed": 159
+      },
+      "remaining": {
+        "id": "south-farm-barn",
+        "heading": 0,
+        "damageProfile": "corrugated-barn",
+        "x": 1710.5619834710744,
+        "y": 4085,
+        "halfWidth": 12.640495867768594,
+        "halfLength": 28.02892561983471,
+        "axes": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lower-west-farm-barn",
+      "damage": {
+        "id": "lower-west-farm-barn",
+        "integrity": 25,
+        "stage": "breached",
+        "bumped": true,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": {
+          "cause": "ram",
+          "x": -2180,
+          "y": 1950.5708333333334,
+          "location": "south"
+        },
+        "impacts": 3,
+        "marks": [
+          {
+            "location": "south",
+            "x": 0,
+            "y": 30.57083333333344
+          }
+        ]
+      },
+      "through": {
+        "x": -2180,
+        "y": 1862.3030446245077,
+        "heading": 0,
+        "turret": 0,
+        "speed": 159
+      },
+      "remaining": {
+        "id": "lower-west-farm-barn",
+        "heading": 0,
+        "damageProfile": "corrugated-barn",
+        "x": -2124.876033057851,
+        "y": 1920,
+        "halfWidth": 13.78099173553719,
+        "halfLength": 30.55785123966942,
+        "axes": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    }
+  ]
+}

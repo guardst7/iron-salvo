@@ -1,0 +1,129 @@
+{
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "start": {
+    "tank": {
+      "x": 1100,
+      "y": 930,
+      "heading": -0.35999999999999943,
+      "turret": 0.68,
+      "speed": 0
+    },
+    "camera": {
+      "x": 1100,
+      "y": 930,
+      "angle": 0,
+      "cos": 1,
+      "sin": 0,
+      "mode": "north"
+    },
+    "view": {
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "zoom": 1
+    },
+    "startupMs": 4008,
+    "shotCount": 0,
+    "lastShot": null,
+    "canvas": {
+      "width": 1280,
+      "height": 800
+    },
+    "tankScreen": {
+      "x": 640,
+      "y": 400
+    },
+    "hullTip": {
+      "x": 622.3862883362456,
+      "y": 353.2051588161032
+    },
+    "fixedWorldPoint": {
+      "x": 480,
+      "y": 170
+    },
+    "map": {
+      "id": "river-farms",
+      "width": 13000,
+      "height": 10000,
+      "left": -3400,
+      "top": -2800
+    },
+    "terrain": {
+      "initialChunks": 49,
+      "backgroundBuilds": 0,
+      "visibleMisses": 0,
+      "resizeBuilds": 0,
+      "evictions": 0,
+      "peakChunks": 49,
+      "maxBakeMs": 43,
+      "cachedChunks": 49,
+      "targetChunks": 49,
+      "buffered": true,
+      "rasterBytes": 36900864
+    },
+    "contactFixture": null
+  },
+  "placements": {
+    "count": 13259,
+    "sha256": "a27cb19745d9e3cdcb3797dd28be7dbd4bff37ea539c31c8dd5f483399823b50"
+  },
+  "views": [
+    {
+      "name": "north-village",
+      "tank": {
+        "x": -220,
+        "y": -1540,
+        "heading": 1.5707963267948966,
+        "turret": 0.68,
+        "speed": 0
+      },
+      "camera": {
+        "x": -220,
+        "y": -1540,
+        "angle": 0,
+        "cos": 1,
+        "sin": 0,
+        "mode": "north"
+      },
+      "view": {
+        "width": 1280,
+        "height": 800,
+        "dpr": 1,
+        "zoom": 1
+      }
+    },
+    {
+      "name": "woodland-outpost",
+      "tank": {
+        "x": 7680,
+        "y": 5390,
+        "heading": -0.6999999999999993,
+        "turret": 0.68,
+        "speed": 0
+      },
+      "camera": {
+        "x": 7680,
+        "y": 5390,
+        "angle": 0.6999999999999993,
+        "cos": 0.7648421872844889,
+        "sin": 0.6442176872376905,
+        "mode": "hull"
+      },
+      "view": {
+        "width": 1280,
+        "height": 800,
+        "dpr": 1,
+        "zoom": 1
+      }
+    }
+  ],
+  "driving": {
+    "worldUnits": 114.22968558000657
+  },
+  "pageErrors": [],
+  "screenshots": {
+    "desktop-north": "c4087a66877f79ebb9b6f5c2e099ad1624e1108da06a471465e6f8932f0c90b2",
+    "north-village": "1895399b60cb15c6c3c195c74c5e5d3a06800fdbc33cf286cd61e95ab6049663",
+    "woodland-outpost": "e39b17b3781eb7e36daab55cb91e17e69ca402b151c8b41298551e0cb42d3939"
+  }
+}

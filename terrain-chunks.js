@@ -118,6 +118,12 @@ function createTerrainChunks(paintGround) {
   }
 
   return {
+    refresh(bounds) {
+      for (const cell of chunkCells(chunkRange(bounds))) {
+        if (cache.has(cell.key)) bake(cell);
+      }
+      viewKey = null;
+    },
     async prime(camera, view) {
       track(camera, view);
       for (const cell of wanted) {

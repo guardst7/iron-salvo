@@ -4,5 +4,6 @@ const tuning = {
   camera: { follow: 6, lead: 74, maxDpr: 2 },
   input: { deadZone: .15, tapRadius: 20, tapMovement: 11, tapTime: 330 },
   hull: { width: 62.5, height: 104, pivotX: .5, pivotY: .502, mountY: -4 },
+  hullFootprint: { width: 61, length: 100 },
   turret: { width: 33.5, height: 76.5, pivotX: .503, pivotY: .767, muzzle: 57 },
 };

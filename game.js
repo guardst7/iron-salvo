@@ -22,6 +22,10 @@ let lastShot = null;
 let pointerTarget = null;
 let art;
 let battlefield;
+let solidContact;
+let objectDamage;
+let tractorInteraction;
+let contactFixture = null;
 let terrain;
 let tankShadows;
 
@@ -60,14 +64,14 @@ function updateCamera(dt) {
 }
 
 function fire() {
-  if (!battlefield) return;
+  if (!objectDamage) return;
   const angle = wrap(tank.heading + tank.turret);
   const sin = Math.sin(angle);
   const cos = Math.cos(angle);
   const muzzle = tuning.turret.muzzle;
   const mountX = tank.x - Math.sin(tank.heading) * tuning.hull.mountY;
   const mountY = tank.y + Math.cos(tank.heading) * tuning.hull.mountY;
-  const shot = { x: mountX + sin * muzzle, y: mountY - cos * muzzle, angle, age: 0 };
+  const shot = { x: mountX + sin * muzzle, y: mountY - cos * muzzle, dx: sin, dy: -cos, angle, age: 0 };
   tracers.push(shot);
   lastShot = { angle, heading: tank.heading, turret: tank.turret };
   shotCount++;
@@ -161,18 +165,34 @@ function pressed(key, alternate) {
 }
 
 function update(dt) {
+  objectDamage.update(dt);
+  tractorInteraction.update(dt, tank);
   const throttle = clamp(pressed('KeyW', 'ArrowUp') - pressed('KeyS', 'ArrowDown') - drive.y, -1, 1);
   const turn = clamp(pressed('KeyD', 'ArrowRight') - pressed('KeyA', 'ArrowLeft') + drive.x, -1, 1);
   const tune = tuning.tank;
   const speedTarget = throttle * (throttle < 0 ? tune.reverse : tune.forward);
   const accelerate = throttle && (tank.speed === 0 || Math.sign(throttle) === Math.sign(tank.speed));
   tank.speed = toward(tank.speed, speedTarget, (accelerate ? tune.acceleration : tune.braking) * dt);
-  tank.heading = wrap(tank.heading + turn * tune.turn * dt);
+  const heading = tank.heading + turn * tune.turn * dt;
   const distance = tank.speed * dt;
   const left = map.left ?? 0;
   const top = map.top ?? 0;
-  tank.x = clamp(tank.x + Math.sin(tank.heading) * distance, left + 40, left + map.width - 40);
-  tank.y = clamp(tank.y - Math.cos(tank.heading) * distance, top + 40, top + map.height - 40);
+  const targetPose = {
+    heading,
+    x: clamp(tank.x + Math.sin(heading) * distance, left + 40, left + map.width - 40),
+    y: clamp(tank.y - Math.cos(heading) * distance, top + 40, top + map.height - 40),
+  };
+  let hit = solidContact.sweep(tank, targetPose);
+  const initialFixture = hit?.fixture;
+  const yielded = tractorInteraction.push(hit, tank.speed, dt);
+  if (yielded) hit = solidContact.sweep(hit.pose, targetPose);
+  const accepted = hit?.pose ?? targetPose;
+  tank.x = accepted.x;
+  tank.y = accepted.y;
+  tank.heading = wrap(accepted.heading);
+  contactFixture = hit?.fixture ?? null;
+  objectDamage.bump(hit, tank, tank.speed);
+  if (hit && (!yielded || hit.fixture !== initialFixture)) tank.speed = 0;
   updateCamera(dt);
 
   let target = null;
@@ -185,7 +205,18 @@ function update(dt) {
     tank.turret = wrap(tank.turret + clamp(difference, -tune.aim * dt, tune.aim * dt));
   }
 
-  for (const shot of tracers) shot.age += dt;
+  for (const shot of tracers) {
+    const previous = shot.age * 720;
+    shot.age += dt;
+    if (shot.stop !== undefined || previous >= .55 * 720) continue;
+    const travel = Math.min(shot.age, .55) * 720 - previous;
+    const impact = solidContact.trace(shot.x + shot.dx * previous, shot.y + shot.dy * previous, shot.dx, shot.dy, travel);
+    if (impact) {
+      shot.stop = previous + impact.distance;
+      objectDamage.shell(impact);
+      tractorInteraction.shell(impact);
+    }
+  }
   while (tracers.length && tracers[0].age > .55) tracers.shift();
 }
 
@@ -241,7 +272,7 @@ function drawTracers() {
       g.fillStyle = flash;
       g.fillRect(-16, -20, 32, 32);
     }
-    const reach = shot.age * 720;
+    const reach = Math.min(shot.age * 720, shot.stop ?? Infinity);
     g.globalAlpha = 1 - shot.age / .55;
     g.strokeStyle = '#ffe6a2';
     g.lineWidth = 2;
@@ -270,14 +301,20 @@ function render() {
     const p = worldToScreen(prop.x, prop.y);
     return p.x > -170 && p.x < view.width + 170 && p.y > -170 && p.y < view.height + 170;
   });
+  for (const prop of visible) if (prop.moving) battlefield.drawShadow(g, prop);
   // As in Blackwater Bay, projected depth keeps occlusion consistent after camera rotation.
   const depth = prop => prop.x * camera.sin + prop.y * camera.cos;
   visible.push(tank);
   visible.sort((a, b) => depth(a) - depth(b));
   for (const prop of visible) {
     if (prop === tank) drawTank();
-    else drawProp(g, prop);
+    else {
+      if (prop.pushProfile) tractorInteraction.draw(g, prop);
+      else drawProp(g, prop);
+    }
   }
+  objectDamage.drawFire(g);
+  tractorInteraction.drawEffects(g);
   drawTracers();
   g.restore();
 }
@@ -290,13 +327,28 @@ async function start() {
   }
   const verifying = launchParams.has('verify');
   resize();
-  art = await loadArtwork();
+  const extraAssets = new Set();
+  const buildingProfiles = new Set(Object.values(map.damageTypes ?? {}));
+  for (const placement of map.objects ?? []) {
+    if (placement.damageProfile) buildingProfiles.add(placement.damageProfile);
+    if (placement.pushProfile) {
+      for (const name of Object.values(tractorProfiles[placement.pushProfile].art)) extraAssets.add(name);
+    }
+  }
+  for (const id of buildingProfiles) {
+    const profile = damageProfiles[id];
+    for (const name of [...Object.values(profile.art), ...Object.values(profile.impactArt ?? {})]) extraAssets.add(name);
+  }
+  art = await loadArtwork(extraAssets);
   tankShadows = {
     hull: shadowSprite(art.hull, Math.ceil(tuning.hull.width), 4),
     turret: shadowSprite(art.turret, Math.ceil(tuning.turret.width), 1.5),
   };
   battlefield = composeBattlefield(art, map, verifying && launchParams.get('crossing') === 'diagonal' ? .46 : undefined);
+  solidContact = createSolidContact(battlefield.placements, tuning.hullFootprint, map.solidBuildings);
   terrain = createTerrainChunks(battlefield.paintGround);
+  objectDamage = createObjectDamage(battlefield.placements, art, solidContact, bounds => terrain.refresh(bounds));
+  tractorInteraction = createTractorInteraction(battlefield.placements, art, solidContact, map, bounds => terrain.refresh(bounds));
   await terrain.prime(camera, view);
   terrain.resize(camera, view);
   render();
@@ -320,13 +372,16 @@ async function start() {
       fixedWorldPoint: worldToScreen(940, 700),
       map: { id: map.id, width: map.width, height: map.height, left: map.left ?? 0, top: map.top ?? 0 },
       terrain: terrain.inspect(),
+      contactFixture,
+      damage: objectDamage.inspect(),
+      tractors: tractorInteraction.inspect(),
     });
     window.ironSalvoEnvironmentVerification = () => {
       const { bridge, placements, crossing } = battlefield;
       if (!bridge || !crossing) return null;
       const { west, east } = crossing;
       const sample = prop => {
-        const { key, x, y, angle } = prop;
+        const { type: { id: key }, x, y, angle } = prop;
         return {
           key, x, y, angle, screen: worldToScreen(x, y),
           axis: worldToScreen(x + 25 * Math.cos(angle), y + 25 * Math.sin(angle)),
@@ -342,9 +397,9 @@ async function start() {
       });
       return {
         bridge: sample(bridge), approaches,
-        house: sample(placements.find(prop => prop.key === 'house')),
-        trees: placements.filter(prop => ['oak', 'gold-tree', 'conifer'].includes(prop.key)).map(prop => prop.angle),
-        buildings: placements.filter(prop => buildings.has(prop.key)).map(prop => prop.angle),
+        house: sample(placements.find(prop => prop.type.id === 'house')),
+        trees: placements.filter(prop => ['oak', 'gold-tree', 'conifer'].includes(prop.type.id)).map(prop => prop.angle),
+        buildings: placements.filter(prop => prop.type.building).map(prop => prop.angle),
         roadClearance: battlefield.inspectRoadClearance(),
       };
     };
