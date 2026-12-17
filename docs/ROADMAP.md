@@ -18,6 +18,10 @@ See the [map object design and phased plan](MAP-OBJECTS.md) for the data design,
 
 The first slice has its own measurable road, grass, and mixed-surface checks. [Terrain design and verification plan](TERRAIN.md#first-playable-slice--firm-road-and-grass)
 
+## Field Repair Post and recovery
+
+Build and review the western River Farms outpost and new-game spawn first. Stage the light and heavy recovery vehicles as part of the facility. Begin working towing and post recovery after owner visual approval. The recovery flow uses automatic crew transfer for a reachable replacement vehicle. [Field Repair Post plan](FIELD-REPAIR-POST.md)
+
 ## On-foot crew and demolition
 
 Proposed sequence for a future assignment. [Owner's design vision](../DESIGN.md#on-foot-crew-and-timed-charges)

@@ -18,6 +18,15 @@ const toward = (current, target, maxChange) => current + clamp(target - current,
 const launchParams = new URLSearchParams(location.search);
 const mapId = launchParams.get('map') ?? 'river-farms';
 const map = battlefields.get(mapId);
+const checkpointGates = (map?.checkpointGates ?? []).map(gate => {
+  const angle = gate.angle ?? Math.PI / 2;
+  const dx = Math.cos(angle), dy = Math.sin(angle);
+  return {
+    ...gate, angle, dx, dy, height: 0, blocking: null,
+    fixture: { id: gate.id, x: gate.x + dx * gate.length / 2, y: gate.y + dy * gate.length / 2, angle: angle - Math.PI / 2 },
+    shape: { width: 8, length: gate.length },
+  };
+});
 
 // +X is east, +Y is south. Zero headings point north and increase clockwise.
 const tank = { ...(map?.spawns[0] ?? battlefields.get('river-farms').spawns[0]), speed: 0 };
@@ -240,8 +249,28 @@ function pressed(key, alternate) {
   return Number(keys.has(key) || keys.has(alternate));
 }
 
+function updateCheckpointGates(dt) {
+  for (const gate of checkpointGates) {
+    const { x, y, dx, dy, length, fixture, shape } = gate;
+    const along = (tank.x - x) * dx + (tank.y - y) * dy;
+    const across = (tank.x - x) * dy - (tank.y - y) * dx;
+    const approach = Math.abs(across) <= 108 && along >= -48 && along <= length + 48;
+    const barrier = footprintBox(fixture.x, fixture.y, fixture.angle, shape);
+    const occupied = approach || Array.from(fleet.vehicles.values()).some(({ prop }) =>
+      prop !== fleet.active.prop && !prop.driven &&
+      footprintSeparation(barrier, footprintBox(prop.x, prop.y, prop.angle, prop.footprint)) < 4);
+    gate.height = toward(gate.height, occupied ? 1 : 0, dt * (occupied ? 7 : 2.5));
+    const blocking = gate.height < .85;
+    if (blocking === gate.blocking) continue;
+    gate.blocking = blocking;
+    if (blocking) solidContact.moveFixture(fixture, shape);
+    else solidContact.removeFixture(fixture);
+  }
+}
+
 function update(dt) {
   simulationTime += dt;
+  updateCheckpointGates(dt);
   objectDamage.update(dt);
   bridgeDamage?.update(dt);
   fleet.updateDamage(dt);
@@ -512,6 +541,15 @@ function render() {
     } else if (prop.pushProfile) tractorInteraction.draw(g, prop);
     else drawProp(g, prop);
   }
+  for (const { x, y, angle, length, height } of checkpointGates) {
+    // Raising the boom shortens its projection in a vertical plan view.
+    const projection = Math.max(.07, Math.cos(height * Math.PI / 2));
+    g.save();
+    g.translate(x, y);
+    g.rotate(angle);
+    g.drawImage(art['field-gate-arm'], 0, -3.5, length * projection, 7);
+    g.restore();
+  }
   fleet.drawCrew(g);
   objectDamage.drawFire(g);
   bridgeDamage?.drawFire(g, visibleBounds);
@@ -546,6 +584,7 @@ async function start() {
   }
   for (const name of ['barn-flame', 'barn-smoke', 'metal-roof-shell', 'wood-roof-shell', 'metal-roof-rubble-light',
     'vehicle-end-crush', 'vehicle-side-crush', 'vehicle-glass-cracks']) extraAssets.add(name);
+  if (checkpointGates.length) extraAssets.add('field-gate-arm');
   if (map.vehicles?.length) {
     for (const vehicle of map.vehicles) extraAssets.add(vehicle.type);
     extraAssets.add('vehicle-crew');
@@ -564,7 +603,8 @@ async function start() {
   objectDamage = createObjectDamage(battlefield.placements, art, solidContact, bounds => terrain.refresh(bounds));
   tractorInteraction = createTractorInteraction(interactivePlacements, art, solidContact, map, bounds => terrain.refresh(bounds));
   fleet = createVehicleFleet({ props: battlefield.placements, art, pose: tank, contact: solidContact,
-    bounds: worldBounds, water: battlefield.water, tractorInteraction, refresh: bounds => terrain.refresh(bounds) });
+    bounds: worldBounds, water: battlefield.water, tractorInteraction, objectDamage, refresh: bounds => terrain.refresh(bounds) });
+  updateCheckpointGates(0);
   configureActiveVehicle();
   await terrain.prime(camera, view);
   terrain.resize(camera, view);
@@ -593,6 +633,7 @@ async function start() {
       river: riverTraversal?.inspect(),
       simulationTime,
       contactFixture,
+      checkpointGates: Object.fromEntries(checkpointGates.map(({ id, height, blocking }) => [id, { height, blocking }])),
       damage: objectDamage.inspect(),
       bridges: bridgeDamage?.inspect(),
       vehicles: fleet.inspect(), vehicleTransfer: fleet.phase, vehicleRepair: fleet.repairStatus,

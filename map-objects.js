@@ -16,6 +16,10 @@ const buildingFootprints = {
   privy: [[.075, .095, .91, .85]],
   'machine-shed': [[.035, .035, .96, .61], [.50, .59, .96, .955]],
   granary: [[.065, .105, .94, .89]],
+  'field-workshop-tent': [[.055, .03, .945, .97]],
+  'field-canvas-tent': [[.055, .03, .945, .97]],
+  'field-medical-tent': [[.055, .03, .945, .97]],
+  'field-guard-shack': [[.015, .04, .75, .96]],
 };
 
 const mapObjectTypes = Object.freeze(Object.fromEntries([
@@ -25,6 +29,8 @@ const mapObjectTypes = Object.freeze(Object.fromEntries([
     [id, Object.freeze({ id, building: true, rotates: false, footprints })]),
   ...['bridge-overhead', 'fence-overhead', 'tuft', 'red-tractor', 'green-tractor',
     'farm-wagon', 'hay-bales', 'water-trough', 'supply-crates', 'civilian-sedan', 'civilian-saloon',
-    'civilian-lorry', 'fuel-truck', 'maintenance-truck', 'light-tank'].map(id =>
+    'civilian-lorry', 'fuel-truck', 'maintenance-truck', 'engineer-truck', 'light-tank',
+    'field-jeep', 'field-wrecker', 'field-recovery-rig',
+    'field-fuel-drums', 'field-tools', 'field-cargo', 'field-sandbags'].map(id =>
     [id, Object.freeze({ id, building: false, rotates: true })]),
 ]));

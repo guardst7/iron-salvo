@@ -79,7 +79,7 @@ function rectangleContactPoint(hull, fixture) {
 }
 
 function createSolidContact(placements, hull, solidBuildings) {
-  let fixtures = placements.flatMap(({ id, type, x, y, angle, width, height, anchor, footprint, damageProfile }) => {
+  function originalFixtures({ id, type, x, y, angle, width, height, anchor, footprint, damageProfile }) {
     if (footprint) return [{ id, heading: angle, damageProfile, ...footprintBox(x, y, angle, footprint) }];
     if (!solidBuildings || !type.building) return [];
     const cos = Math.cos(angle), sin = Math.sin(angle);
@@ -91,7 +91,10 @@ function createSolidContact(placements, hull, solidBuildings) {
       });
       return { id, heading: angle, damageProfile, ...box };
     });
-  });
+  }
+  const originalBuildings = new Map(placements.filter(prop => prop.type?.building)
+    .map(prop => [prop.id, originalFixtures(prop)]));
+  let fixtures = placements.flatMap(prop => originalBuildings.get(prop.id) ?? originalFixtures(prop));
   const index = () => indexTerrainItems(fixtures, footprintRadius);
   let query = index();
   const moving = new Map();
@@ -219,5 +222,24 @@ function createSolidContact(placements, hull, solidBuildings) {
     if (!moving.delete(prop.id)) replace(prop, []);
   }
 
-  return { get fixtures() { return [...fixtures, ...moving.values()]; }, sweep, canOccupy, trace, replace, moveFixture, removeFixture };
+  function canRestore(prop, pose, shape) {
+    const truck = footprintBox(pose.x, pose.y, pose.heading, shape);
+    return (originalBuildings.get(prop.id) ?? originalFixtures(prop)).every(box => {
+      const radius = footprintRadius(box);
+      return footprintSeparation(box, truck) > clearance &&
+        !nearby([box.x - radius, box.y - radius, box.x + radius, box.y + radius])
+          .some(other => other.id !== prop.id && footprintSeparation(box, other) <= clearance &&
+            // An intact neighboring building can share its original authored footprint.
+            !originalBuildings.get(other.id)?.includes(other));
+    });
+  }
+
+  function restore(prop) {
+    fixtures = fixtures.filter(box => box.id !== prop.id)
+      .concat(originalBuildings.get(prop.id) ?? originalFixtures(prop));
+    query = index();
+  }
+
+  return { get fixtures() { return [...fixtures, ...moving.values()]; }, sweep, canOccupy, trace, replace, moveFixture, removeFixture,
+    canRestore, restore };
 }

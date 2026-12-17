@@ -10,6 +10,9 @@ function materialDamage(material, ruin, { maximum, bump, ram, shell, ignitionCha
 }
 
 const damageProfiles = {
+  'field-canvas': materialDamage('canvas', 'canvas-ruin', {
+    maximum: 32, bump: 9, ram: 36, shell: 18, ignitionChance: 1,
+  }),
   'corrugated-barn': {
     maximum: 100, bump: 7, ram: 34, shell: 24, ramSpeed: 110,
     breachAt: 45, ignitionChance: .32, burnTime: 7, burnRate: 4,
@@ -283,8 +286,38 @@ function createObjectDamage(placements, art, contact, refresh) {
     }
   }
 
+  function canRebuild(state, pose, shape) {
+    return state.stage === 'ruined' && !state.fire && contact.canRestore(state.prop, pose, shape);
+  }
+
+  function rebuildTarget(pose, shape) {
+    let target = null, nearest = 70;
+    for (const state of states.values()) {
+      const { x, y, width, height } = state.prop;
+      const distance = Math.hypot(Math.max(0, Math.abs(x - pose.x) - width / 2),
+        Math.max(0, Math.abs(y - pose.y) - height / 2));
+      if (distance >= nearest || !canRebuild(state, pose, shape)) continue;
+      target = state;
+      nearest = distance;
+    }
+    return target;
+  }
+
+  function rebuild(state) {
+    const { prop, original, profile } = state;
+    Object.assign(state, { integrity: profile.maximum, stage: 'intact', bumped: false,
+      shelled: false, episode: null, lastImpact: null, impacts: 0 });
+    state.marks.length = 0;
+    if (touching === state) touching = null;
+    Object.assign(prop, { image: original, damageSurface: null, shadowSurface: null });
+    contact.restore(prop);
+    const radius = Math.hypot(prop.width, prop.height) + terrainGutter;
+    refresh([prop.x - radius, prop.y - radius, prop.x + radius, prop.y + radius]);
+  }
+
   return {
     bump, shell, update, drawFire,
+    rebuildTarget, canRebuild, rebuild,
     inspect: () => Array.from(states, ([id, { integrity, stage, bumped, shelled, fire, lastImpact, impacts, marks }]) =>
       ({ id, integrity, stage, bumped, shelled, fire: fire && { ...fire }, lastImpact, impacts, marks })),
   };

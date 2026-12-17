@@ -77,7 +77,17 @@ The local River Farms build uses these rules for the existing tractors and adds 
 
 When the player's vehicle is destroyed, the run should continue. If a usable, unoccupied vehicle is nearby and reachable on foot, the driver should be able to walk over, board it, and drive away. If there is no suitable vehicle nearby, offer vehicle recovery so the player can continue the same run. The recovery method and the definition of nearby are open design decisions.
 
-A later design could allow the driver to walk farther to the nearest suitable vehicle, with the full travel time determined by the walking route. Another possibility is to summon a tow truck to take the disabled vehicle to a maintenance facility or home base. These are future design options. This entry records the owner's vision for a later implementation assignment.
+The Allied tank squadron has just moved into the area and operates from temporary facilities. Axis forces may already have entrenched positions, including pillboxes and bunkers. Missions will be defined separately.
+
+Plan a makeshift Allied Field Repair Post in an existing clearing near the far west edge of River Farms. It is the intended new-game spawn once built. When the player calls for recovery, the recovery vehicle should physically drive out and tow the wreck back for repair. Travel time and the drive back from the post are part of the penalty. Consider a light wrecker for civilian vehicles and a heavy recovery vehicle for tanks. Fuel-truck integration comes later. [Field Repair Post plan](docs/FIELD-REPAIR-POST.md)
+
+The owner confirmed the west-side candidate southwest of West Farm. Build and review the WWII Allied outpost first, with multiple destructible, flammable tents weaker than houses, a maintenance area, military Jeeps, and parked recovery vehicles. Implement working towing and recovery after the owner approves the outpost's appearance.
+
+The owner approved the outpost's appearance and requested a larger motor pool with a parked fuel truck and several more tanks. The owner authorized a driveable building-repair truck that can park near a collapsed tent or building and rebuild it through a timed action.
+
+Starting River Farms provides two independently driveable building-repair trucks at the post so the spare is available if the other truck is destroyed.
+
+The Field Repair Post has a temporary sandbag perimeter. The main entrance and the motor-pool exit in the south wall each have a guard shack and an automatic vehicle barrier. Leave clear room within the wall for future expansion.
 
 ### On-foot crew and timed charges
 

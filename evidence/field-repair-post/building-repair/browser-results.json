@@ -1,0 +1,369 @@
+{
+  "tentClearance": 25,
+  "perimeter": {
+    "walls": 38,
+    "missing": [],
+    "gate": 3,
+    "guard": true,
+    "expansionClear": true,
+    "westAisleClear": true,
+    "eastAisleClear": true
+  },
+  "checkpointGate": {
+    "closed": {
+      "height": 0,
+      "blocking": true
+    },
+    "raised": {
+      "height": 1,
+      "blocking": false
+    },
+    "afterDeparture": {
+      "height": 0,
+      "blocking": true
+    }
+  },
+  "motorPoolExit": {
+    "x": -2589.5112374760038,
+    "y": 1660,
+    "heading": 1.5707963267948966,
+    "turret": 0,
+    "speed": 130.20000000000002
+  },
+  "motorPoolGate": {
+    "closed": {
+      "height": 0,
+      "blocking": true
+    },
+    "raised": {
+      "height": 1,
+      "blocking": false
+    },
+    "afterDeparture": {
+      "height": 0,
+      "blocking": true
+    }
+  },
+  "eastAisleDrive": {
+    "x": -2800,
+    "y": 1841.6746695243958,
+    "heading": -3.141592653589793,
+    "turret": 0,
+    "speed": 135.15
+  },
+  "wallContact": {
+    "x": -3479.4995974499902,
+    "fixture": "field-wall-0-4-9"
+  },
+  "spawn": {
+    "x": -2905,
+    "y": 1260,
+    "heading": 1.5707963267948966,
+    "turret": 0,
+    "speed": 0
+  },
+  "exit": {
+    "x": -2526.165848172009,
+    "y": 1260,
+    "heading": 1.5707963267948966,
+    "turret": 0,
+    "speed": 158.54999999999998
+  },
+  "fixtures": [
+    {
+      "id": "field-post-workshop",
+      "x": -3180,
+      "y": 1165,
+      "width": 110,
+      "height": 180
+    },
+    {
+      "id": "field-post-stores",
+      "x": -3057,
+      "y": 1125,
+      "width": 65,
+      "height": 91
+    },
+    {
+      "id": "field-post-medical",
+      "x": -3225,
+      "y": 1418,
+      "width": 84,
+      "height": 128
+    },
+    {
+      "id": "field-post-billets",
+      "x": -3060,
+      "y": 1400,
+      "width": 77,
+      "height": 109
+    },
+    {
+      "id": "field-post-mess",
+      "x": -3055,
+      "y": 1550,
+      "width": 82,
+      "height": 115
+    },
+    {
+      "id": "field-post-duty-jeep",
+      "x": -2885,
+      "y": 1398,
+      "width": 32,
+      "height": 61.10476190476191
+    },
+    {
+      "id": "field-post-medical-jeep",
+      "x": -3120,
+      "y": 1552,
+      "width": 32,
+      "height": 61.10476190476191
+    },
+    {
+      "id": "field-post-wrecker",
+      "x": -2920,
+      "y": 1495,
+      "width": 47,
+      "height": 112.84433962264151
+    },
+    {
+      "id": "field-post-recovery-rig",
+      "x": -2910,
+      "y": 1164,
+      "width": 72,
+      "height": 129.44404332129963
+    },
+    {
+      "id": "field-post-service-tank",
+      "x": -3158,
+      "y": 1295,
+      "width": 57,
+      "height": 104.04761904761905
+    },
+    {
+      "id": "field-post-maintenance",
+      "x": -3010,
+      "y": 1204,
+      "width": 47,
+      "height": 103.31531531531532
+    },
+    {
+      "id": "field-post-crew-tent",
+      "x": -3270,
+      "y": 1550,
+      "width": 61,
+      "height": 86
+    },
+    {
+      "id": "field-post-pool-tank-1",
+      "x": -3095,
+      "y": 1785,
+      "width": 58,
+      "height": 94
+    },
+    {
+      "id": "field-post-pool-tank-2",
+      "x": -3005,
+      "y": 1787,
+      "width": 58,
+      "height": 94
+    },
+    {
+      "id": "field-post-pool-tank-3",
+      "x": -2915,
+      "y": 1782,
+      "width": 58,
+      "height": 94
+    },
+    {
+      "id": "field-post-pool-fuel",
+      "x": -3220,
+      "y": 1780,
+      "width": 47,
+      "height": 109
+    }
+  ],
+  "civilianClearance": {
+    "id": "town-cottage:-2235:1770:0",
+    "clearance": 250.06141433806883
+  },
+  "damage": {
+    "tentHit": {
+      "id": "field-post-workshop",
+      "integrity": 13.800399999999994,
+      "stage": "damaged",
+      "bumped": false,
+      "shelled": true,
+      "fire": {
+        "age": 0.04990000000000146,
+        "x": -3223,
+        "y": 1165
+      },
+      "lastImpact": {
+        "cause": "shell",
+        "x": -3228.95,
+        "y": 1165,
+        "location": "west"
+      },
+      "impacts": 1,
+      "marks": [
+        {
+          "location": "west",
+          "x": -48.94999999999982,
+          "y": 0,
+          "cause": "shell"
+        }
+      ]
+    },
+    "ruin": {
+      "id": "field-post-workshop",
+      "integrity": 0,
+      "stage": "ruined",
+      "bumped": false,
+      "shelled": true,
+      "fire": {
+        "age": 3.5165,
+        "x": -3223,
+        "y": 1165
+      },
+      "lastImpact": {
+        "cause": "shell",
+        "x": -3228.95,
+        "y": 1165,
+        "location": "west"
+      },
+      "impacts": 1,
+      "marks": [
+        {
+          "location": "west",
+          "x": -48.94999999999982,
+          "y": 0,
+          "cause": "shell"
+        }
+      ]
+    },
+    "houseHit": {
+      "id": "house:842:652:0",
+      "integrity": 99,
+      "stage": "damaged",
+      "bumped": false,
+      "shelled": true,
+      "fire": null,
+      "lastImpact": {
+        "cause": "shell",
+        "x": 780.725,
+        "y": 652,
+        "location": "west"
+      },
+      "impacts": 1,
+      "marks": [
+        {
+          "location": "west",
+          "x": -61.27499999999998,
+          "y": 0,
+          "cause": "shell"
+        }
+      ]
+    }
+  },
+  "engineerBackup": [
+    {
+      "id": "field-engineer-truck",
+      "type": "engineer-truck",
+      "x": -2915,
+      "y": 1348,
+      "heading": 1.5707963267948966,
+      "integrity": 0,
+      "stage": "wreck",
+      "marks": 4,
+      "impacts": [
+        {
+          "cause": "shell",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "cause": "shell",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "cause": "shell",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "cause": "shell",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "glass": [],
+      "fire": 1.9497000000000049,
+      "burst": 0,
+      "occupied": false
+    },
+    {
+      "id": "field-engineer-truck-spare",
+      "type": "engineer-truck",
+      "x": -3220,
+      "y": 1695,
+      "heading": 1.5707963267948966,
+      "integrity": 84,
+      "stage": "intact",
+      "marks": 0,
+      "impacts": [],
+      "glass": [],
+      "fire": null,
+      "burst": 0,
+      "occupied": true
+    }
+  ],
+  "rebuiltTent": {
+    "id": "field-post-workshop",
+    "integrity": 32,
+    "stage": "intact",
+    "bumped": false,
+    "shelled": false,
+    "fire": null,
+    "lastImpact": null,
+    "impacts": 0,
+    "marks": []
+  },
+  "rebuiltHouse": {
+    "id": "house:842:652:0",
+    "integrity": 125,
+    "stage": "intact",
+    "bumped": false,
+    "shelled": false,
+    "fire": null,
+    "lastImpact": null,
+    "impacts": 0,
+    "marks": []
+  },
+  "westFarm": [
+    {
+      "id": "machine-shed:-2290:738:0",
+      "integrity": 95,
+      "stage": "intact",
+      "bumped": false,
+      "shelled": false,
+      "fire": null,
+      "lastImpact": null,
+      "impacts": 0,
+      "marks": []
+    },
+    {
+      "id": "red-barn:-2325:596:0",
+      "integrity": 100,
+      "stage": "intact",
+      "bumped": false,
+      "shelled": false,
+      "fire": null,
+      "lastImpact": null,
+      "impacts": 0,
+      "marks": []
+    }
+  ],
+  "pageErrors": []
+}

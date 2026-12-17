@@ -1,5 +1,49 @@
 # Iron Salvo — Current Task Record
 
+## Field Repair Post perimeter
+
+**Authorization:** Add a temporary sandbag wall and entrance guard shack. Keep both vehicle approaches usable and reserve space for future expansion. Verify the perimeter and shack in the live renderer and check wall collision and vehicle access.
+
+**Owner follow-up:** Add an automatic barrier across the motor-pool opening as well as the main entrance.
+
+**Layout follow-up:** Set the back wall farther west and move the outpost contents back from the two gates to establish a wider internal vehicle aisle.
+
+**South gate follow-up:** Move the motor-pool gate from the east wall to the marked stretch of the south wall. Close the old opening with sandbags and connect the new approach to the road.
+
+**South guard shack:** Added a matching sentry booth on the inside of the south wall beside the gate. The live browser checks found both booth footprints and passed vehicle traversal in both directions at the south gate.
+
+**Verified after the layout changes:** Chromium drove the widened interior aisle, confirmed that solid sandbags close the old east opening, and drove out and back through the new south gate. The south barrier blocked the full opening when closed and lowered after the tank cleared it. [South gate and road approach](evidence/field-repair-post/outpost/motor-pool.png)
+
+**Verified in Chromium:** The closed striped boom blocks the full main entrance. It rose before the tank crossed in either direction and lowered after departure. The tank also drove out the motor-pool opening and stopped on contact with the western wall. A wider test footprint cleared the west aisle and southern expansion area. The combined overview and raised-gate captures are ready for owner visual review. [Browser results and captures](evidence/field-repair-post/outpost/)
+
+**Motor-pool barrier:** Chromium verified full-width collision when closed, automatic opening for outbound and inbound tank travel, and closure after departure. The main gate checks also passed. [Motor-pool gate](evidence/field-repair-post/outpost/motor-pool.png)
+
+## Building-repair truck
+
+**Authorization:** Implement a driveable Allied engineer truck with a timed contextual repair for collapsed tents and buildings. Verify rebuilding a tent and a house, restoring the original collision, and rejecting fire, blocked footprints, or interrupted work.
+
+**Outcome: SUCCESS.** Chromium verified boarding and driving the truck, rebuilding the workshop via keyboard and the farmhouse via emulated touch, and restoring both solid footprints. The browser checks rejected the burning workshop and a footprint occupied by the truck. Driving interrupted the rebuild and preserved the rubble for a retry. Reproduce with `node tools/verify-browser.mjs --building-repair`. [Results and gameplay captures](evidence/field-repair-post/building-repair/)
+
+**West Farm regression:** The red barn and silver-roofed shed share a small part of their original collision footprints. Repair now permits this original overlap. Chromium verified that both buildings could be collapsed and then rebuilt in the reported order, shed first and red barn second. [Rebuilt West Farm](evidence/field-repair-post/building-repair/west-farm-rebuilt.png)
+
+**Spare truck:** Two engineer trucks now start at the post. The Chromium check destroyed the original truck, boarded and drove the spare, and completed the tent and building repairs with it. [Browser results](evidence/field-repair-post/building-repair/browser-results.json)
+
+## Phase 1: Allied Field Repair Post
+
+**Owner follow-up:** The outpost's appearance was approved. Expand parking and stage an additional fuel truck and several tanks. Building repair via a driveable truck is recorded as a design proposal.
+
+**Perspective correction:** Replaced all three intact tent sprites with strict roof-plan artwork and adjusted the footprints to match. [Current north-up view](evidence/field-repair-post/outpost/spawn-north.png)
+
+**Authorization:** Build the WWII Allied outpost in the west-side clearing southwest of West Farm. The owner confirmed the area shown in the existing west-side screenshots. Survey the exact footprint, build the facility, and establish it as the new-game spawn. Include multiple original true-overhead tents, a maintenance area with vehicles under repair, parked military Jeeps and support vehicles, and parked light and heavy recovery vehicles. Medical, sleeping, and mess tents are candidate uses for the layout. Working towing and recovery follow owner visual approval of the outpost.
+
+**Acceptance:** Verify the spawn and road access in-game. Use the shared building contact and destruction systems for tents and structures, with tents substantially weaker than a house and able to ignite. Demonstrate ignition and destruction and compare against a house under comparable hits. Inspect actual gameplay captures in both camera modes and both mobile layouts, and obtain the owner's visual approval before the towing phase. [Field Repair Post plan](docs/FIELD-REPAIR-POST.md#site-and-spawn)
+
+**Status:** PARTIAL pending owner review of the integrated outpost. The Chromium survey and in-game checks measured approximately 250 world units of conservative clearance from the post and approach envelope to the nearest civilian building. A fresh tank drove east from the post onto the west road using keyboard input. One shell ignited the workshop and it collapsed after approximately 3.5 seconds. One equivalent shell left the farmhouse standing with 99 of 125 integrity. Browser evidence includes both cameras and emulated portrait and landscape. Physical handset behavior remains unverified. Reproduce with `node tools/verify-browser.mjs --repair-post`. [Captures and measurements](evidence/field-repair-post/outpost/)
+
+## Field Repair Post, towing, and repairs
+
+**Authorization:** Design and planning. Define the River Farms site and new-game spawn, actual outbound and return towing, and repair at the post. Document site-selection gates, the recovery flow, implementation order, and direct acceptance checks. Implementation is a separate assignment. [Design and implementation plan](docs/FIELD-REPAIR-POST.md)
+
 ## Localized vehicle crash damage and field repair
 
 **Outcome:** PARTIAL pending owner visual approval. Implemented contact-localized front, rear, and side damage, progressive deformation and applicable glass damage, and distinct shell-hit visuals. The first field repair uses a 3.5-second action from the stopped maintenance truck for a reachable, parked, operable, non-burning vehicle on dry ground.

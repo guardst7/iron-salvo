@@ -2,11 +2,13 @@
 
 Open the [local game](../index.html) in Brave and choose **North-up**. Stop alongside a parked vehicle until the switch button appears. Press **E** on desktop or tap **Switch to…** on touch. The crew member exits, walks over, boards, and starts the other vehicle. The previous vehicle stays where you parked it and can be boarded again.
 
-| Vehicle | Where to find it from spawn |
+River Farms now starts at the Field Repair Post. Drive east out of the post and follow the main road toward the first wooden bridge. The original starting farm is on its near bank. Use that farm as the reference point for the marked routes below.
+
+| Vehicle | Where to find it from the starting farm |
 |---|---|
 | Red tractor | Look above the road, immediately below the corrugated barn at the starting farm. Approach from its right, between the tractor and the wooden bridge. [Marked starting farm](../evidence/driveable-vehicles/guide/starting-farm.png) |
 | Maroon sedan | Continue a short way north from the tractor along the west bank. The car is northeast of the barn, clear of the road. [Marked starting farm](../evidence/driveable-vehicles/guide/starting-farm.png) |
-| Civilian cargo truck | From spawn, look southwest, in the field west of the southbound two-track trail and short of the red-roofed barn. There is another cargo truck at the southern farms. [Marked starting farm](../evidence/driveable-vehicles/guide/starting-farm.png) |
+| Civilian cargo truck | Look southwest from the starting farm, in the field west of the southbound two-track trail and short of the red-roofed barn. There is another cargo truck at the southern farms. [Marked starting farm](../evidence/driveable-vehicles/guide/starting-farm.png) |
 | Fuel truck, light tank, and maintenance truck | Cross the wooden bridge to the east and turn south off the road. The tanker is closest to the river, the light tank is next, and the box-bodied maintenance truck is farthest east. [Marked vehicles east of the bridge](../evidence/driveable-vehicles/guide/east-bridge.png) |
 | Blue saloon | Continue east on the main road to the hamlet. The car is parked on the south side near the cottages. A second blue saloon is at West Farm. [Marked east hamlet](../evidence/driveable-vehicles/guide/east-hamlet.png) |
 

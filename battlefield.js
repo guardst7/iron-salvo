@@ -391,10 +391,11 @@ function composeBattlefield(art, map, crossingAngle) {
 
   function drawShadow(g, prop) {
     g.save();
-    const shadowSize = decks.has(prop) ? 68 : prop.width;
+    const stackedSandbags = prop.type.id === 'field-sandbags';
+    const shadowSize = stackedSandbags ? 112 : decks.has(prop) ? 68 : prop.width;
     g.translate(prop.x + shadowSize * worldShadow.x, prop.y + shadowSize * worldShadow.y);
     g.rotate(prop.angle);
-    g.globalAlpha = .27;
+    g.globalAlpha = stackedSandbags ? .33 : .27;
     const width = Math.ceil(prop.width / 16) * 16;
     const key = `${prop.image.src}/${width}`;
     const cache = prop.shadowSurface ? ruinShadows : shadows;

@@ -9,6 +9,9 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const repairPostSurvey = process.argv.includes('--repair-post-survey');
+const repairPost = process.argv.includes('--repair-post');
+const buildingRepair = process.argv.includes('--building-repair');
 const pwa = process.argv.includes('--pwa');
 const vehicleGuide = process.argv.includes('--vehicle-guide');
 const vehicleBoarding = process.argv.includes('--vehicle-boarding');
@@ -53,7 +56,10 @@ const intactBaseline = existsSync(riverVisualBaseline) ? riverVisualBaseline :
 const visualRoot = roadWidthTuning || existsSync(newVisualBaseline) ? roadWidthRoot :
   join(root, 'evidence', buildingContact ? 'building-contact' : 'map-visual');
 const trailRoot = join(root, 'evidence', 'farm-trail');
-const evidence = vehicleService ? join(root, 'evidence', 'vehicle-service') :
+const evidence = repairPostSurvey ? join(root, 'evidence', 'field-repair-post', 'survey') :
+  buildingRepair ? join(root, 'evidence', 'field-repair-post', 'building-repair') :
+  repairPost ? join(root, 'evidence', 'field-repair-post', 'outpost') :
+  vehicleService ? join(root, 'evidence', 'vehicle-service') :
   driveableVehicles ? join(root, 'evidence', 'driveable-vehicles', ...(vehicleGuide ? ['guide'] : vehicleBoarding ? ['boarding'] : [])) :
   riverTraversal ? join(root, 'evidence', 'river-farms', fordTraversal ? 'fords' : bridgeDestruction ? 'bridges' : riverGuide ? 'guide' : 'traversal') :
   riverRegression ? join(root, 'evidence', 'river-farms', pwa ? 'offline-regression' :
@@ -299,12 +305,320 @@ verification: try {
     launchUrl = `http://127.0.0.1:${siteServer.address().port}/iron-salvo/?verify`;
   }
   await send('Page.navigate', { url: launchUrl });
+  if (repairPost || buildingRepair) {
+    stage = 'verifying the Field Repair Post';
+    const initial = await until(async () => {
+      const state = await snapshot();
+      return state?.terrain.buffered && state;
+    }, 'Field Repair Post spawn');
+    assert.deepEqual([initial.tank.x, initial.tank.y], [-2905, 1260]);
+    const fixtures = await evaluate(`battlefield.placements.filter(prop => prop.id.startsWith('field-post-'))
+      .map(({id, x, y, width, height}) => ({id, x, y, width, height}))`);
+    assert.equal(fixtures.length, 16);
+    const southernTents = fixtures.filter(({id}) =>
+      ['field-post-medical', 'field-post-billets', 'field-post-mess', 'field-post-crew-tent'].includes(id));
+    assert.equal(southernTents.length, 4);
+    observations.tentClearance = Math.min(...southernTents.flatMap((a, index) =>
+      southernTents.slice(index + 1).map(b => Math.hypot(
+        Math.max(0, Math.abs(a.x - b.x) - (a.width + b.width) / 2),
+        Math.max(0, Math.abs(a.y - b.y) - (a.height + b.height) / 2),
+      ))));
+    assert(observations.tentClearance >= 25);
+    const civilianClearance = await evaluate(`battlefield.placements
+      .filter(prop => prop.type.building && !prop.id.startsWith('field-post-') && prop.type.id !== 'field-guard-shack')
+      .map(({id, x, y, width, height}) => ({
+        id,
+        clearance: Math.min(
+          Math.hypot(Math.max(-3370 - x, 0, x + 2520), Math.max(1030 - y, 0, y - 1620)),
+          Math.hypot(Math.max(-3335 - x, 0, x + 2630), Math.max(1600 - y, 0, y - 1870)))
+          - Math.hypot(width, height) / 2,
+      }))
+      .sort((a, b) => a.clearance - b.clearance)[0]`);
+    assert(civilianClearance.clearance > 250);
+    const perimeter = await evaluate(`({
+      walls: solidContact.fixtures.filter(fixture => fixture.id.startsWith('field-wall-')).length,
+      missing: fieldPostSandbags().filter(prop => !solidContact.fixtures.some(fixture => fixture.id === prop.id)).map(prop => prop.id),
+      gate: solidContact.fixtures.filter(fixture => fixture.id.startsWith('field-gate-')).length,
+      guards: solidContact.fixtures.filter(fixture => fixture.id.startsWith('field-guard-shack')).length,
+      expansionClear: [-3200, -3050, -2900].every(x =>
+        solidContact.canOccupy({x,y:1960,heading:Math.PI / 2}, worldBounds, {width:72,length:220})),
+      westAisleClear: !solidContact.sweep({x:-3425,y:1110,heading:Math.PI},
+        {x:-3425,y:1880,heading:Math.PI}, {width:72,length:150}, {bounds:worldBounds}),
+      eastAisleClear: !solidContact.sweep({x:-2800,y:1150,heading:Math.PI},
+        {x:-2800,y:1870,heading:Math.PI}, {width:88,length:150}, {bounds:worldBounds}),
+    })`);
+    const authoredWallCount = await evaluate('fieldPostSandbags().length');
+    assert.deepEqual(perimeter, { walls: authoredWallCount, missing: [], gate: 3, guards: 2, expansionClear: true, westAisleClear: true, eastAisleClear: true });
+    observations.perimeter = perimeter;
+    const mainGate = state => state.checkpointGates['field-checkpoint-arm'];
+    const poolGate = state => state.checkpointGates['field-motor-pool-arm'];
+    assert.deepEqual(mainGate(initial), { height: 0, blocking: true });
+    assert.deepEqual(poolGate(initial), { height: 0, blocking: true });
+    assert(await evaluate(`[1211,1260,1314].every(y =>
+      solidContact.trace(-2700,y,1,0,92)?.fixture === 'field-checkpoint-arm')`), 'closed boom spans the entrance');
+    assert(await evaluate(`[-3248,-3158,-3067].every(x =>
+      solidContact.trace(x,2075,0,1,50)?.fixture === 'field-motor-pool-arm')`), 'motor-pool boom spans the south opening');
+    assert(await evaluate(`solidContact.trace(-2760,1650,1,0,100)?.fixture.startsWith('field-wall-')`),
+      'solid sandbags close the old opening');
+    await layout(1400, 900, false);
+    await camera('north');
+    await screenshot('spawn-north');
+    await camera('hull');
+    await screenshot('spawn-hull');
+    await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
+    for (const [name, width, height] of [['portrait', 414, 860], ['landscape', 860, 414]]) {
+      await layout(width, height, true);
+      await until(async () => (await snapshot())?.view.width === width, name);
+      await screenshot(name);
+    }
+    await send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    await layout(1400, 900, false);
+    await camera('north');
+    await key('w', true);
+    let exit;
+    let raised;
+    try {
+      exit = await until(async () => {
+        const state = await snapshot();
+        if (!raised && !mainGate(state).blocking && mainGate(state).height > .9) {
+          raised = state;
+          await screenshot('gate-raised');
+        }
+        return state.tank.x > -2530 && state;
+      }, 'tank driving out onto the west road');
+    } finally {
+      await key('w', false);
+    }
+    assert(raised && raised.tank.x < -2659, 'boom lifts ahead of the departing tank');
+    const closed = await until(async () => {
+      const state = await snapshot();
+      return mainGate(state).height === 0 && mainGate(state).blocking && mainGate(state);
+    }, 'boom lowers after departure');
+    await key('s', true);
+    try {
+      await until(async () => {
+        const state = await snapshot();
+        return state.tank.x < -2700 && !mainGate(state).blocking;
+      }, 'boom lifts for the returning tank');
+    } finally {
+      await key('s', false);
+    }
+    observations.checkpointGate = { closed: mainGate(initial), raised: mainGate(raised), afterDeparture: closed };
+    await evaluate(`Object.assign(tank, {x: -3158, y: 1930, heading: Math.PI, speed: 0});
+      Object.assign(camera, {x: -3158, y: 2040});`);
+    await until(async () => (await snapshot())?.terrain.buffered, 'motor pool terrain');
+    await screenshot('motor-pool');
+    await key('w', true);
+    let motorPoolRaised;
+    try {
+      observations.motorPoolExit = await until(async () => {
+        const state = await snapshot();
+        if (!motorPoolRaised && poolGate(state).height > .9 && !poolGate(state).blocking) {
+          motorPoolRaised = state;
+          await screenshot('motor-pool-gate-raised');
+        }
+        return state.tank.y > 2230 && state.tank;
+      }, 'tank driving south out of the motor pool');
+    } finally {
+      await key('w', false);
+    }
+    assert(motorPoolRaised && motorPoolRaised.tank.y < 2100);
+    const poolClosed = await until(async () => {
+      const state = await snapshot();
+      return poolGate(state).height === 0 && poolGate(state).blocking && poolGate(state);
+    }, 'motor-pool boom lowers after departure');
+    await key('s', true);
+    try {
+      await until(async () => {
+        const state = await snapshot();
+        return state.tank.y < 2050 && !poolGate(state).blocking;
+      }, 'motor-pool boom lifts for the returning tank');
+    } finally {
+      await key('s', false);
+    }
+    observations.motorPoolGate = { closed: poolGate(initial), raised: poolGate(motorPoolRaised), afterDeparture: poolClosed };
+    await layout(1460, 1340, false);
+    await evaluate(`Object.assign(tank, {x:-2800,y:1660,heading:Math.PI / 2,speed:0});
+      Object.assign(camera, {x:-3020,y:1510});`);
+    await until(async () => (await snapshot())?.terrain.buffered, 'whole perimeter terrain');
+    await screenshot('perimeter-overview');
+    await layout(1400, 900, false);
+    await evaluate(`Object.assign(tank, {x:-2800,y:1150,heading:Math.PI,speed:0});
+      Object.assign(camera, {x:-2800,y:1150});`);
+    await key('w', true);
+    try {
+      observations.eastAisleDrive = await until(async () => {
+        const state = await snapshot();
+        return state.tank.y > 1840 && state.tank;
+      }, 'tank drives the full length of the widened interior aisle');
+    } finally {
+      await key('w', false);
+    }
+    await evaluate(`Object.assign(tank, {x:-3170,y:1960,heading:-Math.PI / 2,speed:0});
+      Object.assign(camera, {x:-3170,y:1960});`);
+    await key('w', true);
+    try {
+      observations.wallContact = await until(async () => {
+        const state = await snapshot();
+        return state.contactFixture?.startsWith('field-wall-') && { x: state.tank.x, fixture: state.contactFixture };
+      }, 'sandbag wall stops the tank');
+    } finally {
+      await key('w', false);
+    }
+    observations.spawn = initial.tank;
+    observations.exit = exit.tank;
+    observations.fixtures = fixtures;
+    observations.civilianClearance = civilianClearance;
+    const shootAt = async (id, x, y) => {
+      await evaluate(`Object.assign(tank, {x: ${x - 210}, y: ${y}, heading: Math.PI / 2, turret: 0, speed: 0});
+        Object.assign(camera, {x: ${x - 145}, y: ${y}});
+        fire();`);
+      return until(async () => {
+        const item = (await snapshot()).damage.find(entry => entry.id === id);
+        return item?.shelled && item;
+      }, `shell hits ${id}`);
+    };
+    const tentId = 'field-post-workshop';
+    const tentHit = await shootAt(tentId, -3180, 1165);
+    assert(tentHit.fire || tentHit.burning || tentHit.stage === 'ruined',
+      `A shell should ignite the canvas. Observed ${JSON.stringify(tentHit)}`);
+    await screenshot('tent-fire');
+    const ruin = await until(async () => {
+      const item = (await snapshot()).damage.find(entry => entry.id === tentId);
+      return item.stage === 'ruined' && item;
+    }, 'burning canvas collapses');
+    await screenshot('tent-ruined');
+    const houseHit = await shootAt('house:842:652:0', 842, 652);
+    assert.notEqual(houseHit.stage, 'ruined');
+    observations.damage = { tentHit, ruin, houseHit };
+    if (buildingRepair) {
+      stage = 'rebuilding the workshop tent and farmhouse';
+      const houseId = 'house:842:652:0';
+      const condition = async id => (await snapshot()).damage.find(entry => entry.id === id);
+      assert.equal(await evaluate(`objectDamage.rebuildTarget({x:-3270,y:1165,heading:0},
+        {width:43,length:101}) !== null`), false, 'burning workshop must not be repairable');
+      while ((await condition(houseId)).stage !== 'ruined') {
+        const { impacts } = await condition(houseId);
+        await evaluate('fire()');
+        await until(async () => (await condition(houseId)).impacts > impacts, 'next farmhouse shell');
+      }
+      const position = (x, y) => evaluate(`Object.assign(tank, {x: ${x}, y: ${y}, heading: 0, speed: 0});
+        Object.assign(camera, {x: ${x}, y: ${y}});`);
+      const engineers = (await snapshot()).vehicles.filter(vehicle => vehicle.type === 'engineer-truck');
+      assert.deepEqual(engineers.map(({id}) => id).sort(), ['field-engineer-truck', 'field-engineer-truck-spare']);
+      await evaluate(`for (let hit = 0; hit < 4; hit++) fleet.shell({fixture:'field-engineer-truck', x:-2915, y:1348});`);
+      assert.equal((await snapshot()).vehicles.find(vehicle => vehicle.id === 'field-engineer-truck').stage, 'wreck');
+      await position(-3204, 1622);
+      const switchButton = '[data-switch-vehicle]';
+      await until(() => evaluate(`document.querySelector('${switchButton}')?.textContent.includes('engineer truck')`),
+        'engineer truck boarding prompt');
+      await key('e', true);
+      await key('e', false);
+      await until(() => evaluate("fleet.active.prop.id === 'field-engineer-truck-spare'"), 'board spare engineer truck');
+      observations.engineerBackup = (await snapshot()).vehicles.filter(vehicle => vehicle.type === 'engineer-truck');
+      await key('w', true);
+      try {
+        await until(async () => (await snapshot()).tank.speed > 15, 'drive the engineer truck');
+      } finally {
+        await key('w', false);
+      }
+      await until(async () => !(await condition(tentId)).fire && !(await condition(houseId)).fire, 'both fires are out');
+      const repairButton = '[data-repair-vehicle]';
+      const offered = () => evaluate(`!document.querySelector('${repairButton}').hidden`);
+      await position(-3180, 1165);
+      await delay(150);
+      assert.equal(await offered(), false, 'truck inside rubble must block rebuilding');
+      await position(-3270, 1165);
+      await until(offered, 'workshop repair prompt');
+      await key('r', true);
+      await key('r', false);
+      await until(async () => (await snapshot()).vehicleRepair.startsWith('Rebuilding'), 'keyboard starts rebuilding');
+      await key('w', true);
+      try {
+        await until(async () => (await snapshot()).vehicleRepair === 'Repair interrupted', 'driving interrupts rebuilding');
+      } finally {
+        await key('w', false);
+      }
+      assert.equal((await condition(tentId)).stage, 'ruined');
+      await position(-3270, 1165);
+      await until(offered, 'workshop repair can be retried');
+      await key('r', true);
+      await key('r', false);
+      await screenshot('rebuilding-workshop');
+      observations.rebuiltTent = await until(async () => {
+        const result = await condition(tentId);
+        return result.stage === 'intact' && result;
+      }, 'workshop restored');
+      assert(await evaluate(`solidContact.fixtures.some(fixture => fixture.id === '${tentId}')`));
+      await screenshot('rebuilt-workshop');
+      await position(745, 652);
+      await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
+      await layout(414, 860, true);
+      await until(offered, 'farmhouse repair prompt');
+      const button = await evaluate(`(() => { const r = document.querySelector('${repairButton}').getBoundingClientRect();
+        return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`);
+      await touch('touchStart', [point(1, button.x, button.y)]);
+      await touch('touchEnd', []);
+      observations.rebuiltHouse = await until(async () => {
+        const result = await condition(houseId);
+        return result.stage === 'intact' && result;
+      }, 'touch repair restores farmhouse');
+      assert(await evaluate(`solidContact.fixtures.some(fixture => fixture.id === '${houseId}')`));
+      await screenshot('rebuilt-farmhouse-portrait');
+      stage = 'rebuilding the West Farm shed followed by the adjacent red barn';
+      const shed = 'machine-shed:-2290:738:0', barn = 'red-barn:-2325:596:0';
+      await evaluate(`for (const [fixture, x, y] of [[ '${shed}', -2290, 738], ['${barn}', -2325, 596]]) {
+        for (let shot = 0; shot < 8; shot++) objectDamage.shell({fixture, x, y});
+      }`);
+      await until(async () => {
+        const states = await Promise.all([condition(shed), condition(barn)]);
+        return states.every(item => item.stage === 'ruined' && !item.fire);
+      }, 'both neighboring West Farm buildings collapsed and out');
+      await send('Emulation.setTouchEmulationEnabled', { enabled: false });
+      await layout(1400, 900, false);
+      for (const [id, x, y, label] of [[shed, -2290, 838, 'machine shed'], [barn, -2325, 441, 'red barn']]) {
+        await position(x, y);
+        await evaluate('tank.heading = Math.PI / 2');
+        await until(() => evaluate(`document.querySelector('${repairButton}').textContent === 'Repair ${label}' &&
+          !document.querySelector('${repairButton}').hidden`), `${label} repair prompt`);
+        await key('r', true);
+        await key('r', false);
+        await until(async () => (await condition(id)).stage === 'intact', `${label} rebuilt`);
+      }
+      observations.westFarm = await Promise.all([condition(shed), condition(barn)]);
+      await screenshot('west-farm-rebuilt');
+    }
+    observations.pageErrors = errors;
+    assert.deepEqual(errors, []);
+    await writeFile(join(evidence, 'browser-results.json'), `${JSON.stringify(observations, null, 2)}\n`);
+    break verification;
+  }
+  if (repairPostSurvey) {
+    await until(async () => (await snapshot())?.terrain.buffered, 'initial map terrain');
+    await layout(1400, 900, false);
+    await camera('north');
+    await evaluate(`Object.assign(tank, { x: -2920, y: 1240, heading: 0, speed: 0 });
+      Object.assign(camera, { x: -2920, y: 1240 });`);
+    await until(async () => {
+      const state = await snapshot();
+      return state.tank.x === -2920 && state.terrain.buffered;
+    }, 'west clearing terrain');
+    observations.civilianBuildings = await evaluate(`battlefield.placements
+      .filter(prop => prop.type.building)
+      .map(({ id, x, y, width, height }) => ({ id, x, y, width, height, distance: Math.hypot(x + 2920, y - 1240) }))
+      .sort((a, b) => a.distance - b.distance).slice(0, 8)`);
+    await screenshot('west-clearing');
+    observations.pageErrors = errors;
+    assert.deepEqual(errors, []);
+    await writeFile(join(evidence, 'browser-results.json'), `${JSON.stringify(observations, null, 2)}\n`);
+    break verification;
+  }
   const start = await until(async () => {
     assert.deepEqual(errors, [], 'Page reported an error during startup');
     return snapshot();
   }, 'battlefield startup', 150000);
   assert.equal(start.map.id, 'river-farms');
-  assert.deepEqual([start.map.left, start.map.top, start.map.width, start.map.height], [-3400, -2800, 13000, 10000]);
+  assert.deepEqual([start.map.left, start.map.top, start.map.width, start.map.height], [-3610, -2800, 13210, 10000]);
   assert.deepEqual([start.tank.x, start.tank.y], [1100, 930]);
   assert(start.terrain.buffered, 'surrounding chunks ready before the first playable frame');
   assert.equal(start.terrain.visibleMisses, 0);

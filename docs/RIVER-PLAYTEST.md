@@ -14,8 +14,8 @@ Look for lighter gravel visible through the water. All three fords are away from
 
 | Ford | Driving directions in North-up |
 |---|---|
-| North Meadow | From the starting wooden bridge, head north along the west bank. Pass the starting farm buildings and follow the dry bank as the river bends. Look for a pale patch all the way across the channel. This is the closer ford from spawn. [Marked view](../evidence/river-farms/guide/north-meadow.png) |
-| South Meadow | From spawn, follow the near-side two-track lane south, then head toward the dry west riverbank. Keep going south until the river straightens through the open meadow. Look for the gravel shelf visible through the water. [Marked view](../evidence/river-farms/guide/south-meadow.png) |
+| North Meadow | From the starting wooden bridge, head north along the west bank. Pass the starting farm buildings and follow the dry bank as the river bends. Look for a pale patch all the way across the channel. [Marked view](../evidence/river-farms/guide/north-meadow.png) |
+| South Meadow | From the farm beside the first wooden bridge, follow the near-side two-track lane south, then head toward the dry west riverbank. Keep going south until the river straightens through the open meadow. Look for the gravel shelf visible through the water. [Marked view](../evidence/river-farms/guide/south-meadow.png) |
 | Lower River | From the steel bridge at the southern farm crossing, follow the dry west bank farther south. The river bends to the east before a patch of lighter water crosses the channel. [Marked view](../evidence/river-farms/guide/lower-river.png) |
 
 Turn downstream once while in a marked crossing to check that leaving the shallow strip changes the outcome. If you sink, recovery should return you to the bank where that attempt began.

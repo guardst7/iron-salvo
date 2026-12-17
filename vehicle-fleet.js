@@ -1,4 +1,5 @@
 const vehicleProfiles = {
+  'engineer-truck': { label: 'Army engineer truck', integrity: 84, ignition: .38, rates: [142, 56, 165, 294, 1.95], depth: .57 },
   'player-tank': { label: 'Medium tank', armed: true, track: true, integrity: 150, ignition: .28, movement: tuning.tank, water: tuning.tankWater },
   'light-tank': { label: 'Light tank', armed: true, track: true, integrity: 118, ignition: .32, rates: [175, 97, 260, 365, 2.18], depth: .66 },
   'red-tractor': { label: 'Red farm tractor', integrity: 42, ignition: .48, rates: [89, 43, 150, 245, 2.6], depth: .48 },
@@ -19,7 +20,7 @@ const vehicleImpactMinimum = 24;
 const vehicleRepairTime = 3.5;
 const vehicleImpactAngle = { front: 0, right: Math.PI / 2, rear: Math.PI, left: -Math.PI / 2 };
 
-function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorInteraction, refresh }) {
+function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorInteraction, objectDamage, refresh }) {
   const initial = { id: 'player-tank', type: { id: 'player-tank' }, image: art.hull, x: pose.x, y: pose.y, angle: pose.heading,
     footprint: tuning.hullFootprint, width: tuning.hull.width, height: tuning.hull.height, anchor: tuning.hull.pivotY };
   const vehicles = new Map();
@@ -102,7 +103,7 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorI
   }
 
   function canService() {
-    return active.prop.type.id === 'maintenance-truck' && active.integrity > 0 && active.fire === null &&
+    return ['maintenance-truck', 'engineer-truck'].includes(active.prop.type.id) && active.integrity > 0 && active.fire === null &&
       !transfer && Math.abs(pose.speed) <= 5 && dryPosition(pose.x, pose.y, active.prop.footprint);
   }
 
@@ -112,6 +113,12 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorI
 
   function findRepair() {
     if (!canService()) return null;
+    if (active.prop.type.id === 'engineer-truck') {
+      const target = objectDamage.rebuildTarget(pose, active.prop.footprint);
+      if (!target) return null;
+      const labels = { 'field-workshop-tent': 'workshop tent', 'field-medical-tent': 'medical tent', 'field-canvas-tent': 'canvas tent' };
+      return { target, label: labels[target.prop.type.id] ?? target.prop.type.id.replaceAll('-', ' '), structure: true, duration: 6 };
+    }
     let best, nearest = 110;
     for (const vehicle of vehicles.values()) {
       const distance = Math.hypot(vehicle.prop.x - pose.x, vehicle.prop.y - pose.y);
@@ -119,16 +126,17 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorI
       best = vehicle;
       nearest = distance;
     }
-    return best ?? null;
+    return best ? { target: best, label: best.profile.label, structure: false, duration: vehicleRepairTime } : null;
   }
 
   function beginRepair() {
     if (repair) return false;
-    const target = findRepair();
-    if (!target) return false;
+    const job = findRepair();
+    if (!job) return false;
+    const { target } = job;
     pose.speed = 0;
-    repair = { target, x: target.prop.x, y: target.prop.y, angle: target.prop.angle,
-      condition: target.integrity, truckCondition: active.integrity, elapsed: 0 };
+    repair = { ...job, x: target.prop.x, y: target.prop.y, angle: target.prop.angle,
+      condition: target.integrity, truckCondition: active.integrity, truckX: pose.x, truckY: pose.y, elapsed: 0 };
     offer = repairOffer = null;
     repairMessageTime = 0;
     return true;
@@ -140,17 +148,22 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorI
       repairOffer = interrupted ? null : findRepair();
       return;
     }
-    const { target, x, y, angle, condition, truckCondition } = repair;
-    if (interrupted || !canService() || !needsService(target) || target.integrity !== condition ||
+    const { target, x, y, angle, condition, truckCondition, structure, duration, label } = repair;
+    const eligible = structure ? objectDamage.canRebuild(target, pose, active.prop.footprint) &&
+      Math.hypot(pose.x - repair.truckX, pose.y - repair.truckY) < .1 : needsService(target);
+    if (interrupted || !canService() || !eligible || target.integrity !== condition ||
         active.integrity !== truckCondition || target.prop.x !== x || target.prop.y !== y || target.prop.angle !== angle) {
       repairMessage = 'Repair interrupted';
     } else {
       repair.elapsed += dt;
-      if (repair.elapsed < vehicleRepairTime) return;
-      target.integrity = target.profile.integrity;
-      target.marks.length = target.glass.length = 0;
-      target.collisionLayer = null;
-      repairMessage = `Repaired ${target.profile.label}`;
+      if (repair.elapsed < duration) return;
+      if (structure) objectDamage.rebuild(target);
+      else {
+        target.integrity = target.profile.integrity;
+        target.marks.length = target.glass.length = 0;
+        target.collisionLayer = null;
+      }
+      repairMessage = `${structure ? 'Rebuilt' : 'Repaired'} ${label}`;
     }
     repair = null;
     repairMessageTime = 1.8;
@@ -441,9 +454,9 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorI
 
   return { begin, beginRepair, tickTransfer, tickRepair, sync, updateDamage, shell, crash, drawDamagedHull, drawMarks, drawCrew, drawEffects, vehicles,
     get active() { return active; }, get switching() { return Boolean(transfer); }, get offer() { return offer?.profile.label; },
-    get repairOffer() { return repairOffer?.profile.label; },
+    get repairOffer() { return repairOffer?.label; },
     get repairStatus() {
-      if (repair) return `Repairing ${repair.target.profile.label} · ${Math.ceil(vehicleRepairTime - repair.elapsed)}s`;
+      if (repair) return `${repair.structure ? 'Rebuilding' : 'Repairing'} ${repair.label} · ${Math.ceil(repair.duration - repair.elapsed)}s`;
       return repairMessageTime ? repairMessage : '';
     },
     get phase() {
