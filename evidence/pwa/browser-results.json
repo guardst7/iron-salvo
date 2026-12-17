@@ -22,7 +22,7 @@
       "dpr": 1,
       "zoom": 1
     },
-    "startupMs": 5315.5,
+    "startupMs": 4531.70000000298,
     "shotCount": 0,
     "lastShot": null,
     "canvas": {
@@ -55,7 +55,7 @@
       "resizeBuilds": 0,
       "evictions": 0,
       "peakChunks": 49,
-      "maxBakeMs": 55.69999998807907,
+      "maxBakeMs": 57.30000001192093,
       "cachedChunks": 49,
       "targetChunks": 49,
       "buffered": true,
@@ -69,7 +69,7 @@
       "braking": 0.9333333333333333,
       "turn": 0.9
     },
-    "simulationTime": 0.016670000000000074,
+    "simulationTime": 0.05,
     "contactFixture": null,
     "damage": [
       {
@@ -1012,6 +1012,7 @@
     "scope": "/iron-salvo/",
     "display": "standalone",
     "files": 107,
+    "nativeInstallApi": false,
     "promptWiring": true
   },
   "mobile": {
@@ -1027,8 +1028,8 @@
       "dpr": 2,
       "zoom": 1
     },
-    "simultaneousDistance": 47.68791025867999,
-    "simultaneousTurretChange": -1.9448401017661812,
+    "simultaneousDistance": 47.70232011927922,
+    "simultaneousTurretChange": -1.9449136746592033,
     "firedOnTap": 1,
     "dragShots": 0,
     "cancelledDriveStopped": true,

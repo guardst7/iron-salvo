@@ -8,7 +8,7 @@
   <meta name="iron-salvo-release" content="">
   <link rel="icon" href="assets/pwa/icon-192.png">
   <link rel="apple-touch-icon" href="assets/pwa/icon-180.png">
-  <link rel="manifest" href="assets/pwa/manifest.webmanifest">
+  <!-- APP_MANIFEST -->
   <link rel="stylesheet" href="style.css">
   <title>Iron Salvo</title>
 </head>
@@ -32,19 +32,35 @@
   </aside>
   <div class="stick" id="drive" aria-label="Drive and steer" role="group"><span></span><small>Drive</small></div>
   <div class="stick" id="aim" aria-label="Aim or tap center to fire" role="group"><span></span><small>Aim · tap to fire</small></div>
-  <footer class="controls">WASD / arrows to drive · Mouse to aim · Click to fire</footer>
+  <footer class="controls">WASD / arrows to drive <span data-armament-keys>· Mouse to aim · Click to fire</span></footer>
+  <div class="vehicle-action" hidden>
+    <button type="button" data-switch-vehicle></button>
+    <button type="button" data-repair-vehicle hidden></button>
+    <span role="status" data-switch-status hidden></span>
+  </div>
   <p id="status" role="status">Loading battlefield…</p>
+  <dialog id="vehicle-recovery" aria-labelledby="vehicle-lost-title">
+    <h2 id="vehicle-lost-title">Vehicle sunk</h2>
+    <p data-recovery-message>Recover to the bank where you entered the river or start a new run.</p>
+    <div class="recovery-actions">
+      <button type="button" data-recover-vehicle autofocus>Recover vehicle</button>
+      <button type="button" data-restart-game>Restart game</button>
+    </div>
+  </dialog>
   <script src="assets/pwa/app.js" defer></script>
   <script src="config.js" defer></script>
   <script src="maps/catalog.js" defer></script>
   <script src="maps/river-farms.js" defer></script>
   <script src="map-objects.js" defer></script>
+  <script src="river-traversal.js" defer></script>
+  <script src="bridge-damage.js" defer></script>
   <script src="terrain-handling.js" defer></script>
   <script src="battlefield.js" defer></script>
   <script src="terrain-chunks.js" defer></script>
   <script src="solid-contact.js" defer></script>
   <script src="object-damage.js" defer></script>
   <script src="tractor-interaction.js" defer></script>
+  <script src="vehicle-fleet.js" defer></script>
   <script src="game.js" defer></script>
 </body>
 </html>

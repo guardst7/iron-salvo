@@ -53,11 +53,11 @@ function createTractorInteraction(placements, art, solidContact, map, refresh) {
     refresh([original.x - radius, original.y - radius, original.x + radius, original.y + radius]);
   }
 
-  function move(state, dx, dy, turn, tank, impulse = 0, pushed) {
+  function move(state, dx, dy, turn, tank, impulse = 0, pushed, driverFootprint = tuning.hullFootprint) {
     const { prop } = state;
     const start = { x: prop.x, y: prop.y, heading: prop.angle };
     const target = { x: start.x + dx, y: start.y + dy, heading: start.heading + turn };
-    const blocker = { id: 'player-hull', ...orientedRectangle(tank.x, tank.y, tank.heading, tuning.hullFootprint) };
+    const blocker = { id: 'player-hull', ...orientedRectangle(tank.x, tank.y, tank.heading, driverFootprint) };
     const constraints = { ignore: prop.id, blocker, bounds };
     let blocked = solidContact.sweep(start, target, footprint(state), constraints);
     const neighbor = state.profile.rolling && tractors.get(blocked?.fixture);
@@ -66,7 +66,7 @@ function createTractorInteraction(placements, art, solidContact, map, refresh) {
       pushed.add(prop.id);
       const travel = Math.hypot(dx, dy);
       if (travel) {
-        const shifted = move(neighbor, dx * .82, dy * .82, 0, tank, impulse * .7, pushed);
+        const shifted = move(neighbor, dx * .82, dy * .82, 0, tank, impulse * .7, pushed, driverFootprint);
         if (shifted.distance > .005) {
           const kick = impulse * .37 / travel;
           neighbor.vx = dx * kick;
@@ -90,9 +90,9 @@ function createTractorInteraction(placements, art, solidContact, map, refresh) {
     return { blocked, distance };
   }
 
-  function push(hit, speed, dt) {
+  function push(hit, speed, dt, driverFootprint) {
     const state = tractors.get(hit?.fixture);
-    if (!state || !speed || !dt) return false;
+    if (!state || state.prop.driven || !speed || !dt) return false;
     const { prop, profile } = state;
     let [nx, ny] = hit.normal;
     const rx = prop.x - hit.pose.x, ry = prop.y - hit.pose.y;
@@ -119,7 +119,7 @@ function createTractorInteraction(placements, art, solidContact, map, refresh) {
     const transfer = state.stage === 'wreck' ? .56 : (profile.transfer ?? .82);
     const tangential = transverse * .24;
     const distance = move(state, (nx * force - ny * tangential) * transfer * dt,
-      (ny * force + nx * tangential) * transfer * dt, 0, hit.pose, force).distance;
+      (ny * force + nx * tangential) * transfer * dt, 0, hit.pose, force, undefined, driverFootprint).distance;
     if (distance > .005) {
       const kick = profile.rolling ? (newImpact ? .98 : .70) : (newImpact ? .74 : .48);
       state.vx = (nx * force - ny * tangential) * kick;
@@ -136,25 +136,25 @@ function createTractorInteraction(placements, art, solidContact, map, refresh) {
     return false;
   }
 
-  function shell(hit) {
-    const state = tractors.get(hit.fixture);
+  function wreck(id, explode = false) {
+    const state = tractors.get(id);
     if (!state || state.profile.shellImmune || state.stage === 'wreck') return;
     activate(state);
     state.stage = 'wreck';
     state.tipAge = 0;
     state.vx = state.vy = state.spin = 0;
     state.prop.image = art[state.profile.art.wreck];
-    state.explosion = state.profile.burstTime ?? 1.1;
+    state.explosion = explode ? state.profile.burstTime ?? 1.1 : 0;
     state.detonations++;
-    solidContact.moveFixture(state.prop, footprint(state));
+    if (!state.prop.driven) solidContact.moveFixture(state.prop, footprint(state));
     active.add(state);
   }
 
-  function update(dt, tank) {
+  function update(dt, tank, driverFootprint) {
     for (const state of tractors.values()) state.contactAge += dt;
     for (const state of active) {
-      if (state.vx || state.vy || state.spin) {
-        const { blocked } = move(state, state.vx * dt, state.vy * dt, state.spin * dt, tank, Math.hypot(state.vx, state.vy));
+      if (!state.prop.driven && (state.vx || state.vy || state.spin)) {
+        const { blocked } = move(state, state.vx * dt, state.vy * dt, state.spin * dt, tank, Math.hypot(state.vx, state.vy), undefined, driverFootprint);
         const drag = Math.exp(-dt * (state.profile.rolling ? 2.8 : state.stage === 'upright' ? 4.4 : 6.5));
         state.vx *= drag;
         state.vy *= drag;
@@ -223,7 +223,11 @@ function createTractorInteraction(placements, art, solidContact, map, refresh) {
   }
 
   return {
-    push, shell, update, draw, drawEffects,
+    push, shell: hit => wreck(hit.fixture, true), wreck, update, draw, drawEffects,
+    isParked: id => {
+      const state = tractors.get(id);
+      return !state || (state.stage === 'upright' && !state.vx && !state.vy && !state.spin);
+    },
     inspect: () => Array.from(tractors.values()).filter(item => !item.profile.rolling).map(({ prop, stage, explosion, tipAge, detonations, vx, vy, spin }) => ({
       id: prop.id, x: prop.x, y: prop.y, angle: prop.angle, stage, explosion, tipAge, detonations, vx, vy, spin,
     })),

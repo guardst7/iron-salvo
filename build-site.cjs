@@ -21,8 +21,10 @@ if (!/^[a-z0-9-]+$/i.test(release)) throw new Error('Invalid release identifier.
 
 const htmlMarker = '<meta name="iron-salvo-release" content="">';
 const workerMarker = '// BUILD_DATA';
-if (!htmlSource.includes(htmlMarker) || !worker.includes(workerMarker)) throw new Error('Missing release marker.');
-const html = Buffer.from(htmlSource.replace(htmlMarker, `<meta name="iron-salvo-release" content="${release}">`));
+const manifestMarker = '<!-- APP_MANIFEST -->';
+if (!htmlSource.includes(htmlMarker) || !htmlSource.includes(manifestMarker) || !worker.includes(workerMarker)) throw new Error('Missing release marker.');
+const html = Buffer.from(htmlSource.replace(htmlMarker, `<meta name="iron-salvo-release" content="${release}">`)
+  .replace(manifestMarker, '<link rel="manifest" href="assets/pwa/manifest.webmanifest">'));
 const files = [['index.html', html], ...sources];
 const inventory = files.map(([name, bytes]) => [name, hash(bytes)]);
 const builtWorker = worker.replace(workerMarker,

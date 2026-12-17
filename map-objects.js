@@ -24,6 +24,7 @@ const mapObjectTypes = Object.freeze(Object.fromEntries([
   ...Object.entries(buildingFootprints).map(([id, footprints]) =>
     [id, Object.freeze({ id, building: true, rotates: false, footprints })]),
   ...['bridge-overhead', 'fence-overhead', 'tuft', 'red-tractor', 'green-tractor',
-    'farm-wagon', 'hay-bales', 'water-trough', 'supply-crates'].map(id =>
+    'farm-wagon', 'hay-bales', 'water-trough', 'supply-crates', 'civilian-sedan', 'civilian-saloon',
+    'civilian-lorry', 'fuel-truck', 'maintenance-truck', 'light-tank'].map(id =>
     [id, Object.freeze({ id, building: false, rotates: true })]),
 ]));

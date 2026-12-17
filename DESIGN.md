@@ -53,9 +53,37 @@ The owner is exploring a **French countryside after D-Day, WWII-era** setting: w
 
 The owner identified terrain resistance as a gameplay priority. Road and field choices should affect how the tank accelerates, turns, and maintains speed. The first proposed comparison uses the existing road and grass in River Farms. Crops can later add resistance over the underlying soil, and fences can use the object contact system. [Terrain design and verification plan](docs/TERRAIN.md#first-playable-slice--firm-road-and-grass)
 
+The owner wants several natural shallows as alternatives to convenient bridge crossings. A ford is confined to the river, with natural ground cover on the banks. River depth and vehicle type should determine whether a tank, truck, or tractor can cross, becomes partially submerged, or sinks. Place a visually distinct mix of stone and concrete, steel or iron, and wooden bridges around River Farms. Gunfire should cause staged damage a player or AI can use to force a detour. Stone and concrete bridges should be hardest to collapse, steel or iron somewhat easier, and wooden bridges much easier. Gunfire can ignite wood, and animated fire can spread from the hit section until it engulfs the bridge. [River traversal and bridge damage](docs/TERRAIN.md#proposed-bridge-damage)
+
+For the first recovery mechanic, sinking a player-controlled vehicle offers **Restart game** or **Recover vehicle**. Recovery puts the vehicle back on dry ground on the bank where it began that crossing. The owner wants a more realistic recovery mechanic later. [Initial vehicle recovery](docs/TERRAIN.md#initial-vehicle-recovery)
+
 The owner selected the existing tractors as the scale reference for paired tire tracks. River Farms uses the tractor dimensions on three existing routes, including one visible at spawn and another just across the first bridge. [Two-track trail design and rollout](docs/TERRAIN.md#two-track-trail-rollout)
 
 The supporting notes propose ways to realize this vision, including a shared world simulation, mud handling, visible track marks, and an enemy-free proving ground. The roadmap offers one possible sequence. Each playable slice and its acceptance criteria are chosen in TASK when the owner assigns work. [World simulation](docs/WORLD-SIMULATION.md) · [Terrain](docs/TERRAIN.md) · [Destruction](docs/DESTRUCTION.md) · [Proving ground](docs/PROVING-GROUND.md) · [Roadmap](docs/ROADMAP.md)
+
+## 2b. Owner's vision for driveable vehicles
+
+The player should be able to drive up beside a parked, unoccupied driveable vehicle and choose to switch to it. Leave a short delay for the player to get out, walk over, get in, and start the engine before control transfers. Whether taking a civilian vehicle counts as theft or carries any gameplay consequences remains open.
+
+Populate the map with driveable farm tractors and period civilian cars and trucks from the 1930s and 1940s. The military roster should include army fuel and maintenance trucks and can grow to include other tanks and period military vehicles. The exact roster, vehicle roles, and how the transfer appears on screen remain open.
+
+All driveable vehicles should have progressive damage and visible destruction stages, with fire and explosions suited to the vehicle. Destruction of a fuel truck should be an especially dramatic in-game event. Reuse the existing vehicle contact, terrain, and river systems where practical as new vehicle types become driveable. Details and sequencing belong in a separate implementation plan.
+
+Collision damage should look like a wreck at the point of contact. Front, rear, and side impacts damage their respective parts of the vehicle, and a crash can crack or shatter nearby glass. Ballistic hits have their own visual damage. Both kinds can accumulate on the same vehicle. Army maintenance trucks can service nearby parked, operable, non-burning vehicles on dry ground. The first pass uses a 3.5-second service action while the truck stays stopped. Repair supplies and recovery of wrecks remain open for design.
+
+The local River Farms build uses these rules for the existing tractors and adds civilian cars and cargo trucks, two army support trucks, and a light tank. The fleet shares the river geometry and has per-vehicle handling, footprint, damage, and wading profiles. [Vehicle playtest](docs/VEHICLE-PLAYTEST.md)
+
+### Continuing after vehicle destruction
+
+When the player's vehicle is destroyed, the run should continue. If a usable, unoccupied vehicle is nearby and reachable on foot, the driver should be able to walk over, board it, and drive away. If there is no suitable vehicle nearby, offer vehicle recovery so the player can continue the same run. The recovery method and the definition of nearby are open design decisions.
+
+A later design could allow the driver to walk farther to the nearest suitable vehicle, with the full travel time determined by the walking route. Another possibility is to summon a tow truck to take the disabled vehicle to a maintenance facility or home base. These are future design options. This entry records the owner's vision for a later implementation assignment.
+
+### On-foot crew and timed charges
+
+The driver should be able to leave a vehicle voluntarily and plant a timed charge near an eligible bridge, vehicle, building, or other destructible map object. When the in-game timer expires, the charge damages the object through its existing destruction stages and can destroy it. This gives the player a way to demolish objects without firing a vehicle weapon.
+
+Leaving the vehicle should be a risky choice. A soldier on foot is highly vulnerable to shell impacts, small-arms fire, and being run over. Those risks also apply while walking between vehicles or leaving a wreck. Charge availability, fuse timing, and the consequences of losing the driver remain open design decisions. [Proposed implementation sequence](docs/ROADMAP.md#on-foot-crew-and-demolition)
 
 ## 3. Technical interpretation of established requirements
 
@@ -117,7 +145,7 @@ The earlier dedicated portrait control panel has been superseded by overlay cont
 - Task 001 exercised the native image-generation tool and produced reusable artwork and a local renderer for feasibility assessment. See TASK.md for verification and acceptance status.
 - Task 001 inspected Blackwater Bay and recorded specific code adaptations. Production reuse beyond the demonstration remains to be assessed against the relevant scope.
 - Reported browser motion/cache checks exist; physical phone performance, offline installation and production runtime performance remain unverified. Do not infer these from emulated touch.
-- River Farms has verified collision, damage, and movement of selected objects. Terrain-dependent handling, water support, and changes to the ground await their own implementation and verification. [Task record](TASK.md)
+- River Farms has verified collision, damage, and movement of selected objects and terrain-dependent tank handling. River traversal, recovery, and destructible bridges have focused desktop Brave checks. Changes to the ground and physical-device verification remain open. [Task record](TASK.md)
 - The final art style and graphical quality acceptance decision remain with the owner.
 
 These gaps are not permission to change the project direction. Use direct, bounded evidence when the corresponding work is authorized.

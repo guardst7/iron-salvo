@@ -1,5 +1,40 @@
 # Iron Salvo — Current Task Record
 
+## Localized vehicle crash damage and field repair
+
+**Outcome:** PARTIAL pending owner visual approval. Implemented contact-localized front, rear, and side damage, progressive deformation and applicable glass damage, and distinct shell-hit visuals. The first field repair uses a 3.5-second action from the stopped maintenance truck for a reachable, parked, operable, non-burning vehicle on dry ground.
+
+- Desktop Brave inputs produced separate front, rear, and left-side crash marks on the sedan. The front and rear impacts fractured the respective windows. A separate shell hit added a shell mark to a vehicle that already had crash marks. Gameplay screenshots show the crumpled areas. Small glazing makes individual crack lines subtle at normal zoom. [Impact measurements](evidence/vehicle-service/browser-results.json) · [Side impact](evidence/vehicle-service/side-impact.png)
+- **R** started the timed repair. Driving interrupted it with the sedan's condition preserved. The portrait touch action completed repair with all damage cleared and the parked sedan's position and heading preserved. Touch was emulated in Brave. [Repair in progress](evidence/vehicle-service/repair-in-progress.png) · [Completed repair](evidence/vehicle-service/repaired.png)
+- The fleet regression passed switching, vehicle handling, light tank aim, fuel-truck damage, and vehicle-specific fording. The local Pages package built with 123 offline files and its worker passed syntax validation. Reproduce with `node tools/verify-browser.mjs --vehicle-service` and `--vehicles`, with `IRON_SALVO_CHROME` set to Brave. [Fleet regression](evidence/driveable-vehicles/browser-results.json)
+
+## Driveable vehicles and vehicle switching
+
+**Outcome:** PARTIAL pending owner visual review. The local build implements the [driveable vehicle vision](DESIGN.md#2b-owners-vision-for-driveable-vehicles) with a timed handoff, the existing tractors, eight new parked vehicles, shared depth limits, and progressive damage. Civilian ownership consequences remain open. [Marked playtest guide](docs/VEHICLE-PLAYTEST.md)
+
+- Verify keyboard and touch switching, obstruction and movement guards, switching back, and preservation of damage and position. Verify that armed vehicles retain independent turret aim and that vehicle-specific movement, collision, and water limits apply.
+- Add true-overhead period civilian cars and a cargo truck, army fuel and maintenance trucks, and an additional tank type. Give driveable vehicles progressive damage and wrecks with appropriate fire and explosion effects. Verify a distinct fuel-truck detonation and provide locations for playtesting.
+
+- Desktop Brave verified that the player must stop by the target and that an obstructed walk leaves the current vehicle occupied. Keyboard and emulated-touch switching both worked. The parked tank and damaged tractor retained their position and condition. [Boarding evidence](evidence/driveable-vehicles/boarding/browser-results.json)
+- Brave verified the new parking footprints, drove the army tanker and maintenance truck, aimed the light tank's turret independently, and exercised the north ford with the sedan and civilian cargo truck. The sedan sank and recovered on its entry bank. The cargo truck completed the crossing. Regular player fire moved the fuel truck through damage, ignition, and an animated detonation. [Fleet verification](evidence/driveable-vehicles/browser-results.json) · [Fuel-truck fireball](evidence/driveable-vehicles/fuel-truck-explosion.png)
+- The river regression passed with the original tank. The local Pages package built with 120 offline files and the generated worker passed its syntax check. Physical handset review remains open. Reproduce the new checks with `node tools/verify-browser.mjs --vehicles`, `--vehicle-boarding`, or `--vehicle-guide`, with `IRON_SALVO_CHROME` set to Brave.
+
+## River Farms traversal, recovery, and destructible bridges
+
+**Outcome:** PARTIAL pending owner visual review. The local build implements river depth, same-bank recovery, three off-road fords, and destructible wood, steel, and stone/concrete crossings. [Marked playtest directions](docs/RIVER-PLAYTEST.md)
+
+The owner clarified that fords are natural shallows entirely inside the water. The approach artwork was removed and the gravel shelf ends at the waterline. Brave verified each shore comparison, drove all three crossings in both directions, and confirmed sinking and entry-bank recovery on a deliberate departure into deep water. [Shoreline and crossing checks](evidence/river-farms/fords/browser-results.json)
+
+- Verify intact crossings both ways, recoverable partial immersion, sustained deep-water sinking, restart, and same-bank recovery including near the far side. Keep the existing run and damage on recovery. Check both cameras and touch dialog access.
+- Verify each ford end-to-end and a deliberate departure into deeper water. Use data-driven wading limits for the active tank. Apply those limits to trucks and tractors as they become driveable.
+- Verify localized shell hits, multiple damage states, section support loss under a vehicle, spreading wooden fire, and the difficulty order across the material variants. Provide annotated gameplay screenshots and directions from spawn for the owner playtest. Keep artwork quality and the existing dry-land experience under review.
+
+- Brave verified intact crossings in both directions, a slight overhang, shallow retreat, deep-water sinking, restart, keyboard and emulated-touch recovery, and a blocked recovery location that returned the tank safely to the same bank. [Traversal evidence](evidence/river-farms/traversal/browser-results.json)
+- Brave crossed North Meadow, South Meadow, and Lower River fords both ways. The nearest bridge is roughly 1,211 to 1,518 units away, based on straight-line distances from the ford centers. Driving away from the marked shallows triggered sinking and entry-bank recovery. [Ford evidence](evidence/river-farms/fords/browser-results.json)
+- A tank-fired hit damaged the near wooden section. An incoming hit started a fire that spread across the wood and dropped a stopped tank. A masonry collapse under a moving tank near the far side still sent recovery to its entry bank. Steel and stone/concrete sections took six and ten comparable hits to fail. The owner spotted that dirt visually filled the collapsed span. The corrected draw order exposes water, verified by sampling the visible gaps at all three bridges and inspecting the new screenshot. [Bridge checks](evidence/river-farms/bridges/browser-results.json) · [Corrected wooden gap](evidence/river-farms/bridges/wood-gap.png)
+- Reproduce with `node tools/verify-browser.mjs --river`, `--fords`, and `--bridge-damage`. `--river-guide` captures the marked views. The desktop Brave offline launch and update test passed during this work. Trucks and tractors are future driveable vehicles. [Offline evidence](evidence/river-farms/offline-regression/browser-results.json)
+- After the draw-order fix, a new visual baseline confirmed identical placement records and unchanged North Village and Woodland Outpost screenshots. The existing road, grass, ordinary narrow-lane, and camera checks passed against that baseline. [Visual baseline](evidence/river-farms/visual-baseline/browser-results.json) · [Handling regression](evidence/river-farms/handling-regression/browser-results.json)
+
 ## Desktop installation in Brave
 
 - The owner reported that the in-game install button only showed browser-menu instructions. The existing Brave profile offered **Open in Open Foto Touch** for Iron Salvo's URL and did not offer Iron Salvo installation there. This Brave build does not expose `navigator.install()`.

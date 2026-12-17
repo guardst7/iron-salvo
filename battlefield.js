@@ -8,7 +8,8 @@ const waterWidth = 157;
 const detailAssets = new Set(['grass', 'dirt', 'bank', 'oak', 'gold-tree', 'conifer', 'shrub', 'rocks', 'tuft', 'reeds']);
 
 async function loadArtwork(extraAssets = []) {
-  const pairs = await Promise.all([...assetNames, ...extraAssets].map(async name => {
+  const always = assetNames.filter(name => !vehicleProfiles[name] || tractorProfiles[name]);
+  const pairs = await Promise.all(Array.from(new Set([...always, ...extraAssets]), async name => {
     const image = new Image();
     const folder = detailAssets.has(name) ? 'assets/detail' : 'assets';
     image.src = `${folder}/${name}.png`;
@@ -106,6 +107,7 @@ function composeBattlefield(art, map, crossingAngle) {
   const crossing = bridge && map.road?.approach ? crossingRoad(bridge, map.road) : null;
   const mainRoad = crossing?.path ?? new Path2D(map.road?.path);
   const river = new Path2D(map.waterway?.path);
+  const fords = (map.fords ?? []).map(ford => ({ ...ford, path: new Path2D(ford.path) }));
   const lanes = new Path2D(map.lanes?.path);
   if (map.lanes?.extensions) lanes.addPath(new Path2D(map.lanes.extensions));
   const trails = (map.twoTrackTrails ?? []).map(composeTwoTrackTrail);
@@ -145,7 +147,7 @@ function composeBattlefield(art, map, crossingAngle) {
 
   const layer = document.createElement('canvas');
   const mask = layer.getContext('2d', { willReadFrequently: true });
-  function featheredMaterial(g, path, material, bounds, width, feather) {
+  function featheredMaterial(g, path, material, bounds, width, feather, clipToRiver = false) {
     const [x, y, right, bottom] = bounds;
     const w = right - x, h = bottom - y;
     mask.clearRect(0, 0, layer.width, layer.height);
@@ -164,6 +166,11 @@ function composeBattlefield(art, map, crossingAngle) {
     mask.globalCompositeOperation = 'source-in';
     mask.fillStyle = material;
     mask.fillRect(x, y, w, h);
+    if (clipToRiver) {
+      mask.globalCompositeOperation = 'destination-in';
+      mask.lineWidth = waterWidth - 1;
+      mask.stroke(river);
+    }
     g.drawImage(layer, 0, 0, w, h, x, y, w, h);
     mask.restore();
   }
@@ -247,11 +254,14 @@ function composeBattlefield(art, map, crossingAngle) {
     return false;
   }
 
-  const bridgeProp = bridge && place('bridge-overhead', bridge.x, bridge.y, bridge.width, bridge.angle, .5, bridge.height);
-  const decks = new Set(bridgeProp ? [bridgeProp] : []);
-  for (const { x, y, width, angle, height } of map.bridges ?? []) {
-    decks.add(place('bridge-overhead', x, y, width, angle, .5, height));
+  function placeBridge({ x, y, width, angle, height, material }) {
+    const prop = place('bridge-overhead', x, y, width, angle, .5, height);
+    prop.bridgeMaterial = material;
+    return prop;
   }
+  const bridgeProp = bridge && placeBridge(bridge);
+  const decks = new Set(bridgeProp ? [bridgeProp] : []);
+  for (const deck of map.bridges ?? []) decks.add(placeBridge(deck));
   for (const object of map.objects ?? []) {
     if (Array.isArray(object)) place(...object);
     else {
@@ -330,6 +340,11 @@ function composeBattlefield(art, map, crossingAngle) {
     plantGroves(region.groves, rng, region.groveSpacing ?? 30);
     scatterDetail(region.bounds, region.detailCount, rng);
   }
+  // Add parked vehicles after seeded scenery so expanding the fleet doesn't reseed the map.
+  for (const vehicle of map.vehicles ?? []) {
+    const { type, x, y, width, angle, height } = vehicle;
+    place(type, x, y, width, angle, .5, height, vehicle);
+  }
 
   const tintIndex = indexTerrainItems(tints, item => item.r);
   const propIndex = indexTerrainItems(props, item => Math.hypot(item.width / 2, item.height) + 38);
@@ -364,13 +379,14 @@ function composeBattlefield(art, map, crossingAngle) {
       hayBales.push(...parent.bales);
     }
   }
-  const pushableProps = [...props.filter(prop => prop.pushProfile), ...hayBales];
+  const pushableProps = [...props.filter(prop => prop.pushProfile || vehicleProfiles[prop.type.id]), ...hayBales];
   const shadows = new Map();
   const ruinShadows = new WeakMap();
   let roadClearance;
 
+  const water = map.waterway?.deepWidth ? createRiverWater({ river, waterway: map.waterway, waterWidth, decks, fords }) : null;
   const handling = map.terrainResistance ? createTerrainHandling({
-    mainRoad, lanes, trails, yard, river, map, decks, surfaces, roadWidth, laneWidth, waterWidth,
+    mainRoad, lanes, trails, yard, river, map, decks, surfaces, roadWidth, laneWidth, waterWidth, water,
   }) : null;
 
   function drawShadow(g, prop) {
@@ -434,30 +450,41 @@ function composeBattlefield(art, map, crossingAngle) {
     if (riverBounds) {
       featheredMaterial(g, river, patterns.bank, riverBounds, 202, 7);
       stroke(g, river, '#3e5448', 173, 5);
-      featheredMaterial(g, river, patterns.water, riverBounds, waterWidth, 3);
-      stroke(g, river, '#1e494c55', 112, 12);
-      stroke(g, river, '#7eaba428', 26, 13);
     }
     if (roadBounds) {
       featheredMaterial(g, mainRoad, patterns.dirt, roadBounds, roadWidth, 4.5);
       stroke(g, mainRoad, '#b899612a', roadWidth - 16, 3);
       stroke(g, mainRoad, '#e2c39120', roadWidth - 38, 2);
     }
-
+    if (riverBounds) {
+      // Roads reach both bridge approaches. Water covers the road centerline under every span.
+      featheredMaterial(g, river, patterns.water, riverBounds, waterWidth, 3);
+      stroke(g, river, '#1e494c55', 112, 12);
+      stroke(g, river, '#7eaba428', 26, 13);
+      // The gravel shelf is visible through the water and ends at the waterline.
+      for (const ford of fords) {
+        const bounds = localBounds(ford);
+        if (!bounds) continue;
+        g.save();
+        g.globalAlpha = .5;
+        featheredMaterial(g, ford.path, patterns.bank, bounds, ford.width, 12, true);
+        g.restore();
+      }
+    }
     const localProps = propIndex(tile);
     for (const prop of localProps) {
-      if (prop.moving) continue;
+      if (prop.moving || decks.has(prop) && prop.bridgeSections?.some(section => !section.integrity)) continue;
       if (prop.width < 35) {
         drawProp(g, prop);
         continue;
       }
       drawShadow(g, prop);
     }
-    for (const prop of localProps) if (decks.has(prop)) drawProp(g, prop);
+    for (const prop of localProps) if (decks.has(prop)) paintBridge(g, prop, art, drawShadow);
   }
 
   return {
-    paintGround, crossing, bridge: bridgeProp, placements: props, hayBales, handling,
+    paintGround, crossing, bridge: bridgeProp, decks, fords, water, placements: props, hayBales, handling,
     visibleProps: bounds => [
       ...propIndex(bounds).filter(prop => !prop.moving && prop.width >= 35 && !decks.has(prop)),
       ...pushableProps.filter(prop => prop.moving),

@@ -1,14 +1,12 @@
 const firmHandling = Object.freeze({ speed: 1, acceleration: 1, braking: 1, turn: 1 });
 
-function createTerrainHandling({ mainRoad, lanes, trails, yard, river, map, decks, surfaces, roadWidth, laneWidth, waterWidth }) {
+function createTerrainHandling({ mainRoad, lanes, trails, yard, river, map, decks, surfaces, roadWidth, laneWidth, waterWidth, water }) {
   const geometry = document.createElement('canvas').getContext('2d');
   geometry.lineCap = geometry.lineJoin = 'round';
   const firmYards = surfaces.filter(surface => surface.handling === 'firm');
-  const deckFootprints = [...decks].filter(Boolean).map(({ x, y, angle, width, height }) => ({
+  const deckFootprints = water ? [] : [...decks].map(({ x, y, angle, width, height }) => ({
     x, y, cos: Math.cos(angle), sin: Math.sin(angle), halfWidth: width / 2, halfHeight: height / 2,
   }));
-  const trackX = tuning.hullFootprint.width * .36;
-  const trackY = tuning.hullFootprint.length * .32;
   const profiles = Array.from({ length: 7 }, (_, firmSamples) => {
     const grassShare = (6 - firmSamples) / 6;
     const blend = rate => 1 + (tuning.grassHandling[rate] - 1) * grassShare;
@@ -18,7 +16,7 @@ function createTerrainHandling({ mainRoad, lanes, trails, yard, river, map, deck
       acceleration: blend('acceleration'), braking: blend('braking'), turn: blend('turn'),
     }));
   });
-  let lastX, lastY, lastHeading, last;
+  let lastX, lastY, lastHeading, lastRevision, lastShape, last;
 
   function inBounds(bounds, x, y) {
     return bounds && x >= bounds[0] && x <= bounds[2] && y >= bounds[1] && y <= bounds[3];
@@ -31,6 +29,7 @@ function createTerrainHandling({ mainRoad, lanes, trails, yard, river, map, deck
   }
 
   function surfaceAt(x, y) {
+    if (water?.deckAt(x, y)) return 'deck';
     for (const deck of deckFootprints) {
       const dx = x - deck.x, dy = y - deck.y;
       if (Math.abs(dx * deck.cos + dy * deck.sin) <= deck.halfWidth &&
@@ -49,8 +48,9 @@ function createTerrainHandling({ mainRoad, lanes, trails, yard, river, map, deck
     return 'grass';
   }
 
-  function sample({ x, y, heading }) {
-    if (x === lastX && y === lastY && heading === lastHeading) return last;
+  function sample({ x, y, heading }, revision = 0, footprint = tuning.hullFootprint) {
+    if (x === lastX && y === lastY && heading === lastHeading && revision === lastRevision && footprint === lastShape) return last;
+    const trackX = footprint.width * .36, trackY = footprint.length * .32;
     const cos = Math.cos(heading), sin = Math.sin(heading);
     let firmSamples = 0;
     let roadSamples = 0;
@@ -65,6 +65,8 @@ function createTerrainHandling({ mainRoad, lanes, trails, yard, river, map, deck
     lastX = x;
     lastY = y;
     lastHeading = heading;
+    lastRevision = revision;
+    lastShape = footprint;
     last = profiles[firmSamples][roadSamples];
     return last;
   }

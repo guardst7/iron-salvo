@@ -54,6 +54,27 @@ select { font: inherit; font-size: 13px; color: inherit; background: #29372b; mi
   cursor: pointer;
 }
 .app-panel [data-install-help]:not([hidden]) { display: block; margin-top: 5px; }
+#vehicle-recovery {
+  width: min(410px, calc(100% - 28px));
+  padding: 22px;
+  background: var(--panel);
+  color: inherit;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  box-shadow: 0 8px 30px #080d09aa;
+}
+#vehicle-recovery::backdrop { background: #111a17a6; }
+#vehicle-recovery h2 { margin: 0; font: 700 23px Georgia, serif; }
+.recovery-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.recovery-actions button {
+  min-height: 44px;
+  padding: 8px 13px;
+  font: inherit;
+  color: inherit;
+  background: #29372b;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+}
 .stick {
   position: fixed;
   display: none;
@@ -84,7 +105,34 @@ select { font: inherit; font-size: 13px; color: inherit; background: #29372b; mi
 .stick small { position: absolute; top: 100%; width: 100%; text-align: center; color: #fff8e4; text-shadow: 0 1px 3px #000, 0 1px 5px #000; white-space: nowrap; pointer-events: none; }
 .touch .stick { display: block; }
 .touch .controls { display: none; }
+body.vehicle-unarmed #aim { display: none; }
+body.vehicle-unarmed [data-armament-keys] { display: none; }
+.vehicle-action {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(290px, 87vw);
+  text-align: center;
+  z-index: 2;
+}
+.vehicle-action button, .vehicle-action span {
+  padding: 9px 13px;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  color: inherit;
+  background: var(--panel);
+  font: inherit;
+}
+.vehicle-action button { min-height: 44px; cursor: pointer; }
+@media (pointer: fine) {
+  body:not(.touch) [data-switch-vehicle]::after { content: ' · E'; opacity: .78; }
+  body:not(.touch) [data-repair-vehicle]::after { content: ' · R'; opacity: .78; }
+}
+.touch .vehicle-action { bottom: max(144px, calc(env(safe-area-inset-bottom) + 133px)); }
 @media (pointer: coarse) {
   .stick { display: block; }
   .controls { display: none; }
+  .vehicle-action { bottom: max(144px, calc(env(safe-area-inset-bottom) + 133px)); }
 }

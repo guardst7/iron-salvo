@@ -107,7 +107,7 @@ function createSolidContact(placements, hull, solidBuildings) {
     return found;
   }
 
-  function sweep(start, target, shape = hull, { ignore, blocker, bounds } = {}) {
+  function sweep(start, target, shape = hull, { ignore, blocker, bounds, impact = false } = {}) {
     const dx = target.x - start.x, dy = target.y - start.y;
     const turn = target.heading - start.heading;
     if (!dx && !dy && !turn) return null;
@@ -150,8 +150,11 @@ function createSolidContact(placements, hull, solidBuildings) {
       const blocked = pose(high);
       if (fixture.axes || fixture.radius) {
         footprintSeparation(footprintBox(blocked.x, blocked.y, blocked.heading, shape), fixture, result);
-        if (shape === hull && fixture.damageProfile) {
+        if (!shape.radius && fixture.axes && (fixture.damageProfile || impact)) {
           result.point = rectangleContactPoint(orientedRectangle(accepted.x, accepted.y, accepted.heading, shape), fixture);
+        } else if (impact && fixture.radius) {
+          const [nx, ny] = result.normal;
+          result.point = { x: fixture.x - nx * fixture.radius, y: fixture.y - ny * fixture.radius };
         }
       }
       return result;
@@ -159,13 +162,25 @@ function createSolidContact(placements, hull, solidBuildings) {
     return null;
   }
 
-  function trace(x, y, dx, dy, length) {
+  function canOccupy(pose, bounds, shape = hull, ignore) {
+    const { x, y, heading } = pose;
+    const box = footprintBox(x, y, heading, shape);
+    const rx = Math.abs(box.axes[0][0]) * box.halfWidth + Math.abs(box.axes[1][0]) * box.halfLength;
+    const ry = Math.abs(box.axes[0][1]) * box.halfWidth + Math.abs(box.axes[1][1]) * box.halfLength;
+    if (x - rx < bounds[0] || y - ry < bounds[1] || x + rx > bounds[2] || y + ry > bounds[3]) return false;
+    return !nearby([x - rx, y - ry, x + rx, y + ry]).some(fixture => fixture.id !== ignore && footprintSeparation(box, fixture) <= clearance);
+  }
+
+  function trace(x, y, dx, dy, length, additionalTargets = [], firingDeck, firingVehicle) {
     const endX = x + dx * length, endY = y + dy * length;
     const candidates = nearby([Math.min(x, endX) - clearance, Math.min(y, endY) - clearance,
       Math.max(x, endX) + clearance, Math.max(y, endY) + clearance]);
+    for (const target of additionalTargets) {
+      if ((!target.bridgeId || target.bridgeId !== firingDeck) && target.id !== firingVehicle && target.active()) candidates.push(target);
+    }
     let closest = null;
     for (const box of candidates) {
-      if (box.radius) continue; // Straw bales keep the existing projectile path.
+      if (box.radius || box.id === firingVehicle) continue; // Straw bales keep the existing projectile path.
       let entry = 0, exit = length;
       for (const [axis, half] of [[box.axes[0], box.halfWidth], [box.axes[1], box.halfLength]]) {
         const offset = (x - box.x) * axis[0] + (y - box.y) * axis[1];
@@ -200,5 +215,9 @@ function createSolidContact(placements, hull, solidBuildings) {
     moving.set(prop.id, { id: prop.id, heading: prop.angle, ...footprintBox(prop.x, prop.y, prop.angle, shape) });
   }
 
-  return { get fixtures() { return [...fixtures, ...moving.values()]; }, sweep, trace, replace, moveFixture };
+  function removeFixture(prop) {
+    if (!moving.delete(prop.id)) replace(prop, []);
+  }
+
+  return { get fixtures() { return [...fixtures, ...moving.values()]; }, sweep, canOccupy, trace, replace, moveFixture, removeFixture };
 }

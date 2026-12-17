@@ -10,6 +10,15 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const pwa = process.argv.includes('--pwa');
+const vehicleGuide = process.argv.includes('--vehicle-guide');
+const vehicleBoarding = process.argv.includes('--vehicle-boarding');
+const vehicleService = process.argv.includes('--vehicle-service');
+const driveableVehicles = vehicleGuide || vehicleBoarding || vehicleService || process.argv.includes('--vehicles');
+const fordTraversal = process.argv.includes('--fords');
+const riverGuide = process.argv.includes('--river-guide');
+const riverRegression = process.argv.includes('--river-regression');
+const bridgeDestruction = process.argv.includes('--bridge-damage');
+const riverTraversal = fordTraversal || riverGuide || bridgeDestruction || process.argv.includes('--river');
 const hosted = process.argv.includes('--hosted');
 const terrainResistance = process.argv.includes('--terrain-resistance');
 const terrainRegression = process.argv.includes('--terrain-regression');
@@ -36,13 +45,20 @@ const buildingRollout = process.argv.find(arg => arg.startsWith('--building-roll
 const roadWidthRoot = join(root, 'evidence', 'road-width');
 const trailRolloutRoot = join(root, 'evidence', 'farm-trail-rollout');
 const rolloutVisualBaseline = join(trailRolloutRoot, 'verified', 'browser-results.json');
+const riverVisualBaseline = join(root, 'evidence', 'river-farms', 'visual-baseline', 'browser-results.json');
 const newVisualBaseline = join(roadWidthRoot, 'baseline', 'browser-results.json');
-const intactBaseline = existsSync(rolloutVisualBaseline) ? rolloutVisualBaseline : existsSync(newVisualBaseline) ? newVisualBaseline :
+const intactBaseline = existsSync(riverVisualBaseline) ? riverVisualBaseline :
+  existsSync(rolloutVisualBaseline) ? rolloutVisualBaseline : existsSync(newVisualBaseline) ? newVisualBaseline :
   join(root, 'evidence', 'building-contact', 'baseline', 'browser-results.json');
 const visualRoot = roadWidthTuning || existsSync(newVisualBaseline) ? roadWidthRoot :
   join(root, 'evidence', buildingContact ? 'building-contact' : 'map-visual');
 const trailRoot = join(root, 'evidence', 'farm-trail');
-const evidence = hosted ? join(root, 'evidence', 'pwa', 'hosted') : pwa ? join(root, 'evidence', 'pwa') :
+const evidence = vehicleService ? join(root, 'evidence', 'vehicle-service') :
+  driveableVehicles ? join(root, 'evidence', 'driveable-vehicles', ...(vehicleGuide ? ['guide'] : vehicleBoarding ? ['boarding'] : [])) :
+  riverTraversal ? join(root, 'evidence', 'river-farms', fordTraversal ? 'fords' : bridgeDestruction ? 'bridges' : riverGuide ? 'guide' : 'traversal') :
+  riverRegression ? join(root, 'evidence', 'river-farms', pwa ? 'offline-regression' :
+    visual ? (baseline ? 'visual-baseline' : 'map-regression') : 'handling-regression') :
+  hosted ? join(root, 'evidence', 'pwa', 'hosted') : pwa ? join(root, 'evidence', 'pwa') :
   trailRollout ? join(trailRolloutRoot, baseline ? 'baseline' : 'verified') :
   farmTrail ? join(trailRoot, baseline ? 'lower-west-baseline' : existsSync(rolloutVisualBaseline) ? 'rollout-regression' : 'verified') :
   terrainResistance && existsSync(rolloutVisualBaseline) ? join(trailRolloutRoot, 'handling-regression') :
@@ -171,6 +187,26 @@ verification: try {
     const { data } = await send('Page.captureScreenshot', { format: 'png', fromSurface: true });
     await writeFile(join(evidence, `${name}.png`), Buffer.from(data, 'base64'));
   };
+  async function markedScreenshot(name, labels) {
+    await evaluate(`${JSON.stringify(labels)}.forEach(([name,x,y]) => {
+      const position = worldToScreen(x,y);
+      const label = document.createElement('span');
+      label.dataset.guideMarker = '';
+      label.textContent = name;
+      Object.assign(label.style, {position:'fixed', left:position.x+'px', top:position.y+'px',
+        transform:'translate(-50%,calc(-100% - 10px))', border:'1px solid #e4d6a2', borderRadius:'4px',
+        background:'#172019', color:'#fff5d3', padding:'5px 8px', font:'bold 15px system-ui', zIndex:5});
+      document.body.append(label);
+      const marker = document.createElement('span');
+      marker.dataset.guideMarker = '';
+      Object.assign(marker.style, {position:'fixed', left:position.x+'px', top:position.y+'px',
+        transform:'translate(-50%,-50%)', width:'9px', height:'9px', borderRadius:'50%',
+        border:'2px solid #172019', background:'#ffe290', zIndex:5});
+      document.body.append(marker);
+    })`);
+    await screenshot(name);
+    await evaluate(`document.querySelectorAll('[data-guide-marker]').forEach(marker => marker.remove())`);
+  }
   const touch = (type, touchPoints) => send('Input.dispatchTouchEvent', { type, touchPoints });
   const point = (id, x, y) => ({ id, x, y });
   const center = id => evaluate(`(() => { const r = document.querySelector('#${id}').getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2,w:r.width}; })()`);
@@ -239,8 +275,8 @@ verification: try {
   const navigationStarted = performance.now();
   let release = 'test-a', networkAvailable = true;
   let launchUrl = hosted ? 'https://guardst7.github.io/iron-salvo/?verify' : new URL('../index.html?verify', import.meta.url).href;
-  if (pwa) {
-    for (const version of ['test-a', 'test-b']) {
+  if (pwa || bridgeDestruction || fordTraversal) {
+    if (pwa) for (const version of ['test-a', 'test-b']) {
       execFileSync(process.execPath, [join(root, 'build-site.cjs'), join(profile, version), version]);
     }
     const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
@@ -248,12 +284,12 @@ verification: try {
     siteServer = createServer(async (request, response) => {
       const url = new URL(request.url, 'http://localhost');
       const file = url.pathname.slice('/iron-salvo/'.length) || 'index.html';
-      if (!networkAvailable || !/^\/iron-salvo\/[\w/.-]*$/.test(url.pathname) || file.includes('..')) {
+      if (!networkAvailable || !/^\/iron-salvo\/[\w/.-]*$/.test(url.pathname) || file.includes('..') || !types[extname(file)]) {
         response.writeHead(networkAvailable ? 404 : 503).end();
         return;
       }
       try {
-        const bytes = await readFile(join(profile, release, file));
+        const bytes = await readFile(join(pwa ? join(profile, release) : root, file));
         response.writeHead(200, { 'Content-Type': types[extname(file)], 'Cache-Control': 'no-store' }).end(bytes);
       } catch {
         response.writeHead(404).end();
@@ -286,6 +322,613 @@ verification: try {
   assert(northEnvironment.trees.length > 0 && northEnvironment.trees.every(angle => angle === 0));
   assert(northEnvironment.approaches.every(entrance => entrance.onRoad));
   await screenshot('desktop-north');
+  if (vehicleGuide) {
+    const guide = [
+      ['starting-farm', 1080, 883, ['starting-farm-tractor','starting-farm-sedan','starting-field-lorry']],
+      ['east-bridge', 1785, 1050, ['east-bridge-fuel-truck','east-bridge-light-tank','east-bridge-maintenance']],
+      ['east-hamlet', 3730, 1015, ['east-hamlet-saloon']],
+    ];
+    for (const [name,x,y,ids] of guide) {
+      await evaluate(`Object.assign(tank,{x:${x},y:${y},heading:0,speed:0});
+        Object.assign(camera,{x:${x},y:${y}}); riverTraversal.reset(tank);`);
+      await until(async () => (await snapshot()).terrain.buffered, `vehicle guide near ${name}`);
+      const labels = await evaluate(`${JSON.stringify(ids)}.map(id => {
+        const vehicle = fleet.vehicles.get(id);
+        return [vehicle.profile.label,vehicle.prop.x,vehicle.prop.y];
+      })`);
+      await markedScreenshot(name, labels);
+    }
+    assert.deepEqual(errors, []);
+    console.log('Vehicle playtest locations captured.');
+    break verification;
+  }
+  if (driveableVehicles) {
+    const occupied = state => state.vehicles.find(vehicle => vehicle.occupied);
+    const fleetPose = (x, y, heading = 0) => evaluate(`Object.assign(tank, {x:${x},y:${y},heading:${heading},speed:0,turret:0});
+      Object.assign(camera,{x:${x},y:${y}}); riverTraversal.reset(tank); pointerTarget=null;`);
+    const travel = async (button, check, description) => {
+      await key(button, true);
+      try { return await until(async () => { const state = await snapshot(); return check(state) && state; }, description, 6800); }
+      finally { await key(button, false); }
+    };
+    const transferTo = async id => until(async () => {
+      const state = await snapshot();
+      return occupied(state).id === id && state;
+    }, `control transferred to ${id}`, 6500);
+    if (vehicleService) {
+      const sedanId = 'starting-farm-sedan', truckId = 'east-bridge-maintenance', obstacleId = 'east-bridge-light-tank';
+      const parked = (state, id) => state.vehicles.find(vehicle => vehicle.id === id);
+      const placeParked = (id, x, y, angle = 0) => evaluate(`(() => {
+        const {prop} = fleet.vehicles.get(${JSON.stringify(id)});
+        Object.assign(prop, {x:${x}, y:${y}, angle:${angle}, moving:true});
+        solidContact.moveFixture(prop, prop.footprint);
+      })()`);
+      const useKey = async letter => { await key(letter, true); await key(letter, false); };
+      const enterNearby = async id => {
+        await until(() => evaluate(`fleet.offer === fleet.vehicles.get(${JSON.stringify(id)}).profile.label`), `offer for ${id}`);
+        await useKey('e');
+        await transferTo(id);
+      };
+      stage = 'sedan front and reverse contact with a parked light tank';
+      await fleetPose(1145, 600, Math.PI / 2);
+      await enterNearby(sedanId);
+      await placeParked(obstacleId, 2500, 1400);
+      await fleetPose(2500, 1560);
+      const front = await travel('w', state => occupied(state).impacts.some(mark => mark.face === 'front'), 'a contact-localized front dent');
+      assert(front.tank.y < 1540 && occupied(front).glass[0] > 0);
+      assert(occupied(front).impacts.every(mark => mark.cause === 'collision'));
+      await screenshot('front-impact');
+      await fleetPose(2500, 1250);
+      const rear = await travel('s', state => occupied(state).impacts.some(mark => mark.face === 'rear'), 'a contact-localized rear dent');
+      assert(rear.tank.y > 1280 && occupied(rear).glass[1] > 0);
+      assert(occupied(rear).integrity < occupied(front).integrity && occupied(rear).integrity > 0);
+      await screenshot('rear-impact');
+
+      stage = 'maintenance truck strikes the parked sedan broadside';
+      await placeParked(truckId, 2405, 1250);
+      await fleetPose(2500, 1250);
+      await enterNearby(truckId);
+      await placeParked(obstacleId, 2700, 1400);
+      await fleetPose(2380, 1250, Math.PI / 2);
+      const side = await travel('w', state => parked(state, sedanId).impacts.some(mark => mark.face === 'left'), 'a localized sedan side dent');
+      const damaged = parked(side, sedanId);
+      assert(damaged.integrity > 0 && damaged.integrity < occupied(rear).integrity);
+      assert(damaged.impacts.every(mark => mark.cause === 'collision'));
+      await screenshot('side-impact');
+      await evaluate(`Math.random = () => .99; fleet.shell({fixture:'${obstacleId}',x:2700,y:1400});`);
+      const shell = parked(await snapshot(), obstacleId);
+      assert(shell.impacts.some(mark => mark.cause === 'shell' && !mark.face));
+
+      stage = 'keyboard repair takes time and interrupts when the truck moves';
+      await fleetPose(2422, 1275);
+      const repairButton = '[data-repair-vehicle]';
+      await until(() => evaluate(`!document.querySelector('${repairButton}').hidden`), 'repair offer');
+      await useKey('r');
+      const started = await until(async () => { const state = await snapshot(); return state.vehicleRepair.startsWith('Repairing') && state; }, 'keyboard starts timed field repair');
+      assert.equal(parked(started, sedanId).integrity, damaged.integrity);
+      const interrupted = await travel('w', state => state.vehicleRepair === 'Repair interrupted', 'driving interrupts repair');
+      assert.equal(parked(interrupted, sedanId).integrity, damaged.integrity);
+
+      stage = 'emulated touch repair restores the parked sedan';
+      await fleetPose(2422, 1275);
+      await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+      await layout(414, 860, true);
+      await until(() => evaluate(`!document.querySelector('${repairButton}').hidden`), 'touch repair offer');
+      const button = await evaluate(`(() => { const r=document.querySelector('${repairButton}').getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`);
+      await touch('touchStart', [point(1,button.x,button.y)]); await touch('touchEnd', []);
+      await until(async () => (await snapshot()).vehicleRepair.startsWith('Repairing'), 'touch starts timed field repair');
+      await screenshot('repair-in-progress');
+      const completed = await until(async () => { const state = await snapshot(); return state.vehicleRepair.startsWith('Repaired') && state; }, 'repair completes', 6500);
+      const restored = parked(completed, sedanId);
+      assert.equal(restored.stage, 'intact');
+      assert.deepEqual(restored.impacts, []);
+      assert.deepEqual(restored.glass, []);
+      assert.equal(distance(restored, damaged), 0);
+      assert.equal(restored.heading, damaged.heading);
+      assert.equal(parked(completed, obstacleId).integrity, shell.integrity);
+      await screenshot('repaired');
+      assert.deepEqual(errors, []);
+      observations.vehicleService = { front: occupied(front), rear: occupied(rear), side: damaged, shell,
+        keyboardStarted: started.vehicleRepair, interrupted: interrupted.vehicleRepair, restored };
+      await writeFile(join(evidence, 'browser-results.json'), `${JSON.stringify(observations, null, 2)}\n`);
+      console.log('Localized crash damage, glass, shell separation, and keyboard/touch field repair passed.');
+      break verification;
+    }
+    stage = 'approach a tractor and switch through normal keyboard input';
+    await key('e', true); await key('e', false);
+    assert.equal(occupied(await snapshot()).id, 'player-tank');
+    await fleetPose(1185, 879);
+    const approaching = await travel('w', state => state.tank.y < 830, 'approach the red tractor');
+    assert(approaching.tank.speed > 5);
+    await key('e', true); await key('e', false);
+    assert.equal(occupied(await snapshot()).id, 'player-tank');
+    const byTractor = await still();
+    await until(() => evaluate(`document.querySelector('[data-switch-vehicle]').textContent.includes('Red farm tractor')`), 'tractor offer');
+    await screenshot('tractor-offer');
+    await evaluate(`solidContact.moveFixture({ id:'test-walk-blocker', x:1149, y:tank.y-22, angle:0 }, {width:6,length:170})`);
+    await key('e', true); await key('e', false);
+    await until(async () => (await snapshot()).vehicleTransfer.includes('clear side'), 'a blocked walk cannot transfer control');
+    assert.equal(occupied(await snapshot()).id, 'player-tank');
+    await evaluate(`solidContact.removeFixture({id:'test-walk-blocker'})`);
+    await key('e', true); await key('e', false);
+    await until(async () => (await snapshot()).vehicleTransfer.startsWith('Walking'), 'visible walk phase');
+    await screenshot('walk-to-tractor');
+    const tractor = await transferTo('starting-farm-tractor');
+    assert.equal(tractor.shotCount, byTractor.shotCount);
+    const parkedTank = tractor.vehicles.find(vehicle => vehicle.id === 'player-tank');
+    assert(distance(parkedTank, byTractor.tank) < .01);
+    await mouse('mousePressed', 690, 300); await mouse('mouseReleased', 690, 300);
+    assert.equal((await snapshot()).shotCount, tractor.shotCount, 'unarmed tractor cannot fire');
+    const driven = await travel('s', state => distance(state.tank, tractor.tank) > 20, 'reverse the tractor into the open yard');
+    assert(driven.tank.speed < 96);
+    await still();
+    await evaluate(`Math.random = () => .99; fleet.shell({fixture:'starting-farm-tractor',x:tank.x,y:tank.y});`);
+    const tractorIntegrity = occupied(await snapshot()).integrity;
+    assert(tractorIntegrity > 0 && tractorIntegrity < occupied(tractor).integrity);
+    stage = 'switch back with the touch control';
+    await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+    await layout(414, 860, true);
+    await until(() => evaluate(`!document.querySelector('.vehicle-action').hidden && document.querySelector('[data-switch-vehicle]').textContent.includes('Medium tank')`), 'touch offer for the parked tank');
+    const button = await evaluate(`(() => { const r=document.querySelector('[data-switch-vehicle]').getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`);
+    await touch('touchStart', [point(1,button.x,button.y)]); await touch('touchEnd', []);
+    const returned = await transferTo('player-tank');
+    assert(distance(returned.tank, parkedTank) < .01);
+    const parkedTractor = returned.vehicles.find(vehicle => vehicle.id === 'starting-farm-tractor');
+    assert(distance(parkedTractor, tractor.tank) > 20);
+    assert.equal(parkedTractor.integrity, tractorIntegrity);
+    await send('Emulation.setTouchEmulationEnabled',{enabled:false});
+    await layout(1280, 800, false);
+    await evaluate(`document.body.classList.remove('touch')`);
+    observations.switching = { parkedTank, tractor: occupied(tractor), driven: driven.tank, returned: returned.tank };
+    if (vehicleBoarding) {
+      assert.deepEqual(errors, []);
+      await writeFile(join(evidence, 'browser-results.json'), `${JSON.stringify(observations, null, 2)}\n`);
+      console.log('Vehicle boarding, obstruction, and touch switching passed.');
+      break verification;
+    }
+    stage = 'parked roster, collision clearance, and light tank controls';
+    const roster = await evaluate(`map.vehicles.map(({id}) => {
+      const vehicle = fleet.vehicles.get(id);
+      if (!vehicle) return {id,missing:true};
+      const p = vehicle.prop;
+      return {id,type:p.type.id,clear:solidContact.canOccupy({x:p.x,y:p.y,heading:p.angle},worldBounds,p.footprint,id)};
+    })`);
+    assert(roster.length >= 8 && roster.every(item => item.clear), JSON.stringify(roster));
+    observations.roster = roster;
+    const enter = async (id, x, y, heading = 0) => {
+      await fleetPose(x,y,heading);
+      await until(() => evaluate(`fleet.offer === fleet.vehicles.get(${JSON.stringify(id)}).profile.label`), `switch offer for ${id}`);
+      await key('e', true); await key('e', false);
+      return transferTo(id);
+    };
+    const tanker = await enter('east-bridge-fuel-truck',1695,1140);
+    const drivenTanker = await travel('s', state => distance(state.tank, tanker.tank) > 14, 'drive the army tanker');
+    observations.drivenTanker = drivenTanker.tank;
+    await fleetPose(1765,1140);
+    await until(() => evaluate(`fleet.offer === 'Medium tank'`), 'tank available after parking the tanker');
+    await key('e', true); await key('e', false);
+    await transferTo('player-tank');
+    const light = await enter('east-bridge-light-tank',1890,1144);
+    let aimed = await camera('hull');
+    await mouse('mouseMoved', 917, 518);
+    aimed = await until(async () => {
+      const state = await snapshot();
+      return Math.abs(wrap(state.tank.turret - light.tank.turret)) > .28 && state;
+    }, 'light tank turret aims independently');
+    assert.equal(aimed.tank.heading, light.tank.heading);
+    await camera('north');
+    await screenshot('light-tank');
+    observations.lightTank = { turretChange: wrap(aimed.tank.turret - light.tank.turret), tank: aimed.tank };
+
+    stage = 'a fuel truck takes localized shots, ignites, and explodes';
+    const fuel = state => state.vehicles.find(vehicle => vehicle.id === 'east-bridge-fuel-truck');
+    const tankerParking = fuel(await snapshot());
+    await fleetPose(tankerParking.x, tankerParking.y + 195, 0);
+    const fireAtFuel = async ignite => {
+      const initial = await snapshot();
+      await evaluate(`pointerTarget=null; tank.turret=0; Math.random=() => ${ignite ? '0' : '.99'};`);
+      await mouse('mousePressed', 640, 270); await mouse('mouseReleased', 640, 270);
+      return until(async () => {
+        const state = await snapshot();
+        return state.shotCount > initial.shotCount && (fuel(state).marks > fuel(initial).marks || fuel(state).stage === 'wreck') && state;
+      }, 'player projectile damages the fuel truck', 5000);
+    };
+    const hit = await fireAtFuel(false);
+    assert.equal(fuel(hit).stage, 'damaged');
+    assert.equal(fuel(hit).fire, null);
+    await screenshot('fuel-truck-damaged');
+    const burning = await fireAtFuel(true);
+    assert(fuel(burning).fire !== null && fuel(burning).integrity > 0);
+    await screenshot('fuel-truck-burning');
+    let destroyed = await fireAtFuel(false);
+    if (fuel(destroyed).integrity) destroyed = await fireAtFuel(false);
+    assert.equal(fuel(destroyed).stage, 'wreck');
+    assert(fuel(destroyed).burst > 2.8);
+    await until(async () => fuel(await snapshot()).burst < 3.4, 'fuel explosion reaches its expanding fireball');
+    await screenshot('fuel-truck-explosion');
+    await delay(425);
+    await screenshot('fuel-truck-smoke');
+    assert.notEqual(hash(await readFile(join(evidence, 'fuel-truck-explosion.png'))), hash(await readFile(join(evidence, 'fuel-truck-smoke.png'))));
+    observations.fuelTruck = { hit: fuel(hit), burning: fuel(burning), destroyed: fuel(destroyed) };
+
+    stage = 'vehicle-specific water depth and recovery';
+    await enter('starting-farm-sedan',1145,600,Math.PI / 2);
+    await fleetPose(1365, -430, Math.PI / 2);
+    const sunk = await travel('w', state => state.river?.condition === 'sunk', 'civilian sedan cannot wade the deeper ford');
+    assert.equal(occupied(sunk).id, 'starting-farm-sedan');
+    assert(sunk.river.deepTracks >= 4);
+    await until(() => evaluate("document.querySelector('#vehicle-recovery').open"), 'sedan recovery choices');
+    await screenshot('sedan-sunk');
+    await evaluate("document.querySelector('[data-recover-vehicle]').click()");
+    const recovered = await until(async () => {
+      const state = await snapshot();
+      return state.river.condition === 'dry' && state;
+    }, 'recover the same sedan to its entry bank');
+    assert.equal(occupied(recovered).id, 'starting-farm-sedan');
+    assert.equal(recovered.river.anchor.bank, -1);
+    await enter('starting-field-lorry',715,1210);
+    await fleetPose(1365, -430, Math.PI / 2);
+    const wading = await travel('w', state => state.tank.x > 1543, 'cargo truck wades the northern ford');
+    assert.equal(wading.river.condition, 'wading');
+    await screenshot('truck-ford');
+    const otherBank = await travel('w', state => state.tank.x > 1730, 'cargo truck clears the ford');
+    assert.equal(otherBank.river.condition, 'dry');
+    observations.vehicleWater = { sedan: sunk.river, recovered: recovered.tank, truck: wading.river, otherBank: otherBank.tank };
+    stage = 'drive the maintenance truck';
+    const workshopTruck = await enter('east-bridge-maintenance',2055,1124);
+    observations.maintenance = (await travel('s', state => distance(state.tank, workshopTruck.tank) > 15, 'move the maintenance truck')).tank;
+    assert.deepEqual(errors, []);
+    await writeFile(join(evidence, 'browser-results.json'), `${JSON.stringify(observations, null, 2)}\n`);
+    console.log('Keyboard and touch switching, vehicle handling, light tank aiming, fuel-truck damage, and vehicle-specific fording passed.');
+    break verification;
+  }
+  if (riverTraversal) {
+    const east = Math.PI / 2;
+    const pose = async (x, y, heading) => {
+      await evaluate(`Object.assign(tank,{x:${x},y:${y},heading:${heading},speed:0,turret:0});
+        riverTraversal.reset(tank); pointerTarget = null; Object.assign(camera, {x:${x},y:${y}});`);
+      await until(async () => (await snapshot()).terrain.buffered, 'river test view');
+    };
+    if (riverGuide) {
+      stage = 'marked river playtest locations';
+      const sites = [
+        ['starting-bridge', 1100, 930, [['Wooden bridge', 1360, 855], ['Deep-water test', 1356, 957], ['Start here', 1100, 930]]],
+        ['north-meadow', 1420, -430, [['North Meadow Ford', 1550, -430]]],
+        ['south-meadow', 1290, 2370, [['South Meadow Ford', 1461, 2370]]],
+        ['lower-river', 2060, 5770, [['Lower River Ford', 2278, 5770]]],
+        ['steel-bridge', 1850, 4395, [['Steel Bridge', 2010, 4320], ['Southern road', 1685, 4308]]],
+        ['stone-concrete-bridge', 1315, -1545, [['Stone and concrete bridge', 1504, -1640], ['North Village road', 1240, -1640]]],
+      ];
+      for (const [name,x,y,labels] of sites) {
+        await pose(x,y,east);
+        await evaluate(`${JSON.stringify(labels)}.forEach(([name,x,y]) => {
+          const position = worldToScreen(x,y);
+          const label = document.createElement('span');
+          label.dataset.guideMarker = '';
+          label.textContent = name;
+          Object.assign(label.style, {position:'fixed', left:position.x+'px', top:position.y+'px',
+            transform:'translate(-50%,calc(-100% - 10px))', border:'1px solid #e4d6a2', borderRadius:'4px',
+            background:'#172019', color:'#fff5d3', padding:'5px 8px', font:'bold 15px system-ui', zIndex:5});
+          document.body.append(label);
+          const marker = document.createElement('span');
+          marker.dataset.guideMarker = '';
+          Object.assign(marker.style, {position:'fixed', left:position.x+'px', top:position.y+'px',
+            transform:'translate(-50%,-50%)', width:'9px', height:'9px', borderRadius:'50%',
+            border:'2px solid #172019', background:'#ffe290', zIndex:5});
+          document.body.append(marker);
+        })`);
+        await screenshot(name);
+        await evaluate(`document.querySelectorAll('[data-guide-marker]').forEach(marker => marker.remove())`);
+      }
+      assert.deepEqual(errors, []);
+      console.log('North-up river playtest directions captured.');
+      break verification;
+    }
+    const travel = async (letter, condition, label) => {
+      await key(letter, true);
+      try { return await until(async () => { const state = await snapshot(); return condition(state) && state; }, label, 12000); }
+      finally { await key(letter, false); }
+    };
+    const recover = async (bank, useTouch = false) => {
+      await until(() => evaluate("document.querySelector('#vehicle-recovery').open"), 'recovery dialog');
+      const sunk = await snapshot();
+      assert.equal(sunk.tank.speed, 0);
+      assert.equal(sunk.river.anchor.bank, bank);
+      await key('w', true);
+      await delay(100);
+      await key('w', false);
+      assert.deepEqual((await snapshot()).tank, sunk.tank, 'Sunk tank must stay put');
+      if (useTouch) {
+        await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
+        await layout(414, 860, true);
+        const button = await evaluate(`(() => { const r = document.querySelector('[data-recover-vehicle]').getBoundingClientRect();
+          return { x:r.x+r.width/2, y:r.y+r.height/2 }; })()`);
+        await screenshot('recovery-touch');
+        await touch('touchStart', [point(1, button.x, button.y)]);
+        await touch('touchEnd', []);
+      } else {
+        assert(await evaluate("document.activeElement.matches('[data-recover-vehicle]')"), 'focus should start on the recovery choice');
+        const enter = { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 };
+        await send('Input.dispatchKeyEvent', { ...enter, type: 'keyDown', text: '\r', unmodifiedText: '\r' });
+        await send('Input.dispatchKeyEvent', { ...enter, type: 'keyUp' });
+      }
+      const recovered = await until(async () => { const state = await snapshot(); return state.river.condition === 'dry' && state; }, 'dry bank recovery');
+      assert.equal(recovered.river.anchor.bank, bank);
+      assert.equal(recovered.tank.speed, 0);
+      assert.deepEqual(recovered.damage, sunk.damage);
+      if (useTouch) {
+        await send('Emulation.setTouchEmulationEnabled', { enabled: false });
+        await layout(1280, 800, false);
+        await evaluate("document.body.classList.remove('touch')");
+      }
+      return { sunk: sunk.tank, anchor: sunk.river.anchor, recovered: recovered.tank };
+    };
+    if (bridgeDestruction) {
+      const bridgeOf = async material => (await snapshot()).bridges.find(item => item.material === material);
+      async function checkExposedWater({ x, y }) {
+        const pixels = await evaluate(`(() => {
+          const canvas = document.createElement('canvas');
+          const size = 128, x = ${x} - size / 2, y = ${y} - size / 2;
+          canvas.width = canvas.height = size;
+          const context = canvas.getContext('2d');
+          battlefield.paintGround(context,x,y,size);
+          return [[64,58],[64,64],[64,70]].map(([px,py]) => Array.from(context.getImageData(px,py,1,1).data).slice(0,3));
+        })()`);
+        assert(pixels.every(([r,g,b]) => g > r + 10 && b > r + 10), 'Collapsed opening should show river water instead of a dirt color');
+        return pixels;
+      }
+      const takeHit = async (bridge, section, ignite = false) => {
+        const expected = bridge.sections[section].integrity;
+        // Inject an incoming shell, as a future opponent would, through the normal projectile loop.
+        await evaluate(`Math.random = ${ignite ? '() => 0' : '() => .99'};
+          (() => {
+            const deck = [...battlefield.decks].find(deck => deck.bridgeMaterial === '${bridge.material}');
+            const x = deck.bridgeSections[${section}].center.x;
+            tracers.push({x, y: deck.y - deck.height / 2 - 10, dx:0, dy:1, angle:Math.PI, age:0});
+          })()`);
+        return until(async () => { const next = await bridgeOf(bridge.material); return next.sections[section].integrity < expected && next; }, 'incoming shell registered');
+      };
+      stage = 'tank-fired localized hit on the wooden bridge';
+      await pose(1140, 855, east);
+      await evaluate('Math.random = () => .99');
+      const shot = await snapshot();
+      await mouse('mousePressed', 640, 370);
+      await mouse('mouseReleased', 640, 370);
+      const damaged = await until(async () => {
+        const result = await bridgeOf('wood');
+        return result.sections[0].marks > 0 && result;
+      }, 'normal player fire damages the near wooden section');
+      assert.equal((await snapshot()).shotCount, shot.shotCount + 1);
+      assert.deepEqual(damaged.sections.map(section => section.stage), ['damaged','intact','intact']);
+      await screenshot('wood-hit');
+      await travel('w', state => state.tank.x > 1320, 'partly damaged bridge still supports the tank');
+      await still();
+      const stopped = await snapshot();
+      assert.equal(stopped.river.condition, 'dry');
+      stage = 'fire spreads and drops a stationary tank into the river';
+      await takeHit(await bridgeOf('wood'), 1, true);
+      const fire = await until(async () => {
+        const result = await bridgeOf('wood');
+        return result.sections.every(section => section.fire !== null) && result;
+      }, 'fire spreads to both adjoining wooden sections');
+      await screenshot('wood-fire');
+      await delay(220);
+      await screenshot('wood-fire-later');
+      assert.notEqual(hash(await readFile(join(evidence, 'wood-fire.png'))), hash(await readFile(join(evidence, 'wood-fire-later.png'))));
+      const lost = await until(async () => {
+        const state = await snapshot();
+        return state.river.condition === 'sunk' && state;
+      }, 'stationary tank sinks after actual bridge damage');
+      assert.equal(lost.tank.x, stopped.tank.x);
+      assert.equal(lost.tank.y, stopped.tank.y);
+      observations.wood = { damaged, fire, recovery: await recover(-1) };
+      await pose(1200, 855, east);
+      observations.wood.waterPixels = await checkExposedWater(await bridgeOf('wood'));
+      await screenshot('wood-gap');
+
+      stage = 'compare steel and masonry collapse resistance';
+      observations.materials = {};
+      for (const material of ['steel', 'masonry']) {
+        let bridge = await bridgeOf(material);
+        await pose(bridge.x - 210, bridge.y + 88, east);
+        await screenshot(`${material}-intact`);
+        let shots = 0;
+        while (bridge.sections[1].integrity > 0 && shots < 12) {
+          if (material === 'masonry' && bridge.sections[1].integrity <= 28) {
+            stage = 'collapse under a moving tank near the opposite bank';
+            await pose(bridge.x - 185, bridge.y, east);
+            await travel('w', state => state.tank.x > bridge.x - 19, 'drive over the weak central section');
+            await still();
+            const poised = await snapshot();
+            assert.equal(poised.river.anchor.bank, -1);
+            assert.equal(poised.river.condition, 'dry');
+            await key('w', true);
+            try {
+              await until(async () => (await snapshot()).tank.speed > 16, 'move before the deck fails');
+              bridge = await takeHit(bridge, 1);
+            } finally { await key('w', false); }
+            const exposed = await until(async () => {
+              const state = await snapshot();
+              return state.river.deepTracks >= 4 && state;
+            }, 'moving tank loses most of its track support');
+            assert(exposed.tank.x > bridge.x, 'the tank should be nearer the opposite bank');
+            observations.movingCollapse = await recover(-1);
+            await pose(bridge.x - 210, bridge.y + 88, east);
+          } else {
+            bridge = await takeHit(bridge, 1);
+          }
+          shots++;
+        }
+        assert.equal(bridge.sections[1].integrity, 0);
+        assert(bridge.sections.every(section => section.fire === null));
+        assert.equal(bridge.sections[0].stage, 'intact');
+        assert.equal(bridge.sections[2].stage, 'intact');
+        await screenshot(`${material}-gap`);
+        observations.materials[material] = { shots, bridge, waterPixels: await checkExposedWater(bridge) };
+      }
+      assert(observations.materials.steel.shots > 3 && observations.materials.masonry.shots > observations.materials.steel.shots);
+
+      stage = 'adjacent failure leaves a stopped vehicle supported';
+      let steel = await bridgeOf('steel');
+      await pose(steel.x + 91, steel.y, east);
+      for (let i = 0; i < observations.materials.steel.shots; i++) steel = await takeHit(steel, 0);
+      assert.equal(steel.sections[0].stage, 'failed');
+      assert.equal((await snapshot()).river.condition, 'dry');
+      assert.equal((await snapshot()).river.deepTracks, 0);
+
+      assert.deepEqual(errors, []);
+      await writeFile(join(evidence, 'browser-results.json'), `${JSON.stringify(observations, null, 2)}\n`);
+      console.log('Localized bridge damage, spreading fire, collapse and material resistance passed.');
+      break verification;
+    }
+    if (fordTraversal) {
+      observations.fords = {};
+      const fords = await evaluate(`battlefield.fords.map(({id,x,y}) => ({id,x,y}))`);
+      const bridges = await evaluate(`Array.from(battlefield.decks, ({x,y}) => ({x,y}))`);
+      for (const { id, x, y } of fords) {
+        const nearestBridge = Math.min(...bridges.map(bridge => Math.hypot(x - bridge.x, y - bridge.y)));
+        assert(nearestBridge > 1100, 'Fords should offer an off-road detour away from the bridges');
+        const shoreline = await evaluate(`(() => {
+          const size = 640, left = ${x} - size / 2, top = ${y} - size / 2;
+          const layer = document.createElement('canvas');
+          layer.width = layer.height = size;
+          const paint = layer.getContext('2d');
+          const draw = () => {
+            paint.reset();
+            battlefield.paintGround(paint,left,top,size);
+            return paint.getImageData(0,0,size,size).data;
+          };
+          const withFord = draw();
+          const index = battlefield.fords.findIndex(ford => ford.id === ${JSON.stringify(id)});
+          const [ford] = battlefield.fords.splice(index,1);
+          let withoutFord;
+          try { withoutFord = draw(); } finally { battlefield.fords.splice(index,0,ford); }
+          const water = battlefield.water;
+          let inWater = 0, onLand = 0;
+          const straySamples = [];
+          for (let offset = 0; offset < withFord.length; offset += 4) {
+            // Ignore small RGB rounding variations between Canvas readbacks.
+            const delta = Math.max(Math.abs(withFord[offset] - withoutFord[offset]),
+              Math.abs(withFord[offset+1] - withoutFord[offset+1]), Math.abs(withFord[offset+2] - withoutFord[offset+2]));
+            if (delta <= 3) continue;
+            const pixel = offset / 4;
+            const px = left + pixel % size + .5, py = top + Math.floor(pixel / size) + .5;
+            if (water.inChannel(px, py, water.waterWidth + 2)) inWater++;
+            else {
+              onLand++;
+              if (straySamples.length < 3) straySamples.push([px,py,delta]);
+            }
+          }
+          return {inWater,onLand,straySamples};
+        })()`);
+        assert(shoreline.inWater > 1000, 'The shallows should be visible through water');
+        assert.equal(shoreline.onLand, 0, `The ford must not draw onto dry ground: ${JSON.stringify(shoreline.straySamples)}`);
+        stage = `${id} in both directions`;
+        const runs = [];
+        for (const direction of [1, -1]) {
+          await pose(x - 185 * direction, y, east * direction);
+          const section = await travel('w', state => Math.abs(state.tank.x - x) < 7, 'reach the middle of the ford');
+          assert.equal(section.river.condition, 'wading');
+          assert.equal(section.river.wetTracks, 6);
+          assert(section.tank.speed > 35 && section.tank.speed < 100, 'ford speed should be reduced');
+          if (direction === 1) {
+            await still();
+            await screenshot(id);
+          }
+          const exit = await travel('w', state => (state.tank.x - x) * direction > 175, 'reach the other bank with the full hull');
+          assert.equal(exit.river.condition, 'dry');
+          assert.equal(exit.river.anchor.bank, direction);
+          runs.push({ wading: section.tank, samples: section.river.wetTracks, exit: exit.tank });
+        }
+        observations.fords[id] = { nearestBridge, shoreline, runs };
+      }
+      stage = 'leave the marked ford into deep water';
+      const [ford] = fords;
+      await pose(ford.x - 185, ford.y, east);
+      await travel('w', state => state.tank.x > ford.x - 8, 'approach ford middle');
+      await still();
+      await travel('d', state => state.tank.heading > Math.PI - .045, 'turn downstream on the ford');
+      await travel('w', state => state.river.condition === 'sunk', 'sink after exiting the marked corridor');
+      observations.fordRecovery = await recover(-1);
+      assert.deepEqual(errors, []);
+      await writeFile(join(evidence, 'browser-results.json'), `${JSON.stringify(observations, null, 2)}\n`);
+      console.log('Ford crossings and off-ford sinking passed.');
+      break verification;
+    }
+    stage = 'intact starting bridge, from both banks';
+    await pose(1115, 855, east);
+    const crossedEast = await travel('w', state => state.tank.x > 1535, 'cross the bridge to east bank');
+    assert.equal(crossedEast.river.condition, 'dry');
+    assert.equal(crossedEast.river.anchor.bank, 1);
+    await pose(1560, 855, -east);
+    const crossedWest = await travel('w', state => state.tank.x < 1205, 'cross back to west bank');
+    assert.equal(crossedWest.river.condition, 'dry');
+    assert.equal(crossedWest.river.anchor.bank, -1);
+    observations.bridge = { east: crossedEast.tank, west: crossedWest.tank };
+
+    stage = 'slight bridge edge overlap and shallow-water retreat';
+    await pose(1180, 872, east);
+    const overlap = await travel('w', state => state.tank.x > 1525, 'clear crossing with slight overhang');
+    assert.equal(overlap.river.condition, 'dry');
+    await pose(1200, 951, east);
+    const shallows = await travel('w', state => state.river.condition === 'wading', 'wet but supported shallows');
+    assert.equal(shallows.river.deepTracks, 0);
+    await still();
+    await screenshot('shallow-bank');
+    const retreated = await travel('s', state => state.river.condition === 'dry' && state.tank.x < 1220, 'back out of shallow water');
+    observations.shallow = { entered: shallows.tank, retreated: retreated.tank };
+
+    stage = 'deep water and recovery from each entry bank';
+    observations.recovery = [];
+    for (const [x, direction, bank] of [[1200, east, -1], [1570, -east, 1]]) {
+      await pose(x, 951, direction);
+      const sunk = await travel('w', state => state.river.condition === 'sunk', 'deep-water sinking');
+      assert(sunk.river.deepTracks >= 4);
+      if (bank === -1) {
+        await until(() => evaluate("document.querySelector('#vehicle-recovery').open"), 'recovery choices');
+        await screenshot('vehicle-sunk');
+      }
+      observations.recovery.push(await recover(bank, bank === 1));
+    }
+
+    stage = 'stationary tank loses support without a pose change';
+    await pose(1200, 855, east);
+    const deckStart = await travel('w', state => state.tank.x > 1320, 'drive onto the bridge');
+    await still();
+    assert.equal(deckStart.river.anchor.bank, -1);
+    const resting = await snapshot();
+    assert.equal(resting.river.condition, 'dry');
+    await evaluate(`battlefield.bridge.bridgeSections[1].integrity = 0;
+      battlefield.water.invalidateDecks();`);
+    const unsupported = await until(async () => { const state = await snapshot(); return state.river.deepTracks > 0 && state; }, 'lost deck support at the same pose');
+    assert.equal(unsupported.tank.x, resting.tank.x);
+    assert.equal(unsupported.tank.y, resting.tank.y);
+    const anchor = unsupported.river.anchor;
+    await evaluate(`solidContact.moveFixture({id:'recovery-test-obstacle',x:${anchor.x},y:${anchor.y},angle:${anchor.heading}},
+      {width:58,length:78})`);
+    observations.collapse = await recover(-1);
+    assert(distance(observations.collapse.recovered, anchor) > 25, 'a blocked anchor needs a clear location on the same bank');
+    const safe = await evaluate(`(() => { const pose = tank; const m = battlefield.water; const {left,top,width,height} = map;
+      return m.depthAt(pose.x,pose.y) === 0 && solidContact.canOccupy(pose,[left,top,left+width,top+height]); })()`);
+    assert(safe, 'the recovered vehicle must be outside the blocking fixture and water');
+    stage = 'restart from the sunk vehicle dialog';
+    await pose(1200, 951, east);
+    await travel('w', state => state.river.condition === 'sunk', 'sink before restarting');
+    await until(() => evaluate("document.querySelector('#vehicle-recovery').open"), 'restart choice');
+    await evaluate("document.querySelector('[data-restart-game]').click(); true");
+    const restarted = await until(async () => {
+      const state = await snapshot();
+      return state?.tank.x === 1100 && state.tank.y === 930 && state;
+    }, 'restart resets the run', 120000);
+    assert.equal(restarted.shotCount, 0);
+    assert(restarted.bridges.every(bridge => bridge.sections.every(section => section.stage === 'intact')));
+    observations.restart = restarted.tank;
+    assert.deepEqual(errors, []);
+    observations.pageErrors = errors;
+    await writeFile(join(evidence, 'browser-results.json'), `${JSON.stringify(observations, null, 2)}\n`);
+    console.log('Bridge support, water depth, stationary support loss, and recovery passed.');
+    break verification;
+  }
   if (hosted) {
     stage = 'public release and offline readiness';
     observations.release = await evaluate(`document.querySelector('meta[name="iron-salvo-release"]')?.content`);
@@ -449,7 +1092,7 @@ verification: try {
       if (!baseline) {
         const prior = JSON.parse(await readFile(join(trailRoot, 'lower-west-baseline', 'browser-results.json'), 'utf8'));
         assert.deepEqual(observations.placements, prior.placements);
-        const spawnBaseline = existsSync(rolloutVisualBaseline) ? JSON.parse(await readFile(rolloutVisualBaseline, 'utf8')) : prior;
+        const spawnBaseline = existsSync(rolloutVisualBaseline) ? JSON.parse(await readFile(intactBaseline, 'utf8')) : prior;
         assert.equal(observations.screenshots['desktop-north'], spawnBaseline.screenshots['desktop-north']);
         for (const name of views.slice(1)) assert.notEqual(observations.screenshots[name], prior.screenshots[name]);
         stage = 'rut, verge, and junction surface probes';
@@ -1324,7 +1967,7 @@ verification: try {
     stage = 'River Farms driving smoke check';
     const before = await snapshot();
     // The original forward route from the outpost now leads into a solid cabin.
-    const travelKey = buildingContact || trailRollout ? 's' : 'w';
+    const travelKey = buildingContact || trailRollout || riverRegression ? 's' : 'w';
     await key(travelKey, true);
     const driven = await until(async () => {
       const state = await snapshot();
@@ -1389,6 +2032,14 @@ verification: try {
       const old = JSON.parse(await readFile(join(root, 'evidence', 'terrain-resistance', 'regression', 'browser-results.json'), 'utf8'));
       assert.deepEqual(observations.placements, old.placements, 'Road widening must preserve existing object placements');
       assert.notEqual(observations.screenshots['desktop-north'], old.screenshots['desktop-north'], 'Expected visible road widening');
+    }
+    if (baseline && riverRegression) {
+      const old = JSON.parse(await readFile(rolloutVisualBaseline, 'utf8'));
+      assert.deepEqual(observations.placements, old.placements, 'The river update must preserve existing scenery placements');
+      for (const name of ['north-village', 'woodland-outpost']) {
+        assert.equal(observations.screenshots[name], old.screenshots[name], `Unexpected change away from the river at ${name}`);
+      }
+      assert.notEqual(observations.screenshots['desktop-north'], old.screenshots['desktop-north'], 'Expected the corrected river and road overlap');
     }
     console.log(baseline ? 'River Farms visual baseline captured.' : trailRollout ? 'Two more farm trails verified. Scenery and unaffected views match.' :
       observations.authorizedPlacementChange ? 'River Farms screenshots and all other placements match the baseline.' :

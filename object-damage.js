@@ -52,6 +52,20 @@ const damageProfiles = {
   }),
 };
 
+function drawDamageFire(g, flameArt, smokeArt, fire, fade, scale = 1) {
+  const flame = (20 + 3 * Math.sin(fire.age * 17) + 2 * Math.sin(fire.age * 29)) * scale;
+  g.save();
+  g.globalAlpha = fade;
+  g.drawImage(flameArt, fire.x - flame / 2, fire.y - flame / 2, flame, flame);
+  for (let i = 0; i < 4; i++) {
+    const drift = (fire.age + i * .36) % 1.44;
+    const size = (18 + drift * 17) * scale;
+    g.globalAlpha = fade * .48 * Math.sin(Math.PI * drift / 1.44);
+    g.drawImage(smokeArt, fire.x + drift * 16 - size / 2, fire.y - drift * 22 - size / 2, size, size);
+  }
+  g.restore();
+}
+
 function createObjectDamage(placements, art, contact, refresh) {
   const states = new Map();
   for (const prop of placements) {
@@ -265,18 +279,7 @@ function createObjectDamage(placements, art, contact, refresh) {
   function drawFire(g) {
     for (const { fire, profile } of burning) {
       const fade = Math.min(1, (profile.burnTime - fire.age) * 2);
-      const flame = 20 + 3 * Math.sin(fire.age * 17) + 2 * Math.sin(fire.age * 29);
-      g.save();
-      g.globalAlpha = fade;
-      g.drawImage(art[profile.art.flame], fire.x - flame / 2, fire.y - flame / 2, flame, flame);
-      for (let i = 0; i < 4; i++) {
-        const drift = (fire.age + i * .36) % 1.44;
-        const size = 18 + drift * 17;
-        g.globalAlpha = fade * .48 * Math.sin(Math.PI * drift / 1.44);
-        g.drawImage(art[profile.art.smoke], fire.x + drift * 16 - size / 2,
-          fire.y - drift * 22 - size / 2, size, size);
-      }
-      g.restore();
+      drawDamageFire(g, art[profile.art.flame], art[profile.art.smoke], fire, fade);
     }
   }
 

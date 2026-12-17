@@ -18,6 +18,14 @@ See the [map object design and phased plan](MAP-OBJECTS.md) for the data design,
 
 The first slice has its own measurable road, grass, and mixed-surface checks. [Terrain design and verification plan](TERRAIN.md#first-playable-slice--firm-road-and-grass)
 
+## On-foot crew and demolition
+
+Proposed sequence for a future assignment. [Owner's design vision](../DESIGN.md#on-foot-crew-and-timed-charges)
+
+1. Add voluntary exit, on-foot movement, and boarding of reachable vehicles. Reuse the same crew state for vehicle switching and for continuing after a wreck. Verify the player can exit, walk, and reboard while the parked vehicle stays in place.
+2. Add crew vulnerability while dismounted. Verify that shell impacts, small-arms hits, and contact with a moving vehicle each pose a serious risk on foot. Test these rules in controlled scenarios as the relevant combat systems become available.
+3. Add timed charge placement near eligible map objects. Verify that a charge can be placed on foot, counts down after the driver moves away or reboards, and applies damage through the existing bridge, vehicle, and building systems. Exercise one object from each family before broadening coverage.
+
 ## Other proposed work
 
 | Candidate work | Possible scope | Example verification |

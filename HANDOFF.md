@@ -1,5 +1,17 @@
 # Iron Salvo — Development Handoff
 
+**Future vehicle recovery.** The owner wants play to continue after vehicle destruction through a nearby vehicle swap on foot or recovery when no suitable vehicle is nearby. Longer walks and tow-truck recovery are later possibilities. The current build still shows the restart dialog after destruction. [Owner’s vision](DESIGN.md#continuing-after-vehicle-destruction)
+
+**Localized crash damage and field repair are ready for local Brave playtest.** Vehicle crashes dent the side or end that made contact. Strong impacts can fracture nearby glass. Drive the box-bodied maintenance truck east of the wooden bridge, stop alongside a damaged vehicle, and press **R** or tap **Repair…**. Brave verified localized dents, glass damage, distinct shell marks, repair interruption, and completed touch repair. Owner visual review is pending. [Playtest directions](docs/VEHICLE-PLAYTEST.md#crash-damage-and-repair) · [Current task](TASK.md#localized-vehicle-crash-damage-and-field-repair)
+
+**Driveable vehicles ready for local playtest.** Stop alongside a parked vehicle and press **E** or tap **Switch to…**. The crew member crosses on foot before the target engine starts. The five tractors and eight new parked vehicles are driveable. Brave verified obstruction handling, keyboard and emulated-touch switching, the light tank turret, different ford outcomes, and the fuel-truck damage sequence. The original tank still passed the river regression. [Marked routes](docs/VEHICLE-PLAYTEST.md) · [Current task](TASK.md#driveable-vehicles-and-vehicle-switching)
+
+**River Farms playtest build.** The local checkout has deep water, shallows, and same-bank recovery. Brave verified intact crossings, partial submersion, stationary and moving collapse cases, and recovery. The existing crossings now use wooden, steel, and stone/concrete decks. The wooden span supports spreading animated fire. [Marked playtest routes](docs/RIVER-PLAYTEST.md) · [Current task](TASK.md#river-farms-traversal-recovery-and-destructible-bridges)
+
+**Ford checkpoint.** North Meadow, South Meadow, and Lower River are natural gravel shallows confined to the channel. Brave compared rendered banks with and without the ford, drove every crossing in both directions, and verified sinking and entry-bank recovery after leaving the shallows. The nearest bridge is at least 1,211 world units from each ford center. [Marked views](docs/RIVER-PLAYTEST.md#find-the-fords) · [Ford measurements](evidence/river-farms/fords/browser-results.json)
+
+**Collapsed spans.** The owner identified dirt showing beneath a broken bridge. The updated terrain order leaves the river visible in the gaps. Desktop Brave sampled open water at the failed wood, steel, and stone/concrete spans and verified collapse and recovery. [Corrected screenshot](evidence/river-farms/bridges/wood-gap.png) · [Bridge measurements](evidence/river-farms/bridges/browser-results.json)
+
 **Date:** 2026-12-16
 
 **Handoff state:** River Farms now blends firm-ground and grass handling under the tank's tracks. Desktop Brave verified the handling difference, mixed-surface transitions, and the existing visual, contact, and barn scenarios.
@@ -134,13 +146,13 @@ At a meaningful task boundary or session transfer, update this section from actu
 | Files changed / deliverables | Shared object types in `map-objects.js`, used by `battlefield.js`, `game.js`, and `index.html`. The browser harness adds a focused visual comparison. |
 | Launch and reproduce | Open `index.html`. Run `node tools/verify-browser.mjs --map-visual` to compare the current render against the saved baseline. |
 | Verified results / evidence paths | Three byte-identical desktop screenshots, 13,259 matching object placements, normal keyboard driving, and zero page errors. [Baseline](evidence/map-visual/baseline/) · [Verified results](evidence/map-visual/verified/) |
-| Known limitations | The first handling slice covers firm ground and grass in River Farms. Mud, physical water support, sinking, fords, crop drag, and fence damage remain future slices. Physical-device verification remains open. |
+| Known limitations | Vehicle switching and the shared depth rules are in the local build. Civilian ownership consequences, fuel delivery, and field maintenance remain design decisions. Physical handset review, mud, crop drag, and fence damage remain open. |
 | Material owner decisions needed | Task 001 aesthetic acceptance. |
 | Starting barn damage | Desktop Brave verified accumulated damage, two ignition outcomes with controlled randomness, animation, burnout, breach traversal, and the final ruin. [Evidence](evidence/barn-damage/) · [Art sources and prompts](art-source/BARN-DAMAGE-PROMPTS.md) |
 | Reproduce barn damage | Set `IRON_SALVO_CHROME` to the Brave executable and run `node tools/verify-browser.mjs --barn-damage`. The art packer is `tools/prepare-barn-art.ps1`. |
 | Starting tractor | Shove, wall pinning, rollover variation, and explosion-to-wreck verified. [Design](docs/TRACTOR-INTERACTION.md) · [Evidence](evidence/tractor-interaction/) |
 | Localized barn marks | New artwork for four sides and four corners. All eight contacts and accumulated marks passed in Brave, along with the earlier barn damage scenario. [Evidence](evidence/barn-impact-locations/) · [Art source](art-source/BARN-IMPACT-LOCATIONS-PROMPTS.md) |
 | Terrain reproduction | Set `IRON_SALVO_CHROME` to the Brave executable. Run `node tools/verify-browser.mjs --terrain-resistance --road-width-tuning` for the current handling and road-width measurements. The task record lists the damage check. |
-| Next proposed implementation | The owner identified the river as the likely next focus. Start with intact bridge support and deep-water sinking, then test a shallow ford as a separate step. [River plan](docs/TERRAIN.md#4-water-bridges-and-fords) |
+| Next review | Owner playtest of the local river and bridge build, including the visible river under failed spans, ford detours, and material readability. [Playtest directions](docs/RIVER-PLAYTEST.md) |
 
 When work exists, record reproducible build/run/test commands, exact evidence locations, failed checks, remaining work and relevant uncommitted changes. Do not mark aesthetic acceptance as verified on the owner's behalf. Do not automatically start another milestone or publish changes.
