@@ -1,5 +1,11 @@
 # Iron Salvo — Current Task Record
 
+## GitHub Pages deployment reliability
+
+**Authorization:** Owner authorized fixing and pushing the deployment workflow after the failed deployment of `f5123a3`. Separate artifact creation from deployment so retrying a failed deployment does not upload duplicate Pages artifacts. Handle delayed artifact visibility on the initial deployment. Verify the workflow locally and confirm the pushed commit's GitHub Pages deployment succeeds.
+
+**Acceptance:** A fresh workflow run builds and uploads one Pages artifact, deploys that artifact successfully, and a deployment-only retry does not upload another artifact. Record run evidence and any remaining limits.
+
 ## Field Repair Post perimeter
 
 **Authorization:** Add a temporary sandbag wall and entrance guard shack. Keep both vehicle approaches usable and reserve space for future expansion. Verify the perimeter and shack in the live renderer and check wall collision and vehicle access.
