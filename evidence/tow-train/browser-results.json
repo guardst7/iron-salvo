@@ -1,0 +1,47 @@
+{
+  "preservedParkedLink": true,
+  "loopRejected": true,
+  "duplicateLoadRejected": true,
+  "boardingAttachedLoadRejected": true,
+  "forwardMovement": [
+    43.226559173997884,
+    36.226559173997884,
+    28.726559173997884
+  ],
+  "reverseMovement": [
+    13.08277897454991,
+    13.08277897454991,
+    13.08277897454991
+  ],
+  "tailObstacle": "train-tail-obstacle",
+  "blockedPositions": [
+    [
+      -2750,
+      2912.3629969700523,
+      0
+    ],
+    [
+      -2750,
+      3053.3629969700523,
+      0
+    ],
+    [
+      -2750,
+      3182.8629969700523,
+      0
+    ]
+  ],
+  "preservedDownstreamLink": [
+    {
+      "rig": "field-post-wrecker",
+      "load": "player-tank"
+    }
+  ],
+  "bendHeadings": [
+    0.1441666733705862,
+    0.1261632201759646,
+    0.025709448569134707
+  ],
+  "tailGateOpen": true,
+  "runtimeErrors": []
+}

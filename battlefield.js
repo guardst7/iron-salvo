@@ -229,6 +229,7 @@ function composeBattlefield(art, map, crossingAngle) {
     const occurrence = placementsAtPose.get(positionKey) ?? 0;
     placementsAtPose.set(positionKey, occurrence + 1);
     prop.id = solid?.id ?? `${positionKey}:${occurrence}`;
+    if (solid?.name) prop.name = solid.name;
     if (solid) prop.footprint = solid.footprint;
     const damageProfile = solid?.damageProfile ?? map.damageTypes?.[key];
     if (damageProfile) prop.damageProfile = damageProfile;
@@ -409,7 +410,10 @@ function composeBattlefield(art, map, crossingAngle) {
     g.restore();
   }
 
-  function paintGround(g, x, y, size) {
+  const rememberedSeparately = prop => decks.has(prop) || prop.damageProfile || prop.pushProfile ||
+    prop.bales || vehicleProfiles[prop.type.id];
+
+  function paintGround(g, x, y, size, memory = false) {
     const tile = [x, y, x + size, y + size];
     if (layer.width !== size || layer.height !== size) layer.width = layer.height = size;
     g.setTransform(1, 0, 0, 1, -x, -y);
@@ -474,6 +478,7 @@ function composeBattlefield(art, map, crossingAngle) {
     }
     const localProps = propIndex(tile);
     for (const prop of localProps) {
+      if (memory && rememberedSeparately(prop)) continue;
       if (prop.moving || decks.has(prop) && prop.bridgeSections?.some(section => !section.integrity)) continue;
       if (prop.width < 35) {
         drawProp(g, prop);
@@ -481,11 +486,19 @@ function composeBattlefield(art, map, crossingAngle) {
       }
       drawShadow(g, prop);
     }
-    for (const prop of localProps) if (decks.has(prop)) paintBridge(g, prop, art, drawShadow);
+    if (!memory) for (const prop of localProps) if (decks.has(prop)) paintBridge(g, prop, art, drawShadow);
   }
 
   return {
     paintGround, crossing, bridge: bridgeProp, decks, fords, water, placements: props, hayBales, handling,
+    chart: { mainRoad, lanes, river, roadWidth, waterWidth, laneWidth, surfaces, trails },
+    paintMemoryGround: (g, x, y, size) => paintGround(g, x, y, size, true),
+    memoryProps: props.filter(rememberedSeparately),
+    staticMemoryProps: bounds => propIndex(bounds).filter(prop => !rememberedSeparately(prop) && prop.width >= 35),
+    drawRememberedDeck(g, prop) {
+      if (!prop.bridgeSections?.some(section => !section.integrity)) drawShadow(g, prop);
+      paintBridge(g, prop, art, drawShadow);
+    },
     visibleProps: bounds => [
       ...propIndex(bounds).filter(prop => !prop.moving && prop.width >= 35 && !decks.has(prop)),
       ...pushableProps.filter(prop => prop.moving),

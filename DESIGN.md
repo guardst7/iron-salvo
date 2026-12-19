@@ -63,7 +63,9 @@ The supporting notes propose ways to realize this vision, including a shared wor
 
 ## 2b. Owner's vision for driveable vehicles
 
-The player should be able to drive up beside a parked, unoccupied driveable vehicle and choose to switch to it. Leave a short delay for the player to get out, walk over, get in, and start the engine before control transfers. Whether taking a civilian vehicle counts as theft or carries any gameplay consequences remains open.
+The owner approved shared Allied sight. Every Allied vehicle and structure has a sight radius, including parked vehicles and vehicles away from the Field Repair Post. Explored ground remains known for the run. Outside current Allied sight, the player sees a slightly grayed view of the actual scenery as last observed. Hidden movement and changes to the world become visible when Allied sight returns. The owner approved switching to a discovered, operational, unoccupied Allied vehicle. Civilian vehicles join the roster only after discovery and in-person commandeering through the existing nearby boarding action. Whether commandeering has wider gameplay consequences remains open. [Exploration and vehicle switching plan](docs/EXPLORATION-AND-VEHICLE-SWITCHING.md)
+
+The owner approved two independent settings. **Require Exploration** gates terrain reveal. **Fog of War** gates live updates outside current Allied sight. With exploration on and fog off, explored ground stays live. With exploration off and fog on, map layout is known from the start and live updates still require Allied sight. Both off gives a fully live map. [Settings and visibility rules](docs/EXPLORATION-AND-VEHICLE-SWITCHING.md#settings)
 
 Populate the map with driveable farm tractors and period civilian cars and trucks from the 1930s and 1940s. The military roster should include army fuel and maintenance trucks and can grow to include other tanks and period military vehicles. The exact roster, vehicle roles, and how the transfer appears on screen remain open.
 
@@ -75,11 +77,11 @@ The local River Farms build uses these rules for the existing tractors and adds 
 
 ### Continuing after vehicle destruction
 
-When the player's vehicle is destroyed, the run should continue. If a usable, unoccupied vehicle is nearby and reachable on foot, the driver should be able to walk over, board it, and drive away. If there is no suitable vehicle nearby, offer vehicle recovery so the player can continue the same run. The recovery method and the definition of nearby are open design decisions.
+When the player's vehicle is disabled, the same vehicle switch menu remains available. For the current playtest, the driver exits and runs to a destination in the gameplay viewport, then boards it. For an off-screen destination the driver begins running toward it before the camera cuts to the destination. The viewport at confirmation determines which sequence plays, independently of fog settings. The distance-based transfer penalty is suspended. A replacement vehicle or recovery rig stays at its actual position until the player takes control.
 
 The Allied tank squadron has just moved into the area and operates from temporary facilities. Axis forces may already have entrenched positions, including pillboxes and bunkers. Missions will be defined separately.
 
-Plan a makeshift Allied Field Repair Post in an existing clearing near the far west edge of River Farms. It is the intended new-game spawn once built. When the player calls for recovery, the recovery vehicle should physically drive out and tow the wreck back for repair. Travel time and the drive back from the post are part of the penalty. Consider a light wrecker for civilian vehicles and a heavy recovery vehicle for tanks. Fuel-truck integration comes later. [Field Repair Post plan](docs/FIELD-REPAIR-POST.md)
+The makeshift Allied Field Repair Post near the far west edge of River Farms is the new-game spawn and repair destination. The owner selected player-driven recovery. A vehicle stays where the player left it while control switches to a recovery vehicle at its actual location. Both the heavy rig and the light wrecker can tow any unoccupied driveable vehicle on dry ground, including operational vehicles and civilian vehicles. The player can detach in the field or use the post's service bay. Fuel logistics remain future work. [Field Repair Post plan](docs/FIELD-REPAIR-POST.md)
 
 The owner confirmed the west-side candidate southwest of West Farm. Build and review the WWII Allied outpost first, with multiple destructible, flammable tents weaker than houses, a maintenance area, military Jeeps, and parked recovery vehicles. Implement working towing and recovery after the owner approves the outpost's appearance.
 
@@ -87,7 +89,9 @@ The owner approved the outpost's appearance and requested a larger motor pool wi
 
 Starting River Farms provides two independently driveable building-repair trucks at the post so the spare is available if the other truck is destroyed.
 
-The Field Repair Post has a temporary sandbag perimeter. The main entrance and the motor-pool exit in the south wall each have a guard shack and an automatic vehicle barrier. Leave clear room within the wall for future expansion.
+The Field Repair Post has a temporary sandbag perimeter. The main entrance and the motor-pool exit in the south wall each have a guard shack and an automatic barrier that opens for vehicles and the driver on foot. Leave clear room within the wall for future expansion.
+
+Tow bars belong to the vehicles in the run. A parked tow stays connected when the player switches vehicles. Recovery rigs can form a train with one incoming and one outgoing bar per vehicle. The driver operates the lead rig, and the train cannot form a loop. Either recovery rig can winch the front of a parked train within cable reach and automatically attach its tow bar at close range. An obstruction stops the pull and preserves the existing links. [World-owned tow connections](docs/TOW-CONNECTIONS.md)
 
 ### On-foot crew and timed charges
 

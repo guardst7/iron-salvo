@@ -1,0 +1,37 @@
+{
+  "ids": [
+    "train-practice-rig-1",
+    "train-practice-rig-2",
+    "train-practice-rig-3"
+  ],
+  "links": [
+    {
+      "rig": "train-practice-rig-2",
+      "load": "train-practice-rig-3"
+    },
+    {
+      "rig": "train-practice-rig-1",
+      "load": "train-practice-rig-2"
+    }
+  ],
+  "driveDistances": [
+    50.3907084425,
+    39.3907084425,
+    28.3907084425
+  ],
+  "approachesClear": true,
+  "noVehicleRepositioning": true,
+  "winchCableUnits": 157.71233912000116,
+  "blockedTravel": [
+    33.43219999999701,
+    33.43219999999701
+  ],
+  "rearBarSpanAtStop": 26,
+  "winchTravel": [
+    131.71233912000116,
+    131.71233912000116
+  ],
+  "winchingRigStayedParked": true,
+  "autoAttached": true,
+  "runtimeErrors": []
+}

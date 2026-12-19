@@ -78,6 +78,10 @@ function rectangleContactPoint(hull, fixture) {
   };
 }
 
+function fixtureIgnored(id, ignore) {
+  return ignore instanceof Set ? ignore.has(id) : id === ignore;
+}
+
 function createSolidContact(placements, hull, solidBuildings) {
   function originalFixtures({ id, type, x, y, angle, width, height, anchor, footprint, damageProfile }) {
     if (footprint) return [{ id, heading: angle, damageProfile, ...footprintBox(x, y, angle, footprint) }];
@@ -131,7 +135,7 @@ function createSolidContact(placements, hull, solidBuildings) {
         if (box.x - extentX < bounds[0] || box.y - extentY < bounds[1] ||
             box.x + extentX > bounds[2] || box.y + extentY > bounds[3]) return { id: 'world-edge' };
       }
-      return candidates.find(fixture => fixture.id !== ignore && footprintSeparation(box, fixture) <= clearance);
+      return candidates.find(fixture => !fixtureIgnored(fixture.id, ignore) && footprintSeparation(box, fixture) <= clearance);
     };
     // Bound each sample by half a world unit of corner travel, including pivoting.
     const steps = Math.ceil((Math.hypot(dx, dy) + radius * Math.abs(turn)) / .5);
@@ -171,7 +175,7 @@ function createSolidContact(placements, hull, solidBuildings) {
     const rx = Math.abs(box.axes[0][0]) * box.halfWidth + Math.abs(box.axes[1][0]) * box.halfLength;
     const ry = Math.abs(box.axes[0][1]) * box.halfWidth + Math.abs(box.axes[1][1]) * box.halfLength;
     if (x - rx < bounds[0] || y - ry < bounds[1] || x + rx > bounds[2] || y + ry > bounds[3]) return false;
-    return !nearby([x - rx, y - ry, x + rx, y + ry]).some(fixture => fixture.id !== ignore && footprintSeparation(box, fixture) <= clearance);
+    return !nearby([x - rx, y - ry, x + rx, y + ry]).some(fixture => !fixtureIgnored(fixture.id, ignore) && footprintSeparation(box, fixture) <= clearance);
   }
 
   function trace(x, y, dx, dy, length, additionalTargets = [], firingDeck, firingVehicle) {

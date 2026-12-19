@@ -9,10 +9,16 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const exploration = process.argv.includes('--exploration');
+const vehicleRoster = process.argv.includes('--vehicle-roster');
+const loadedTow = process.argv.includes('--loaded-tow');
+const towTrain = process.argv.includes('--tow-train');
+const towPractice = process.argv.includes('--tow-practice');
 const repairPostSurvey = process.argv.includes('--repair-post-survey');
 const repairPost = process.argv.includes('--repair-post');
 const buildingRepair = process.argv.includes('--building-repair');
-const pwa = process.argv.includes('--pwa');
+const pwaIcons = process.argv.includes('--pwa-icons');
+const pwa = pwaIcons || process.argv.includes('--pwa');
 const vehicleGuide = process.argv.includes('--vehicle-guide');
 const vehicleBoarding = process.argv.includes('--vehicle-boarding');
 const vehicleService = process.argv.includes('--vehicle-service');
@@ -56,7 +62,12 @@ const intactBaseline = existsSync(riverVisualBaseline) ? riverVisualBaseline :
 const visualRoot = roadWidthTuning || existsSync(newVisualBaseline) ? roadWidthRoot :
   join(root, 'evidence', buildingContact ? 'building-contact' : 'map-visual');
 const trailRoot = join(root, 'evidence', 'farm-trail');
-const evidence = repairPostSurvey ? join(root, 'evidence', 'field-repair-post', 'survey') :
+const evidence = towPractice ? join(root, 'evidence', 'tow-practice') :
+  towTrain ? join(root, 'evidence', 'tow-train') :
+  loadedTow ? join(root, 'evidence', 'loaded-tow') :
+  vehicleRoster ? join(root, 'evidence', 'vehicle-roster') :
+  exploration ? join(root, 'evidence', 'exploration') :
+  repairPostSurvey ? join(root, 'evidence', 'field-repair-post', 'survey') :
   buildingRepair ? join(root, 'evidence', 'field-repair-post', 'building-repair') :
   repairPost ? join(root, 'evidence', 'field-repair-post', 'outpost') :
   vehicleService ? join(root, 'evidence', 'vehicle-service') :
@@ -64,7 +75,7 @@ const evidence = repairPostSurvey ? join(root, 'evidence', 'field-repair-post', 
   riverTraversal ? join(root, 'evidence', 'river-farms', fordTraversal ? 'fords' : bridgeDestruction ? 'bridges' : riverGuide ? 'guide' : 'traversal') :
   riverRegression ? join(root, 'evidence', 'river-farms', pwa ? 'offline-regression' :
     visual ? (baseline ? 'visual-baseline' : 'map-regression') : 'handling-regression') :
-  hosted ? join(root, 'evidence', 'pwa', 'hosted') : pwa ? join(root, 'evidence', 'pwa') :
+  hosted ? join(root, 'evidence', 'pwa', 'hosted') : pwaIcons ? join(root, 'evidence', 'pwa', 'icons') : pwa ? join(root, 'evidence', 'pwa') :
   trailRollout ? join(trailRolloutRoot, baseline ? 'baseline' : 'verified') :
   farmTrail ? join(trailRoot, baseline ? 'lower-west-baseline' : existsSync(rolloutVisualBaseline) ? 'rollout-regression' : 'verified') :
   terrainResistance && existsSync(rolloutVisualBaseline) ? join(trailRolloutRoot, 'handling-regression') :
@@ -281,8 +292,8 @@ verification: try {
   const navigationStarted = performance.now();
   let release = 'test-a', networkAvailable = true;
   let launchUrl = hosted ? 'https://guardst7.github.io/iron-salvo/?verify' : new URL('../index.html?verify', import.meta.url).href;
-  if (pwa || bridgeDestruction || fordTraversal) {
-    if (pwa) for (const version of ['test-a', 'test-b']) {
+  if (pwa || bridgeDestruction || fordTraversal || exploration || vehicleRoster || loadedTow || towTrain || towPractice) {
+    if (pwa) for (const version of (pwaIcons ? ['test-a'] : ['test-a', 'test-b'])) {
       execFileSync(process.execPath, [join(root, 'build-site.cjs'), join(profile, version), version]);
     }
     const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
@@ -305,6 +316,93 @@ verification: try {
     launchUrl = `http://127.0.0.1:${siteServer.address().port}/iron-salvo/?verify`;
   }
   await send('Page.navigate', { url: launchUrl });
+  if (pwaIcons) {
+    stage = 'built app icon manifest and offline cache';
+    await until(() => evaluate(`document.querySelector('[data-app-status]')?.textContent === 'Ready to play offline.'`),
+      'complete offline icon cache', 60000);
+    const icons = await evaluate(`(async () => {
+      const manifestUrl = document.querySelector('link[rel="manifest"]').href;
+      const manifest = await fetch(manifestUrl).then(response => response.json());
+      const [cacheName] = await caches.keys();
+      const cache = await caches.open(cacheName);
+      const urls = manifest.icons.map(icon => ({
+        url: new URL(icon.src, manifestUrl).href, sizes: icon.sizes, purpose: icon.purpose,
+      }));
+      const favicon = document.querySelector('link[rel="icon"]').href;
+      const appleTouch = document.querySelector('link[rel="apple-touch-icon"]').href;
+      if (favicon !== urls[0].url) throw new Error('The favicon and standard 192px icon should use the same artwork');
+      urls.push({ url: appleTouch, sizes: '180x180', purpose: 'apple-touch' });
+      return Promise.all(urls.map(async ({ url, sizes, purpose }) => {
+        const cached = await cache.match(url);
+        if (!cached) throw new Error('Icon missing from the offline cache: ' + url);
+        const blob = await cached.blob();
+        const bitmap = await createImageBitmap(blob);
+        const { width, height } = bitmap;
+        bitmap.close();
+        const digest = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
+        const sha256 = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+        return { file: new URL(url).pathname.split('/').pop(), sizes, purpose, width, height, sha256 };
+      }));
+    })()`, true);
+    assert.deepEqual(icons.map(({ file, purpose }) => [file, purpose]), [
+      ['icon-192.png', 'any'], ['icon-512.png', 'any'], ['icon-maskable-512.png', 'maskable'], ['icon-180.png', 'apple-touch'],
+    ]);
+    for (const { file, sizes, width, height, sha256 } of icons) {
+      assert.equal(`${width}x${height}`, sizes);
+      assert.equal(sha256, createHash('sha256').update(await readFile(join(root, 'assets', 'pwa', file))).digest('hex'));
+    }
+    const { installabilityErrors } = await send('Page.getInstallabilityErrors');
+    assert.deepEqual(installabilityErrors, []);
+    assert.deepEqual(errors, []);
+    await writeFile(join(evidence, 'browser-results.json'), JSON.stringify({ icons, installabilityErrors }, null, 2) + '\n');
+    console.log('The favicon, install icons, and Apple touch icon match the built offline cache.');
+    break verification;
+  }
+  if (towPractice) {
+    stage = 'assembling the staged practice rigs';
+    const { verifyPracticeRigs } = await import('./tow-train-check.mjs');
+    const results = await verifyPracticeRigs({ evaluate, snapshot, until, key, screenshot });
+    assert.deepEqual(errors, []);
+    await writeFile(join(evidence, 'browser-results.json'), JSON.stringify({ ...results, runtimeErrors: errors }, null, 2) + '\n');
+    console.log('The staged rigs were driven as a train. The winch stopped at a tail obstruction and attached automatically after retry.');
+    break verification;
+  }
+  if (towTrain) {
+    stage = 'parked tow connections and three-vehicle train';
+    const { verifyTowTrain } = await import('./tow-train-check.mjs');
+    const results = await verifyTowTrain({ evaluate, snapshot, until, layout, send, key, screenshot });
+    assert.deepEqual(errors, []);
+    await writeFile(join(evidence, 'browser-results.json'), JSON.stringify({ ...results, runtimeErrors: errors }, null, 2) + '\n');
+    console.log('Parked links, loaded train, tail obstruction, and downstream link persistence verified.');
+    break verification;
+  }
+  if (loadedTow) {
+    stage = 'loaded tow through the south gate';
+    const { verifyLoadedTow } = await import('./loaded-tow-check.mjs');
+    const results = await verifyLoadedTow({ evaluate, snapshot, until, layout, send, mouse, touch, key, screenshot });
+    assert.deepEqual(errors, []);
+    await writeFile(join(evidence, 'browser-results.json'), JSON.stringify({ ...results, runtimeErrors: errors }, null, 2) + '\n');
+    console.log('Heavy loaded tow, blocked load, south gate, service, and reboarding verified.');
+    break verification;
+  }
+  if (vehicleRoster) {
+    stage = 'Allied roster, on-screen and off-screen driver runs, and commandeering';
+    const { verifyVehicleRoster } = await import('./vehicle-roster-check.mjs');
+    const results = await verifyVehicleRoster({ evaluate, snapshot, until, camera, layout, send, mouse, touch, key, screenshot, launchUrl });
+    assert.deepEqual(errors, []);
+    await writeFile(join(evidence, 'browser-results.json'), JSON.stringify({ ...results, runtimeErrors: errors }, null, 2) + '\n');
+    console.log('Visible driver transfers, viewport classification, cancellation, and civilian commandeering verified.');
+    break verification;
+  }
+  if (exploration) {
+    stage = 'shared Allied sight and remembered scenery';
+    const { verifyExploration } = await import('./exploration-check.mjs');
+    const results = await verifyExploration({ evaluate, snapshot, until, layout, send, mouse, touch, key, screenshot });
+    assert.deepEqual(errors, []);
+    await writeFile(join(evidence, 'shared-sight-results.json'), JSON.stringify({ ...results, runtimeErrors: errors }, null, 2) + '\n');
+    console.log('Shared Allied sight, frozen scenery, four visibility modes, and touch settings verified.');
+    break verification;
+  }
   if (repairPost || buildingRepair) {
     stage = 'verifying the Field Repair Post';
     const initial = await until(async () => {
@@ -761,13 +859,10 @@ verification: try {
     await screenshot('tractor-offer');
     await evaluate(`solidContact.moveFixture({ id:'test-walk-blocker', x:1149, y:tank.y-22, angle:0 }, {width:6,length:170})`);
     await key('e', true); await key('e', false);
-    await until(async () => (await snapshot()).vehicleTransfer.includes('clear side'), 'a blocked walk cannot transfer control');
-    assert.equal(occupied(await snapshot()).id, 'player-tank');
-    await evaluate(`solidContact.removeFixture({id:'test-walk-blocker'})`);
-    await key('e', true); await key('e', false);
-    await until(async () => (await snapshot()).vehicleTransfer.startsWith('Walking'), 'visible walk phase');
+    await until(async () => (await snapshot()).vehicleCrew, 'visible crew despite the blocked straight approach');
     await screenshot('walk-to-tractor');
     const tractor = await transferTo('starting-farm-tractor');
+    await evaluate(`solidContact.removeFixture({id:'test-walk-blocker'})`);
     assert.equal(tractor.shotCount, byTractor.shotCount);
     const parkedTank = tractor.vehicles.find(vehicle => vehicle.id === 'player-tank');
     assert(distance(parkedTank, byTractor.tank) < .01);

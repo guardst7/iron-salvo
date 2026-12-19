@@ -1,0 +1,44 @@
+{
+  "startExplored": 1540,
+  "startContacts": [
+    "player-tank",
+    "field-post-service-tank",
+    "field-post-maintenance",
+    "field-post-pool-tank-1",
+    "field-post-pool-tank-2",
+    "field-post-pool-tank-3",
+    "field-post-pool-fuel",
+    "field-engineer-truck",
+    "field-engineer-truck-spare",
+    "field-post-duty-jeep",
+    "field-post-medical-jeep",
+    "field-post-wrecker",
+    "field-post-recovery-rig"
+  ],
+  "atFarm": {
+    "x": -2206.1027724702058,
+    "y": 1260,
+    "heading": 1.5707963267948966,
+    "turret": 0,
+    "speed": 0
+  },
+  "atFarmExplored": 2301,
+  "lastSeen": {
+    "id": "west-farm-saloon",
+    "x": -1870,
+    "y": 817,
+    "allied": false,
+    "label": "Blue civilian saloon",
+    "disabled": false,
+    "live": false,
+    "discovered": true,
+    "active": false
+  },
+  "toggledWithTouch": true,
+  "layouts": [
+    "portrait",
+    "landscape"
+  ],
+  "fogPersistedOnReload": true,
+  "runtimeErrors": []
+}

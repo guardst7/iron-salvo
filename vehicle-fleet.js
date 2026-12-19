@@ -1,4 +1,7 @@
 const vehicleProfiles = {
+  'field-jeep': { label: 'Army Jeep', integrity: 65, ignition: .4, rates: [187, 66, 235, 346, 2.5], depth: .46 },
+  'field-wrecker': { label: 'Light wrecker', integrity: 92, ignition: .38, rates: [145, 58, 175, 289, 1.9], depth: .58 },
+  'field-recovery-rig': { label: 'Heavy recovery rig', integrity: 145, ignition: .32, rates: [112, 53, 135, 260, 1.5], depth: .63 },
   'engineer-truck': { label: 'Army engineer truck', integrity: 84, ignition: .38, rates: [142, 56, 165, 294, 1.95], depth: .57 },
   'player-tank': { label: 'Medium tank', armed: true, track: true, integrity: 150, ignition: .28, movement: tuning.tank, water: tuning.tankWater },
   'light-tank': { label: 'Light tank', armed: true, track: true, integrity: 118, ignition: .32, rates: [175, 97, 260, 365, 2.18], depth: .66 },
@@ -18,23 +21,32 @@ const vehicleProfiles = {
 
 const vehicleImpactMinimum = 24;
 const vehicleRepairTime = 3.5;
+const nearbyBoardingRange = 120;
+const boardingTime = .72;
+const runningSpeed = 112;
+const exitTime = .25;
 const vehicleImpactAngle = { front: 0, right: Math.PI / 2, rear: Math.PI, left: -Math.PI / 2 };
 
-function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorInteraction, objectDamage, refresh }) {
+function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorInteraction, objectDamage, refresh,
+  onScreen, evacuationPoint, gateIds = new Set(), alliedIds = [] }) {
   const initial = { id: 'player-tank', type: { id: 'player-tank' }, image: art.hull, x: pose.x, y: pose.y, angle: pose.heading,
     footprint: tuning.hullFootprint, width: tuning.hull.width, height: tuning.hull.height, anchor: tuning.hull.pivotY };
   const vehicles = new Map();
   const effects = new Set();
   const walkerFootprint = { width: 9, length: 9 };
-  let active, offer, transfer, repair, repairOffer, repairMessage, repairMessageTime = 0, blockedHint = 0;
+  const alliedVehicles = new Set(['player-tank', ...alliedIds]);
+  let active, offer, transfer, repair, repairOffer, repairMessage, repairMessageTime = 0;
+  let transferMessage = '', transferMessageTime = 0;
   const collisionCooldown = new Map();
+  let attachedAsLoad = () => false;
 
   for (const prop of [initial, ...props]) {
-    const profile = vehicleProfiles[prop.type.id];
-    if (!profile) continue;
+    const baseProfile = vehicleProfiles[prop.type.id];
+    if (!baseProfile) continue;
+    const profile = prop.name ? { ...baseProfile, label: prop.name } : baseProfile;
     const [forward, reverse, acceleration, braking, turn] = profile.rates ?? [];
     const vehicle = { prop, profile, integrity: profile.integrity, marks: [], glass: [], collisionLayer: null,
-      fire: null, burst: 0, turret: 0,
+      fire: null, burst: 0, turret: 0, allied: alliedVehicles.has(prop.id), commandeered: false, submerged: false,
       movement: profile.movement ?? { forward, reverse, acceleration, braking, turn, aim: tuning.tank.aim },
       water: profile.water ?? { ...tuning.tankWater, wadingDepth: profile.depth } };
     vehicles.set(prop.id, vehicle);
@@ -48,7 +60,8 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorI
   }
 
   function available(vehicle) {
-    return vehicle !== active && vehicle.integrity > 0 && tractorInteraction.isParked(vehicle.prop.id) &&
+    return vehicle !== active && !vehicle.prop.driven && vehicle.integrity > 0 && vehicle.fire === null &&
+      !vehicle.submerged && !vehicle.inRecoveryService && !attachedAsLoad(vehicle.prop.id) && tractorInteraction.isParked(vehicle.prop.id) &&
       dryPosition(vehicle.prop.x, vehicle.prop.y, vehicle.prop.footprint);
   }
 
@@ -60,23 +73,126 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorI
       y: prop.y + sin * side * radius - cos * forward, heading: 0 }));
   }
 
-  function walkTo(vehicle) {
+  function walkTo(vehicle, maxDistance = 100, ignore) {
     let best;
     for (const from of doors({ ...pose, footprint: active.prop.footprint }, pose.heading)) {
-      if (!contact.canOccupy(from, bounds, walkerFootprint)) continue;
+      if (!contact.canOccupy(from, bounds, walkerFootprint, ignore)) continue;
       for (const to of doors(vehicle.prop, vehicle.prop.angle)) {
         const distance = Math.hypot(to.x - from.x, to.y - from.y);
-        if (distance > 100 || (best && distance >= best.distance)) continue;
-        if (!contact.canOccupy(to, bounds, walkerFootprint) || contact.sweep(from, to, walkerFootprint, { bounds })) continue;
+        if (distance > maxDistance || (best && distance >= best.distance)) continue;
+        if (!contact.canOccupy(to, bounds, walkerFootprint, ignore) ||
+            contact.sweep(from, to, walkerFootprint, { bounds, ignore })) continue;
         best = { from, to, distance };
       }
     }
     return best;
   }
 
+  const distanceBetween = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+  function runRoute(points) {
+    let distance = 0;
+    const legs = points.slice(1).map((to, i) => {
+      const from = points[i];
+      const length = distanceBetween(from, to);
+      const leg = { from, to, length, start: distance };
+      distance += length;
+      return leg;
+    });
+    return { legs, distance };
+  }
+
+  function runnerClear(from, to, blocker, ignore) {
+    const start = { x: from.x, y: from.y, heading: 0 };
+    const end = { x: to.x, y: to.y, heading: 0 };
+    if (!contact.canOccupy(end, bounds, walkerFootprint, ignore) ||
+        contact.sweep(start, end, walkerFootprint, { bounds, blocker, ignore })) return false;
+    if (!water) return true;
+    const samples = Math.max(1, Math.ceil(distanceBetween(from, to) / 9));
+    for (let i = 0; i <= samples; i++) {
+      const x = from.x + (to.x - from.x) * i / samples;
+      const y = from.y + (to.y - from.y) * i / samples;
+      if (water.depthAt(x, y) && !water.deckAt(x, y)) return false;
+    }
+    return true;
+  }
+
+  function detour(starts, ends, clear) {
+    const step = 16, margin = 144;
+    const points = [...starts, ...ends];
+    const left = Math.min(...points.map(p => p.x)) - margin, right = Math.max(...points.map(p => p.x)) + margin;
+    const top = Math.min(...points.map(p => p.y)) - margin, bottom = Math.max(...points.map(p => p.y)) + margin;
+    const offsets = [-1, 0, 1].flatMap(x => [-1, 0, 1].map(y => [x, y])).filter(([x, y]) => x || y);
+    const open = [];
+    const costs = new Map();
+    const estimate = point => Math.min(...ends.map(end => distanceBetween(point, end)));
+    function queue(point, previous, length, id) {
+      if (length >= (costs.get(id) ?? Infinity)) return;
+      costs.set(id, length);
+      open.push({ point, previous, length, id, score: length + estimate(point) });
+    }
+    for (const [i, start] of starts.entries()) queue(start, null, 0, `door-${i}`);
+    while (open.length) {
+      open.sort((a, b) => b.score - a.score);
+      const node = open.pop();
+      if (node.length !== costs.get(node.id)) continue;
+      const { point } = node;
+      if (node.id === 'destination') {
+        const route = [];
+        for (let next = node; next; next = next.previous) route.unshift(next.point);
+        return runRoute(route);
+      }
+      for (const end of ends) {
+        const length = distanceBetween(point, end);
+        if (length <= step * 2 && clear(point, end)) queue(end, node, node.length + length, 'destination');
+      }
+      for (const [dx, dy] of offsets) {
+        const x = Math.round(point.x / step) + dx, y = Math.round(point.y / step) + dy;
+        const next = { x: x * step, y: y * step, heading: 0 };
+        if (next.x < left || next.x > right || next.y < top || next.y > bottom) continue;
+        const id = `${x},${y}`;
+        const length = node.length + distanceBetween(point, next);
+        if (length < (costs.get(id) ?? Infinity) && clear(point, next)) queue(next, node, length, id);
+      }
+    }
+  }
+
+  function planRun(target, remote, bank) {
+    const { x, y, heading } = pose;
+    const shape = active.prop.footprint;
+    const blocker = footprintBox(x, y, heading, shape);
+    // A checkpoint can open during the run. Only ignore its boom when planning.
+    const clear = (from, to) => runnerClear(from, to, blocker, gateIds);
+    const starts = (bank ? [{ ...bank, heading: 0 }] : doors({ x, y, footprint: shape }, heading))
+      .filter(point => clear(point, point));
+    if (!starts.length) return null;
+    if (remote) {
+      const origin = bank ?? pose;
+      const direction = Math.atan2(target.prop.y - origin.y, target.prop.x - origin.x);
+      const ordered = [...starts].sort((a, b) => distanceBetween(a, target.prop) - distanceBetween(b, target.prop));
+      // Use the same short departure for any distance. Try a clear angle if the direct line is blocked.
+      for (const length of [72, 48, 28]) {
+        for (const turn of [0, -.45, .45, -.85, .85, -1.3, 1.3]) {
+          for (const from of ordered) {
+            const to = { x: from.x + Math.cos(direction + turn) * length,
+              y: from.y + Math.sin(direction + turn) * length, heading: 0 };
+            if (clear(from, to)) return { route: runRoute([from, to]), blocker };
+          }
+        }
+      }
+      return null;
+    }
+    const ends = doors(target.prop, target.prop.angle).filter(point => clear(point, point));
+    if (!ends.length) return null;
+    const direct = starts.flatMap(from => ends.map(to => ({ from, to, distance: distanceBetween(from, to) })))
+      .sort((a, b) => a.distance - b.distance).find(({ from, to }) => clear(from, to));
+    const route = direct ? runRoute([direct.from, direct.to]) : detour(starts, ends, clear);
+    return route ? { route, blocker } : null;
+  }
+
   function currentOffer() {
     if (transfer || repair || active.integrity <= 0 || Math.abs(pose.speed) > 5 || !dryPosition(pose.x, pose.y, active.prop.footprint)) return null;
-    let closest = 120, candidate;
+    let closest = nearbyBoardingRange, candidate;
     for (const vehicle of vehicles.values()) {
       const distance = Math.hypot(vehicle.prop.x - pose.x, vehicle.prop.y - pose.y);
       if (distance < closest && available(vehicle)) {
@@ -87,18 +203,107 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorI
     return candidate ?? null;
   }
 
-  function begin() {
-    const target = currentOffer();
-    if (!target) return false;
-    const route = walkTo(target);
-    if (!route) {
-      blockedHint = 1.4;
+  function targetProblem(target) {
+    if (target === active || target.prop.driven) return 'Vehicle is occupied.';
+    if (attachedAsLoad(target.prop.id)) return 'Detach its incoming tow bar before boarding.';
+    if (!target.integrity) return 'Vehicle is disabled.';
+    if (target.inRecoveryService) return 'Vehicle is in the service bay.';
+    if (target.fire !== null) return 'Vehicle is burning.';
+    const { id, x, y, angle, footprint } = target.prop;
+    if (target.submerged || !dryPosition(x, y, footprint)) return 'Vehicle is in the water.';
+    if (!tractorInteraction.isParked(id)) return 'Vehicle is moving or tipped.';
+    if (!contact.canOccupy({ x, y, heading: angle }, bounds, footprint, id)) return 'Vehicle is blocked.';
+    return '';
+  }
+
+  function previewTransfer(id, discovered, localAction = false) {
+    const target = vehicles.get(id);
+    if (!target || (!localAction && (!discovered || !target.allied))) return null;
+    const { x, y, angle } = target.prop;
+    const distance = Math.hypot(x - pose.x, y - pose.y);
+    if (localAction && distance >= nearbyBoardingRange) return null;
+    const remote = !localAction && !onScreen(target.prop);
+    const reason = targetProblem(target) || (transfer ? 'A transfer is already in progress.' :
+      repair ? 'Finish or interrupt the current repair first.' :
+      Math.abs(pose.speed) > 5 ? 'Stop your current vehicle first.' : '');
+    return { target, x, y, angle, remote, localAction, distance, reason };
+  }
+
+  function reportTransfer(message) {
+    transferMessage = message;
+    transferMessageTime = 3.5;
+  }
+
+  function startTransfer(plan) {
+    if (!plan || plan.reason) {
+      if (plan?.reason) reportTransfer(plan.reason);
       return false;
     }
     pose.speed = 0;
-    transfer = { ...route, target, age: 0, walkTime: Math.max(.3, route.distance / 66) };
-    blockedHint = 0;
+    transfer = { ...plan, age: 0, sourceWasOperable: active.integrity > 0 };
+    transferMessageTime = 0;
     offer = null;
+    return true;
+  }
+
+  function beginTransfer(id, discovered, sourceSubmerged = false) {
+    const plan = previewTransfer(id, discovered);
+    if (!plan || plan.reason) return startTransfer(plan);
+    const bank = sourceSubmerged ? evacuationPoint() : null;
+    const run = !sourceSubmerged || bank ? planRun(plan.target, plan.remote, bank) : null;
+    if (!run) {
+      reportTransfer(plan.remote ? 'There is no clear way to run toward that vehicle.' : 'There is no clear route to that vehicle.');
+      return false;
+    }
+    return startRun(plan, run, plan.remote, Boolean(bank));
+  }
+
+  function startRun(plan, run, cut, fromBank = false) {
+    const walkTime = run ? Math.max(.15, run.route.distance / runningSpeed) : 0;
+    return startTransfer({ ...plan, ...run, walkTime, running: true, cut, fromBank,
+      duration: (cut ? exitTime : boardingTime) + walkTime });
+  }
+
+  function begin() {
+    const target = currentOffer();
+    if (!target) return false;
+    const plan = previewTransfer(target.prop.id, false, true);
+    if (!plan || plan.reason) return startTransfer(plan);
+    const run = planRun(target, false);
+    return run ? startRun(plan, run, false) : startRun(plan, planRun(target, true), true);
+  }
+
+  function boardServiced(vehicle) {
+    if (transfer || repair || targetProblem(vehicle) || Math.abs(pose.speed) > 5) return false;
+    const maxWalk = 200;
+    const route = walkTo(vehicle, maxWalk, gateIds);
+    if (!route) return false;
+    const walkTime = Math.max(.3, route.distance / 66);
+    const { x, y, angle } = vehicle.prop;
+    return startTransfer({ target: vehicle, x, y, angle, remote: false, route, maxWalk, walkTime, duration: boardingTime + walkTime });
+  }
+
+  function moveParkedVehicle(vehicle, next) {
+    const { prop } = vehicle;
+    unbake(prop);
+    Object.assign(prop, { x: next.x, y: next.y, angle: next.heading });
+    contact.moveFixture(prop, prop.footprint);
+  }
+
+  function restoreRecoveredVehicle(vehicle) {
+    tractorInteraction.restoreTowable(vehicle.prop.id);
+    vehicle.inRecoveryService = false;
+    vehicle.integrity = vehicle.profile.integrity;
+    vehicle.marks.length = vehicle.glass.length = 0;
+    vehicle.collisionLayer = null;
+    vehicle.fire = null;
+    vehicle.burst = 0;
+  }
+
+  function cancelTransfer(message = 'Vehicle transfer cancelled.') {
+    if (!transfer) return false;
+    transfer = null;
+    reportTransfer(message);
     return true;
   }
 
@@ -181,30 +386,65 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorI
     refresh([prop.x - radius, prop.y - radius, prop.x + radius, prop.y + radius]);
   }
 
-  function tickTransfer(dt) {
+  function tickTransfer(dt, sourceSubmerged) {
+    transferMessageTime = Math.max(0, transferMessageTime - dt);
     if (!transfer) {
-      blockedHint = Math.max(0, blockedHint - dt);
       offer = currentOffer();
       return false;
     }
-    const { target, walkTime } = transfer;
-    if (!available(target) || active.integrity <= 0) {
-      transfer = null;
+    const { target, x, y, angle, remote, duration, running, blocker, fromBank, sourceWasOperable } = transfer;
+    const problem = targetProblem(target);
+    if (problem) { cancelTransfer(problem); return false; }
+    if (target.prop.x !== x || target.prop.y !== y || target.prop.angle !== angle) {
+      cancelTransfer('The destination vehicle moved.');
+      return false;
+    }
+    if (sourceWasOperable && !active.integrity) {
+      cancelTransfer('Transfer interrupted by vehicle damage.');
+      return false;
+    }
+    transfer.waitingForGate = false;
+    if (running && sourceSubmerged && !fromBank) {
+      cancelTransfer('The boarding route is blocked.');
+      return false;
+    }
+    const before = transfer.route && crewPosition(transfer.age);
+    const after = transfer.route && crewPosition(transfer.age + dt);
+    if (running && before) {
+      const clear = ignore => before.leg === after.leg ? runnerClear(before, after, blocker, ignore) :
+        runnerClear(before, before.leg.to, blocker, ignore) && runnerClear(before.leg.to, after, blocker, ignore);
+      if (!clear()) {
+        if (clear(gateIds)) transfer.waitingForGate = true;
+        else if (transfer.localAction) {
+          transfer.cut = true;
+          transfer.duration = Math.max(exitTime, transfer.age);
+          transfer.route = null;
+        }
+        else cancelTransfer('The boarding route is blocked.');
+        return false;
+      }
+    } else if (before && gateIds.size && gateIds.has(contact.sweep(before, after, walkerFootprint, { bounds })?.fixture)) {
+      transfer.waitingForGate = true;
       return false;
     }
     transfer.age += dt;
-    if (transfer.age < .25 + walkTime + .47) return false;
-    if (!walkTo(target)) {
-      transfer = null;
+    if (transfer.age < duration) return false;
+    if (!running && (sourceSubmerged || !walkTo(target, transfer.maxWalk, gateIds))) {
+      cancelTransfer('The boarding route is blocked.');
       return false;
     }
     sync();
     active.prop.driven = false;
-    contact.moveFixture(active.prop, active.prop.footprint);
+    active.submerged = Boolean(sourceSubmerged);
+    if (!active.submerged) contact.moveFixture(active.prop, active.prop.footprint);
     unbake(target.prop);
     contact.removeFixture(target.prop);
     active = target;
     active.prop.driven = true;
+    if (!active.allied && !remote) {
+      active.allied = true;
+      active.commandeered = true;
+    }
     Object.assign(pose, { x: active.prop.x, y: active.prop.y, heading: active.prop.angle, turret: active.turret, speed: 0 });
     offer = transfer = null;
     return true;
@@ -381,15 +621,30 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorI
     }
   }
 
+  function crewPosition(age) {
+    const { route, walkTime } = transfer;
+    const fraction = clamp((age - exitTime) / walkTime, 0, 1);
+    const distance = fraction * route.distance;
+    const leg = route.legs?.find(leg => distance < leg.start + leg.length) ?? route.legs?.at(-1);
+    const { from, to } = leg ?? route;
+    const progress = leg?.length ? clamp((distance - leg.start) / leg.length, 0, 1) : fraction;
+    return { x: from.x + (to.x - from.x) * progress, y: from.y + (to.y - from.y) * progress,
+      heading: Math.atan2(to.x - from.x, from.y - to.y), leg };
+  }
+
+  function visibleCrew() {
+    if (!transfer?.route || transfer.age < .15 || transfer.age > exitTime + transfer.walkTime + .14) return null;
+    return crewPosition(transfer.age);
+  }
+
   function drawCrew(g) {
-    if (!transfer || !art['vehicle-crew']) return;
-    const { from, to, age, walkTime } = transfer;
-    if (age < .15 || age > .25 + walkTime + .14) return;
-    const fraction = clamp((age - .25) / walkTime, 0, 1);
-    const heading = Math.atan2(to.x - from.x, from.y - to.y);
+    const crew = visibleCrew();
+    if (!crew || !art['vehicle-crew']) return;
+    const { age, running } = transfer;
     g.save();
-    g.translate(from.x + (to.x - from.x) * fraction, from.y + (to.y - from.y) * fraction);
-    g.rotate(heading + Math.sin(age * 28) * .09);
+    const stride = Math.sin(age * (running ? 38 : 28));
+    g.translate(crew.x, crew.y);
+    g.rotate(crew.heading + stride * .09);
     g.drawImage(art['vehicle-crew'], -5, -9, 10, 18);
     g.restore();
   }
@@ -453,17 +708,33 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorI
   }
 
   return { begin, beginRepair, tickTransfer, tickRepair, sync, updateDamage, shell, crash, drawDamagedHull, drawMarks, drawCrew, drawEffects, vehicles,
+    previewTransfer, beginTransfer,
+    boardServiced, moveParkedVehicle, restoreRecoveredVehicle, towReady: tractorInteraction.towReady,
+    setTowBoardingGuard: guard => { attachedAsLoad = guard; },
+    cancelTransfer, reportTransfer,
     get active() { return active; }, get switching() { return Boolean(transfer); }, get offer() { return offer?.profile.label; },
+    get offerCommandeer() { return offer && !offer.allied; },
+    get pending() { return transfer && { id: transfer.target.prop.id, remote: transfer.remote }; },
+    get cutOnTransfer() { return transfer && (!transfer.running || transfer.cut); },
+    get transferCrewPosition() { return transfer?.route && crewPosition(transfer.age); },
+    get crew() {
+      const crew = visibleCrew();
+      return crew && { x: crew.x, y: crew.y, heading: crew.heading };
+    },
+    get followCrew() {
+      return transfer?.route && transfer.running && (!transfer.cut || transfer.fromBank) ? crewPosition(transfer.age) : null;
+    },
     get repairOffer() { return repairOffer?.label; },
     get repairStatus() {
       if (repair) return `${repair.structure ? 'Rebuilding' : 'Repairing'} ${repair.label} · ${Math.ceil(repair.duration - repair.elapsed)}s`;
       return repairMessageTime ? repairMessage : '';
     },
     get phase() {
-      if (!transfer) return blockedHint ? 'Move closer to a clear side of the vehicle.' : '';
-      if (transfer.age < .25) return 'Exiting vehicle…';
-      const sinceWalk = transfer.age - .25 - transfer.walkTime;
-      if (sinceWalk < 0) return 'Walking to vehicle…';
+      if (!transfer) return transferMessageTime ? transferMessage : '';
+      if (transfer.waitingForGate) return 'Waiting for the gate to open…';
+      if (transfer.age < exitTime && !transfer.fromBank) return 'Exiting vehicle…';
+      const sinceWalk = transfer.age - exitTime - transfer.walkTime;
+      if (sinceWalk < 0) return transfer.running ? `Running toward ${transfer.target.profile.label}…` : 'Walking to vehicle…';
       return sinceWalk < .19 ? 'Entering vehicle…' : 'Starting engine…';
     },
     get parkedTank() { return active.prop === initial ? null : initial; },
@@ -473,6 +744,7 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorI
     inspect: () => Array.from(vehicles.values(), vehicle => ({ id: vehicle.prop.id, type: vehicle.prop.type.id,
       x: vehicle.prop.x, y: vehicle.prop.y, heading: vehicle.prop.angle, integrity: vehicle.integrity,
       stage: stage(vehicle), marks: vehicle.marks.length, impacts: vehicle.marks.map(mark => ({ ...mark })),
-      glass: [...vehicle.glass], fire: vehicle.fire, burst: vehicle.burst, occupied: vehicle === active })),
+      glass: [...vehicle.glass], fire: vehicle.fire, burst: vehicle.burst, occupied: vehicle === active,
+      allied: vehicle.allied, commandeered: vehicle.commandeered, submerged: vehicle.submerged })),
   };
 }

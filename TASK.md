@@ -1,5 +1,137 @@
 # Iron Salvo — Current Task Record
 
+## River Farms starting roster clearance
+
+**Current assignment:** Check all parked Allied vehicles in the starting River Farms roster, identify any that are unavailable because of their authored placement, and correct those parking positions. Verify that every starting parked Allied vehicle is available for selection and that the corrected vehicles can be boarded and driven.
+
+**Outcome: SUCCESS in the local build.** Brave queried the same transfer eligibility used by the roster for all 18 parked Allied vehicles in a fresh River Farms run. Every vehicle was available with the Medical Jeep clearance fix in place. The browser suite also rechecked boarding and driving the Medical Jeep. The starting-roster audit now runs as part of `node tools/verify-browser.mjs --vehicle-roster`. [Browser results](evidence/vehicle-roster/browser-results.json)
+
+## Medical Jeep parking clearance
+
+**Current assignment:** Identify the collision that marks the Field Repair Post's Medical Jeep as blocked. Correct its starting clearance and verify that it can be selected from the roster, boarded, and driven out of its parking spot.
+
+**Outcome: SUCCESS in the local build.** The Jeep's original collision footprint overlapped the mess tent by about 2 world units. Moving it 16 units west gave it about 14 units of clearance. Brave verified roster eligibility, boarding at the new starting position, and driving about 42 units west out of the spot. [Browser results](evidence/vehicle-roster/browser-results.json)
+
+## App icon artwork
+
+**Current assignment:** Use the owner's supplied tank badge for the browser tab and installed app icons. Preserve the full artwork in the standard exports and keep the gold badge within the safe area of the maskable icon. Verify the built manifest and cached icon assets.
+
+**Outcome: SUCCESS for the local app package.** The supplied artwork is preserved in `art-source/app-icon.png`. The local build provides standard 192 and 512 pixel icons, a 180 pixel Apple touch icon, and a padded 512 pixel maskable icon. Brave decoded all four from the service worker cache, matched their hashes to the source exports, and reported no installability errors. Actual launcher refresh on an already installed app remains unverified. Reproduce with `node tools/verify-browser.mjs --pwa-icons`. [Browser results](evidence/pwa/icons/browser-results.json)
+
+## Larger vehicle locator map
+
+**Current assignment:** Give the roster map more screen space and show a wider area around the selected vehicle. Clicking or tapping it opens the full tactical map with that vehicle marked. Verify returning to the same roster selection, desktop and touch access, and the classic roster fallback.
+
+**Outcome: SUCCESS in the local build.** Brave verified a 449 × 200 CSS-pixel preview on desktop and a full tactical map with the correct pin for an off-screen tank. Portrait touch opened the full map from the disabled-vehicle roster and returned to the selected car. The classic roster and exploration checks passed. [Browser results](evidence/vehicle-roster/browser-results.json) · [Full map](evidence/vehicle-roster/roster-full-map-east-bridge-light-tank.png)
+
+## Nearby vehicle switching with E
+
+**Current assignment:** Remove the clear-side route requirement from the **E** shortcut. An eligible nearby vehicle can be boarded when the driver cannot reach one of its modeled doors. Use a full run when possible, with a short handoff when the route is blocked. Verify switching from a Jeep to a recovery rig with both door points obstructed.
+
+**Outcome: SUCCESS in the local build.** Brave verified the Jeep-to-heavy-rig switch with both door approaches obstructed. The Jeep and rig stayed at their parked positions while control changed. Civilian commandeering via **E** passed in the same run. The separate legacy `--vehicle-boarding` check stops at an outdated spawn-coordinate assertion before exercising boarding. [Current browser results](evidence/vehicle-roster/browser-results.json)
+
+## Vehicle roster identification and preview
+
+**Current assignment:** Give identical vehicles stable, distinct roster names. Show the selected vehicle's existing top-down artwork and a map pin. Highlight the selected vehicle on the battlefield when visible, with a compact roster view for cases where the dialog covers it.
+
+**Acceptance:** Verify distinct names for identical tanks and trucks, a preview and map pin for the selected vehicle, and a battlefield highlight that leaves the camera in place. Check desktop and touch layouts, the existing switch flow, and the classic roster fallback. [Design, plan, and rollback](docs/EXPLORATION-AND-VEHICLE-SWITCHING.md#roster-identification-and-preview)
+
+**Outcome: SUCCESS in the local build.** Brave verified distinct names, painted sprite and map previews, battlefield highlighting without camera movement, and successful transfers in the updated and classic rosters. Portrait and landscape touch checks passed. The exploration browser check and static site build passed. The roster appearance is ready for owner review. [Desktop roster](evidence/vehicle-roster/roster-near.png) · [Battlefield highlight](evidence/vehicle-roster/roster-field-highlight.png)
+
+## Field Repair Post gate access
+
+**Current assignment:** Let the driver use both automatic Field Repair Post entrances during a vehicle switch. A closed boom must open on approach and allow the transfer to continue. Verify an outside-to-inside switch at each gate with the boom initially closed and recheck vehicle and tow access.
+
+**Outcome: SUCCESS in the local build.** Brave verified that both gates started closed, opened for the approaching driver, let him cross before control changed, and closed after boarding. The main gate check covered a switch from roughly 808 world units away to the heavy recovery rig. The Field Repair Post vehicle exit and the loaded tow through the south gate passed. Reproduce with `node tools/verify-browser.mjs --vehicle-roster`, `--repair-post`, and `--loaded-tow`. [Browser results](evidence/vehicle-roster/browser-results.json)
+
+## Visible driver transfer playtest
+
+**Current assignment:** Replace the roster's distance-based time penalty with a visible soldier transfer. Use the destination's position in the current gameplay viewport at confirmation, independently of fog settings. For an on-screen destination, show the driver exit, run a clear route, and board in place. For an off-screen destination, show a short run toward it, then cut to the vehicle and hand over control.
+
+**Acceptance:** Verify both flows using the roster in River Farms, including the soldier's movement and when control changes. Check a route around an obstacle, a change in viewport shape, and the absence of a distance countdown. Preserve eligibility, local civilian commandeering, cancellation, and switching from a wreck. [Transfer plan](docs/EXPLORATION-AND-VEHICLE-SWITCHING.md#transfer-flow)
+
+**Outcome: SUCCESS in the local build.** Brave observed the driver run around a fixture at the Field Repair Post and board the engineer truck. A separate run toward a tank across River Farms remained visible at the source before the camera cut and control changed. Changing the viewport shape or switching the camera to hull-up reclassified the same parked truck. Fog-off play, cancellation, an invalidated target, civilian commandeering, and switching from a wreck passed. The tow practice and loaded-tow checks also passed. The dry-bank departure for a sunk source remains unverified in play. Reproduce with `node tools/verify-browser.mjs --vehicle-roster`. [Measurements](evidence/vehicle-roster/browser-results.json) · [On-screen run](evidence/vehicle-roster/driver-runs-around-obstacle.png) · [Off-screen departure](evidence/vehicle-roster/driver-departs-for-offscreen-vehicle.png)
+
+## Winching an assembled tow train
+
+**Current assignment:** The owner approved using one press of **T** to winch an existing train from its front, then automatically attach the lead rig's tow bar at short range. Reuse the train movement checks so every member moves with its links intact and an obstruction stops the pull at the last valid positions.
+
+**Acceptance:** Use the staged rigs in River Farms to winch a linked pair from beyond tow-bar range. Verify both loads move, the winching rig stays parked, the inner bar survives, and the lead bar attaches without a second input. Block only the tail, verify movement stops with the inner bar still attached, then clear the obstacle and retry. Recheck the existing driven train and single-vehicle winch. [Design and verification plan](docs/TOW-CONNECTIONS.md)
+
+**Outcome: SUCCESS in the local build.** Brave observed about 154 world units of cable at hookup. Both linked loads stopped at the tail obstruction with their relative spacing intact. After the obstacle was cleared, one press of **T** resumed the pull and automatically attached the lead bar. Each load moved about 128 world units in total, and the lead stayed parked. The driven-train and loaded-tow browser checks passed. Reproduce with `node tools/verify-browser.mjs --tow-practice`, `--tow-train`, and `--loaded-tow`. [Measurements](evidence/tow-practice/browser-results.json) · [Winch in action](evidence/tow-practice/train-winching.png)
+
+## Tow train practice vehicles
+
+**Current assignment:** Add several driveable recovery vehicles so the owner can assemble a train in the normal game. Stage them with short-bar gaps outside the south gate and preserve the gate approach and service bay. Verify that the staged vehicles can be switched into, connected, and driven without repositioning them first.
+
+**Outcome: SUCCESS in the local build.** Three named Allied recovery rigs start on a dirt pad just outside the south gate. Brave verified the heavy rig's approach to the gate and bay is clear, both bars attach at the original parking positions, and the three-vehicle train moves under player control. The shared sight and exploration check also passed. Reproduce with `node tools/verify-browser.mjs --tow-practice`. [Results and screenshot](evidence/tow-practice/).
+
+## World-owned tow connections and tow trains
+
+**Current assignment:** Design, plan, and implement persistent tow bars and acyclic tow trains. Verify switching away and returning, a heavy rig pulling a light rig and tank, tail obstruction, and a split that preserves downstream links. Retain individual winching and service. Enemy AI and multiplayer integration remain future work. [Design and verification plan](docs/TOW-CONNECTIONS.md)
+
+**Outcome: SUCCESS for the local slice.** The Brave checks verified preservation of a parked tow while switching, rejection of a loop and a duplicate load, all three vehicles moving forward, reversing and following a bend, and a stop of the entire train when the tank hit a fixture. The south gate stayed open for the tail. Detaching the lead bar left the wrecker and tank connected, and switching back to the wrecker preserved their positions. The single-vehicle winch, folded reverse, and service checks passed again. The static package built locally. Reproduce with `node tools/verify-browser.mjs --tow-train` and `node tools/verify-browser.mjs --loaded-tow`. [Train results](evidence/tow-train/browser-results.json) · [Gate capture](evidence/tow-train/train-through-south-gate.png).
+
+## Heavy loaded tow and post service
+
+**Folded reverse follow-up:** The owner prefers visible jackknifing during reverse turns. Preserve the normal steering input and reverse speed. Allow the pair to continue backing at the folded angle when further folding would make the vehicles overlap.
+
+**Folded reverse verification:** Brave measured 26.7 world units of continued reverse motion while the heavy rig was folded and 32.3 with the light wrecker. The bar stayed attached, reverse speed remained steady, and a physical obstacle still stopped the pair. [In-game capture](evidence/loaded-tow/heavy-reverse-turn.png) · [Results](evidence/loaded-tow/browser-results.json).
+
+**Reverse steering follow-up:** The owner reports that the loaded pair still jackknifes while backing and steering. Verify a sustained reverse turn with the bar attached, the existing reverse speed, and uninterrupted displacement on clear ground. Preserve stops for physical obstructions.
+
+**Reverse steering verification:** Brave held full reverse steering for four seconds starting from angled hookups. The heavy rig traveled 44.5 units and the light wrecker 49.5 units without a stationary sample or loss of the connection. The reverse obstacle test still stopped the pair with the bar attached. [Browser results](evidence/loaded-tow/browser-results.json).
+
+**Reverse towing follow-up:** The attached bar must push the load when the rig backs up, retain the connection and spacing, and stop both vehicles before a real obstruction. Drop-off for repair remains a separate service action.
+
+**Reverse verification:** Brave backed up the heavy rig with a tank and the light wrecker with a running car. The bar maintained its spacing, stayed attached at a rear obstruction, and the gate and service checks passed. [Reverse capture](evidence/loaded-tow/reversing-with-tank.png) · [Results](evidence/loaded-tow/browser-results.json).
+
+**Automatic hookup and longer cable:** The owner approved one-button winching and automatic attachment of the short bar. Increase cable reach for both recovery vehicles and verify the full handoff. Mud and extraction from it remain future work.
+
+**Verification:** Both rigs now have 400 world units of winch cable and attach the 26-unit tow bar automatically. Brave measured a 361.5-unit cable during a stationary pull and verified bar attachment after a single input. The obstacle stop, loaded turning, south gate, and service checks passed. [Results](evidence/loaded-tow/browser-results.json).
+
+**Short bar and winch follow-up:** The owner approved a separate stationary winch step for vehicles beyond short bar range. Verify winch movement and blocking, switching from winch to bar, and a sustained loaded turn at the existing towing speed.
+
+**Short bar and winch verification:** Brave verified both rigs winch vehicles while stationary and the heavy rig stops winching when the load meets an obstacle. Winching stops at 26 world units so the player can connect the bar. Sustained turning, the south gate, and post service passed with the short bar and unchanged towing speed settings. [Winching capture](evidence/loaded-tow/winch-line.png) · [Short bar capture](evidence/loaded-tow/loaded-gate.png) · [Results](evidence/loaded-tow/browser-results.json).
+
+**Handling follow-up:** Give the tow line more room during turns and prevent steering into a jackknife from abruptly stopping the vehicles. Keep the existing speed and acceleration settings. Preserve collision and dry-ground checks.
+
+**Handling verification:** The line can pay out to 64 world units, and steering assistance acts near the cable angle limit without changing speed or acceleration settings. Brave verified continuous movement during a sustained loaded turn, with no abrupt speed reset in the check. The obstacle stop, south gate, and repair checks also passed with the extended line. [Turn and recovery measurements](evidence/loaded-tow/browser-results.json).
+
+**Owner follow-up:** Both recovery vehicles now support towing any unoccupied driveable vehicle whether it runs or is disabled. The previous disabled-only and tank-only hookup restrictions are superseded. Brave verified the heavy rig towing a running tank, the light wrecker towing a running civilian car and a running tank, and the original disabled-tank gate and repair flow. The running car retained its condition and civilian possession after detach. [Browser results](evidence/loaded-tow/browser-results.json).
+
+**Hookup follow-up:** The owner requested angled hookups. The rig now accepts a clear diagonal line behind its rear winch. An unsuccessful attempt displays the reason. Brave verified attachment and movement with the rig 20 degrees off the tank's heading, a side-on rejection, and feedback for an operational tank. The full gate and repair test passed again.
+
+**Original assignment:** Implement the player-driven heavy tow on dry land in River Farms. Use the roster handoff, support clear hookup and safe detach, and tow the original disabled tank through the post gate into a service bay. Verify loaded movement, blocked approaches, drop-off, timed repair, and reboarding in the same run. Fog performance remains separate.
+
+**Outcome: SUCCESS for the local heavy-tow slice.** Brave verified handoff to the rig at its authored parking spot, rejection of obstructed and misaligned hookups, player-driven loaded movement and turning, a stop when the trailing tank hit an obstruction, and detach and reattach. On the south approach the rig towed the original tank about 396 units with the gate held open for the load. Portrait touch dropped it in the bay. The eight-second service restored the same tank, which was reboarded in landscape and driven under player control. Unrelated building damage survived. The test staged vehicles on the dry approach for repeatable clearance measurements. The Pages package built locally. [Results and captures](evidence/loaded-tow/). Reproduce with `node tools/verify-browser.mjs --loaded-tow`.
+
+## Allied vehicle roster and timed switching
+
+**Current assignment:** Implement local commandeering and timed transfers to discovered, operational, unoccupied Allied vehicles, including after a breakdown. Verify eligibility, delay, cancellation, and retention of world state. The owner deferred exploration and fog performance tuning until after switching. Towing remains a later assignment.
+
+**Outcome: SUCCESS for the local switching slice.** Brave opened a transfer from the tactical map, completed nearby boarding and a remote switch, cancelled a countdown, and rejected a target that caught fire. Local boarding made the West Farm saloon Allied and added it to shared sight. The player then switched to that car from a wreck using emulated touch. The test measured a 1.06-second local preview, a 5.72-second remote preview, and the 12-second cap. Vehicle positions and unrelated world damage were preserved. The static site package built and its service worker passed syntax validation. Physical handset and live deployment are unverified. Reproduce with `node tools/verify-browser.mjs --vehicle-roster`. [Results and captures](evidence/vehicle-roster/).
+
+## Tactical exploration and Allied vehicle switching
+
+**Prior assignment:** Implement the revised River Farms exploration and visibility model for owner review. Provide shared Allied sight, full-detail last-seen scenery, and independent **Require Exploration** and **Fog of War** settings. Verify hidden changes and all four setting combinations.
+
+**Prior implementation: FAILED owner visual review.** The first prototype substituted a tactical schematic for the remembered battlefield and used only the controlled vehicle for sight. The revised implementation replaces those rules.
+
+**Revised implementation: PARTIAL pending owner visual review.** Brave verified shared sight from parked vehicles and the remote south guard shack, loss of sight after the shack was destroyed, and continued sight while an overlapping source remained. The remembered barn kept its original roof after destruction under fog, and an unseen vehicle appeared only when Allied sight returned. Browser checks passed all four settings combinations, both touch layouts, persistence across reload, and retention of remembered scenery across terrain cache eviction. The built Pages package includes the revision. Physical handset behavior and owner visual acceptance remain pending. [Browser results](evidence/exploration/shared-sight-results.json) · [Remembered battlefield](evidence/exploration/remembered-intact.png) · [Live battlefield after return](evidence/exploration/live-return.png).
+
+**Authorization:** Design and planning. The owner approved persistent exploration during a run, discovery-based access to Allied vehicles, local commandeering of civilians, and distance-based transfer delays. Document the rules, the implementation order, and direct acceptance checks. Implementation is a separate assignment.
+
+**Owner follow-up:** Keep the actual last observed world visible with a light gray tint. Give each Allied vehicle and structure a sight radius. Provide independent **Require Exploration** and **Fog of War** settings with all four combinations.
+
+**Planning outcome: SUCCESS.** The [exploration and vehicle switching plan](docs/EXPLORATION-AND-VEHICLE-SWITCHING.md) defines map visibility, roster eligibility, transfer timing and cancellation, and recovery integration. The [roadmap](docs/ROADMAP.md#field-repair-post-exploration-and-recovery) sequences exploration first, switching second, and the dry-land heavy tow third. Runtime behavior remains unverified.
+
+## Phase 2 — Player-driven vehicle recovery
+
+**Authorization:** Design and planning. The owner selected player-driven recovery from the Field Repair Post after approving the outpost. Define how the player takes control of a rig, hooks up a disabled vehicle, drives the tow home, and returns the original vehicle to service in the same run. This supersedes the earlier automatic dispatch proposal. Implementation is a separate assignment.
+
+**Planning outcome: SUCCESS.** The [Phase 2 plan](docs/FIELD-REPAIR-POST.md#player-driven-recovery) records the player flow, recovery limits, service behavior, staged implementation, and direct acceptance checks. The first playable slice is one complete heavy-rig tank recovery on dry ground. Runtime behavior and tuning remain unverified until implementation.
+
 ## GitHub Pages deployment reliability
 
 **Authorization:** Owner authorized fixing and pushing the deployment workflow after the failed deployment of `f5123a3`. Separate artifact creation from deployment so retrying a failed deployment does not upload duplicate Pages artifacts. Handle delayed artifact visibility on the initial deployment. Verify the workflow locally and confirm the pushed commit's GitHub Pages deployment succeeds.

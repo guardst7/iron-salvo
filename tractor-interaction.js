@@ -26,7 +26,7 @@ function createTractorInteraction(placements, art, solidContact, map, refresh) {
   for (const prop of placements) {
     if (!prop.pushProfile) continue;
     tractors.set(prop.id, {
-      prop, profile: tractorProfiles[prop.pushProfile], stage: 'upright',
+      prop, profile: tractorProfiles[prop.pushProfile], stage: 'upright', originalImage: prop.image,
       vx: 0, vy: 0, spin: 0, contactAge: Infinity, tipAge: 0, explosion: null, detonations: 0,
       rollAngle: 0, rollHeading: 0, tumbleTime: 0, tumbles: 0,
     });
@@ -224,6 +224,19 @@ function createTractorInteraction(placements, art, solidContact, map, refresh) {
 
   return {
     push, shell: hit => wreck(hit.fixture, true), wreck, update, draw, drawEffects,
+    towReady: id => {
+      const state = tractors.get(id);
+      return !state || !(state.vx || state.vy || state.spin || state.tipAge || state.explosion);
+    },
+    restoreTowable(id) {
+      const state = tractors.get(id);
+      if (!state) return;
+      state.stage = 'upright';
+      state.prop.image = state.originalImage;
+      state.tipAge = 0;
+      state.explosion = null;
+      state.vx = state.vy = state.spin = 0;
+    },
     isParked: id => {
       const state = tractors.get(id);
       return !state || (state.stage === 'upright' && !state.vx && !state.vy && !state.spin);

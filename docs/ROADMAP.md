@@ -18,9 +18,11 @@ See the [map object design and phased plan](MAP-OBJECTS.md) for the data design,
 
 The first slice has its own measurable road, grass, and mixed-surface checks. [Terrain design and verification plan](TERRAIN.md#first-playable-slice--firm-road-and-grass)
 
-## Field Repair Post and recovery
+## Field Repair Post, exploration, and recovery
 
-Build and review the western River Farms outpost and new-game spawn first. Stage the light and heavy recovery vehicles as part of the facility. Begin working towing and post recovery after owner visual approval. The recovery flow uses automatic crew transfer for a reachable replacement vehicle. [Field Repair Post plan](FIELD-REPAIR-POST.md)
+The western River Farms outpost and new-game spawn are in place. First prove shared Allied sight, full-detail last-seen scenery, and the two independent settings. Review that result with the owner before adding the Allied roster and timed vehicle switching. Use that roster for player-driven recovery and prove a complete heavy tank tow on dry ground before adding light recovery. [Exploration and vehicle switching plan](EXPLORATION-AND-VEHICLE-SWITCHING.md) · [Field Repair Post plan](FIELD-REPAIR-POST.md)
+
+**High-priority performance follow-up after vehicle switching.** Exploration and fog can cause significant driving jitter. Disabling both settings is a workaround. The cause is unverified. Compare slow frames on the same route with each of the four settings combinations and distinguish terrain chunk preparation, visibility updates, and live versus remembered drawing before choosing a fix.
 
 ## On-foot crew and demolition
 

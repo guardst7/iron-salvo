@@ -151,7 +151,8 @@ function createObjectDamage(placements, art, contact, refresh) {
       prop.damageSurface = null;
       return;
     }
-    const surface = prop.damageSurface ?? document.createElement('canvas');
+    // Fog memory can retain the previous observed surface.
+    const surface = document.createElement('canvas');
     const { naturalWidth: width, naturalHeight: height } = prop.image;
     surface.width = width;
     surface.height = height;
@@ -317,6 +318,7 @@ function createObjectDamage(placements, art, contact, refresh) {
 
   return {
     bump, shell, update, drawFire,
+    isStanding: id => (states.get(id)?.integrity ?? 1) > 0,
     rebuildTarget, canRebuild, rebuild,
     inspect: () => Array.from(states, ([id, { integrity, stage, bumped, shelled, fire, lastImpact, impacts, marks }]) =>
       ({ id, integrity, stage, bumped, shelled, fire: fire && { ...fire }, lastImpact, impacts, marks })),

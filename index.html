@@ -16,12 +16,19 @@
   <canvas id="field" aria-label="Scrolling battlefield"></canvas>
   <header class="hud">
     <h1>Iron Salvo</h1>
-    <div class="camera">
-      <label for="camera">Camera</label>
-      <select id="camera">
-        <option value="north">North-up</option>
-        <option value="hull">Hull-heading-up</option>
-      </select>
+    <div class="hud-tools">
+      <div class="camera">
+        <label for="camera">Camera</label>
+        <select id="camera">
+          <option value="north">North-up</option>
+          <option value="hull">Hull-heading-up</option>
+        </select>
+      </div>
+      <div class="field-tools" hidden>
+        <button type="button" data-open-map>Map</button>
+        <button type="button" data-open-roster>Vehicles</button>
+        <button type="button" data-open-settings>Settings</button>
+      </div>
     </div>
   </header>
   <aside class="app-panel" aria-label="App installation and updates" hidden>
@@ -36,14 +43,64 @@
   <div class="vehicle-action" hidden>
     <button type="button" data-switch-vehicle></button>
     <button type="button" data-repair-vehicle hidden></button>
+    <button type="button" data-cancel-transfer hidden>Cancel switch</button>
     <span role="status" data-switch-status hidden></span>
   </div>
+  <div class="tow-actions" aria-label="Vehicle recovery" hidden>
+    <button type="button" data-tow-coupling></button>
+    <button type="button" data-tow-service></button>
+    <p role="status" data-tow-status></p>
+  </div>
   <p id="status" role="status">Loading battlefield…</p>
+  <dialog class="field-dialog" id="field-map" aria-labelledby="field-map-title">
+    <header>
+      <h2 id="field-map-title">River Farms</h2>
+      <div class="field-dialog-actions">
+        <button type="button" data-map-scale>Full map</button>
+        <form method="dialog"><button data-map-close autofocus>Close</button></form>
+      </div>
+    </header>
+    <canvas id="tactical-map" aria-label="North-up tactical map of River Farms"></canvas>
+    <p class="map-vehicle" data-map-vehicle hidden></p>
+    <p class="map-key"><span class="map-current">You</span><span class="map-allied">Allied</span><span class="map-civilian">Civilian</span><span class="map-last">Last seen</span></p>
+    <button type="button" data-map-transfer hidden>View transfer</button>
+    <details class="map-contacts">
+      <summary>Vehicle contacts <span data-map-count></span></summary>
+      <ul data-map-contacts></ul>
+    </details>
+  </dialog>
+  <dialog class="field-dialog" id="vehicle-roster" aria-labelledby="vehicle-roster-title">
+    <header><h2 id="vehicle-roster-title">Switch Vehicle</h2><form method="dialog"><button autofocus>Close</button></form></header>
+    <div class="roster-layout">
+      <div class="roster-list" role="group" aria-label="Discovered Allied vehicles" data-roster-list></div>
+      <section class="roster-selection" aria-label="Selected vehicle">
+        <div class="roster-identity">
+          <div><h3 data-roster-name>Select a vehicle</h3><p data-roster-location></p></div>
+          <canvas role="img" data-roster-sprite hidden></canvas>
+        </div>
+        <button type="button" class="roster-preview" data-roster-preview hidden>
+          <canvas role="img" data-roster-map></canvas>
+          <span>Open full map</span>
+        </button>
+        <p data-roster-status></p>
+        <button type="button" data-confirm-transfer disabled>Switch vehicle</button>
+        <button type="button" data-roster-locate hidden>Show on battlefield</button>
+      </section>
+    </div>
+  </dialog>
+  <dialog class="field-dialog" id="field-settings" aria-labelledby="field-settings-title">
+    <header><h2 id="field-settings-title">Settings</h2><form method="dialog"><button autofocus>Close</button></form></header>
+    <label class="fog-option"><input type="checkbox" data-require-exploration checked> Require Exploration</label>
+    <p>Hide ground outside areas your Allied vehicles and structures have seen.</p>
+    <label class="fog-option"><input type="checkbox" data-fog checked> Fog of War</label>
+    <p>Outside Allied sight, show the world as it was last seen.</p>
+  </dialog>
   <dialog id="vehicle-recovery" aria-labelledby="vehicle-lost-title">
     <h2 id="vehicle-lost-title">Vehicle sunk</h2>
     <p data-recovery-message>Recover to the bank where you entered the river or start a new run.</p>
     <div class="recovery-actions">
       <button type="button" data-recover-vehicle autofocus>Recover vehicle</button>
+      <button type="button" data-open-roster-recovery hidden>Switch Vehicle</button>
       <button type="button" data-restart-game>Restart game</button>
     </div>
   </dialog>
@@ -61,6 +118,9 @@
   <script src="object-damage.js" defer></script>
   <script src="tractor-interaction.js" defer></script>
   <script src="vehicle-fleet.js" defer></script>
+  <script src="vehicle-roster.js" defer></script>
+  <script src="vehicle-recovery.js" defer></script>
+  <script src="exploration.js" defer></script>
   <script src="game.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,37 @@
+{
+  "icons": [
+    {
+      "file": "icon-192.png",
+      "sizes": "192x192",
+      "purpose": "any",
+      "width": 192,
+      "height": 192,
+      "sha256": "9add3193cd00de5c77512216660941aefd550fe1f862875cc4054b8ecce4652b"
+    },
+    {
+      "file": "icon-512.png",
+      "sizes": "512x512",
+      "purpose": "any",
+      "width": 512,
+      "height": 512,
+      "sha256": "befbcf95de74f57fdd8962bf63e21e10a57a514df1929a9632138b3c3e20a9f0"
+    },
+    {
+      "file": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "purpose": "maskable",
+      "width": 512,
+      "height": 512,
+      "sha256": "6ce44df3b9b98989ed5a8bdf7e88e11a4467de50bfdbc94f9522574d46e3e90a"
+    },
+    {
+      "file": "icon-180.png",
+      "sizes": "180x180",
+      "purpose": "apple-touch",
+      "width": 180,
+      "height": 180,
+      "sha256": "32e23af625c3f7cb32907a455892be6491969738a3e37becc78ce97cf89ecc48"
+    }
+  ],
+  "installabilityErrors": []
+}

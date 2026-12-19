@@ -1,0 +1,191 @@
+{
+  "localDetourPosition": {
+    "x": -2939.799550381018,
+    "y": 1300.200449618982,
+    "heading": 2.356194490192345
+  },
+  "remoteDeparturePosition": {
+    "x": -2883.9264154252987,
+    "y": 1317.5986123069226,
+    "heading": 1.5104290506132274
+  },
+  "departureSeconds": 0.7000000000000082,
+  "viewportReclassifiedTarget": "field-engineer-truck-spare",
+  "cameraModes": [
+    "north",
+    "hull"
+  ],
+  "fogOff": true,
+  "cancellation": true,
+  "invalidatedTarget": true,
+  "commandeered": true,
+  "switchedFromWreck": true,
+  "preservedWorld": true,
+  "touchLayouts": [
+    "portrait",
+    "landscape"
+  ],
+  "gates": [
+    {
+      "id": "field-checkpoint-arm",
+      "approaching": {
+        "x": -2556.5387481879375,
+        "y": 1217.5046976543779,
+        "heading": -1.5334989023151013
+      },
+      "crossing": {
+        "x": -2653.530446590264,
+        "y": 1213.8854787231385,
+        "heading": -1.5334989023151013
+      }
+    },
+    {
+      "id": "field-motor-pool-arm",
+      "approaching": {
+        "x": -3199.64704773299,
+        "y": 2203.520643555058,
+        "heading": -0.00875295301569973
+      },
+      "crossing": {
+        "x": -3200.4966895342054,
+        "y": 2106.4539620161813,
+        "heading": -0.00875295301569973
+      }
+    }
+  ],
+  "nearbyPreview": {
+    "sprite": "Overhead view of Engineer Truck 1",
+    "map": "Map centered on Engineer Truck 1",
+    "width": 449,
+    "height": 200,
+    "painted": true,
+    "pin": [
+      254,
+      240,
+      181,
+      255
+    ],
+    "highlight": "field-engineer-truck"
+  },
+  "distantPreview": {
+    "sprite": "Overhead view of East Bridge Light Tank",
+    "map": "Map centered on East Bridge Light Tank",
+    "width": 449,
+    "height": 200,
+    "painted": true,
+    "pin": [
+      254,
+      240,
+      181,
+      255
+    ],
+    "highlight": null
+  },
+  "offScreenFullMap": {
+    "open": true,
+    "rosterClosed": true,
+    "viewToggle": "Local map",
+    "vehicle": "East Bridge Light Tank",
+    "ring": [
+      254,
+      240,
+      181,
+      255
+    ]
+  },
+  "touchFullMap": {
+    "open": true,
+    "rosterClosed": true,
+    "viewToggle": "Local map",
+    "vehicle": "West Farm Saloon",
+    "ring": [
+      254,
+      240,
+      181,
+      255
+    ]
+  },
+  "distinctRosterNames": true,
+  "classicRosterSwitch": true,
+  "jeepToRigWithBlockedDoorApproaches": true,
+  "medicalJeepClearance": {
+    "original": -1.9771601298351413,
+    "parked": 14.022839870164859
+  },
+  "medicalJeepDriveDistance": 42.59107857948993,
+  "startingRoster": [
+    {
+      "id": "field-post-duty-jeep",
+      "available": true
+    },
+    {
+      "id": "field-post-medical-jeep",
+      "available": true
+    },
+    {
+      "id": "field-post-wrecker",
+      "available": true
+    },
+    {
+      "id": "field-post-recovery-rig",
+      "available": true
+    },
+    {
+      "id": "field-post-service-tank",
+      "available": true
+    },
+    {
+      "id": "field-post-maintenance",
+      "available": true
+    },
+    {
+      "id": "field-post-pool-tank-1",
+      "available": true
+    },
+    {
+      "id": "field-post-pool-tank-2",
+      "available": true
+    },
+    {
+      "id": "field-post-pool-tank-3",
+      "available": true
+    },
+    {
+      "id": "field-post-pool-fuel",
+      "available": true
+    },
+    {
+      "id": "train-practice-rig-1",
+      "available": true
+    },
+    {
+      "id": "train-practice-rig-2",
+      "available": true
+    },
+    {
+      "id": "train-practice-rig-3",
+      "available": true
+    },
+    {
+      "id": "field-engineer-truck",
+      "available": true
+    },
+    {
+      "id": "field-engineer-truck-spare",
+      "available": true
+    },
+    {
+      "id": "east-bridge-fuel-truck",
+      "available": true
+    },
+    {
+      "id": "east-bridge-light-tank",
+      "available": true
+    },
+    {
+      "id": "east-bridge-maintenance",
+      "available": true
+    }
+  ],
+  "runtimeErrors": []
+}

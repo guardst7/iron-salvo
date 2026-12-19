@@ -9,6 +9,8 @@ const vehicleAction = document.querySelector('.vehicle-action');
 const vehicleSwitch = vehicleAction.querySelector('[data-switch-vehicle]');
 const vehicleRepair = vehicleAction.querySelector('[data-repair-vehicle]');
 const vehicleStatus = vehicleAction.querySelector('[data-switch-status]');
+const cancelVehicleSwitch = vehicleAction.querySelector('[data-cancel-transfer]');
+const recoveryRosterButton = recoveryDialog.querySelector('[data-open-roster-recovery]');
 const keys = new Set();
 const movementKeys = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'];
 const tau = Math.PI * 2;
@@ -46,9 +48,13 @@ let contactFixture = null;
 let groundHandling = firmHandling;
 let simulationTime = 0;
 let terrain;
+let rememberedTerrain;
 let tankShadows;
 let riverTraversal;
 let fleet;
+let exploration;
+let vehicleRoster;
+let vehicleRecovery;
 const worldBounds = map && [map.left ?? 0, map.top ?? 0, (map.left ?? 0) + map.width, (map.top ?? 0) + map.height];
 
 function resize() {
@@ -75,14 +81,20 @@ function worldToScreen(x, y) {
   return { x: view.width / 2 + dx * camera.cos - dy * camera.sin, y: view.height / 2 + dx * camera.sin + dy * camera.cos };
 }
 
+function vehicleOnScreen(prop) {
+  const { x, y } = worldToScreen(prop.x, prop.y);
+  return x >= 0 && x <= view.width && y >= 0 && y <= view.height;
+}
+
 function updateCamera(dt) {
   camera.angle = cameraControl.value === 'hull' ? -tank.heading : 0;
   camera.cos = Math.cos(camera.angle);
   camera.sin = Math.sin(camera.angle);
   const lead = tuning.camera.lead * clamp(Math.abs(tank.speed) / (fleet?.active.movement.forward ?? tuning.tank.forward), 0, 1);
   const amount = 1 - Math.exp(-dt * tuning.camera.follow);
-  camera.x += (tank.x + Math.sin(tank.heading) * lead - camera.x) * amount;
-  camera.y += (tank.y - Math.cos(tank.heading) * lead - camera.y) * amount;
+  const focus = fleet?.followCrew ?? tank;
+  camera.x += (focus.x + Math.sin(tank.heading) * lead - camera.x) * amount;
+  camera.y += (focus.y - Math.cos(tank.heading) * lead - camera.y) * amount;
 }
 
 function fire() {
@@ -162,9 +174,27 @@ function resetInput() {
 }
 
 function requestSwitch() {
+  if (vehicleRecovery?.winching) { vehicleRecovery.report('Release the active winch before switching vehicles.'); return; }
   if (!fleet || riverTraversal?.sunk || !fleet.begin()) return;
   resetInput();
   pointerTarget = null;
+}
+
+function requestRosterTransfer(id, discovered) {
+  if (!fleet || !vehicleRoster?.isOpen) return false;
+  if (!fleet.beginTransfer(id, discovered, riverTraversal?.sunk)) return false;
+  resetInput();
+  pointerTarget = null;
+  return true;
+}
+
+function openVehicleRoster(id) {
+  if (vehicleRecovery?.winching) { vehicleRecovery.report('Release the active winch before switching vehicles.'); return; }
+  if (!vehicleRoster || fleet.switching || vehicleRoster.isOpen) return;
+  if (recoveryDialog.open) recoveryDialog.close();
+  if (document.querySelector('dialog[open]')) return;
+  resetInput();
+  vehicleRoster.open(id);
 }
 
 function requestRepair() {
@@ -174,14 +204,15 @@ function requestRepair() {
 
 function showVehicleAction() {
   const phase = fleet.phase || fleet.repairStatus;
-  const label = fleet.offer;
+  const label = vehicleRecovery?.winching ? null : fleet.offer;
   const repairLabel = fleet.repairOffer;
-  const buttonText = label ? `Switch to ${label}` : '';
+  const buttonText = label ? `${fleet.offerCommandeer ? 'Commandeer' : 'Switch to'} ${label}` : '';
   const repairText = repairLabel ? `Repair ${repairLabel}` : '';
-  vehicleAction.hidden = riverTraversal?.sunk || recoveryDialog.open || (!phase && !label && !repairLabel);
+  vehicleAction.hidden = !fleet.switching && (riverTraversal?.sunk || recoveryDialog.open || (!phase && !label && !repairLabel));
   vehicleStatus.hidden = !phase;
   vehicleSwitch.hidden = !label || Boolean(phase);
   vehicleRepair.hidden = !repairLabel || Boolean(phase);
+  cancelVehicleSwitch.hidden = !fleet.switching;
   if (vehicleSwitch.textContent !== buttonText) vehicleSwitch.textContent = buttonText;
   if (vehicleRepair.textContent !== repairText) vehicleRepair.textContent = repairText;
   if (vehicleStatus.textContent !== phase) vehicleStatus.textContent = phase;
@@ -198,6 +229,14 @@ function configureActiveVehicle() {
 
 vehicleSwitch.addEventListener('click', requestSwitch);
 vehicleRepair.addEventListener('click', requestRepair);
+cancelVehicleSwitch.addEventListener('click', () => fleet?.cancelTransfer());
+document.querySelector('[data-open-roster]').addEventListener('click', () => openVehicleRoster());
+recoveryRosterButton.addEventListener('click', () => openVehicleRoster());
+function requestTow(action) {
+  if (vehicleRecovery?.[action]()) resetInput();
+}
+document.querySelector('[data-tow-coupling]').addEventListener('click', () => requestTow('couplingAction'));
+document.querySelector('[data-tow-service]').addEventListener('click', () => requestTow('serviceAction'));
 
 recoveryDialog.addEventListener('cancel', event => event.preventDefault());
 recoveryDialog.querySelector('[data-restart-game]').addEventListener('click', () => location.reload());
@@ -225,12 +264,24 @@ window.addEventListener('resize', () => {
 window.addEventListener('blur', resetInput);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInput(); });
 window.addEventListener('keydown', event => {
+  if (exploration?.panelOpen || vehicleRoster?.isOpen) return;
+  if (event.code === 'Escape' && fleet?.switching) {
+    event.preventDefault();
+    fleet.cancelTransfer();
+    return;
+  }
+  if (vehicleRecovery && !event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey &&
+      !recoveryDialog.open && (event.code === 'KeyT' || event.code === 'KeyY')) {
+    requestTow(event.code === 'KeyT' ? 'couplingAction' : 'serviceAction');
+    return;
+  }
   if ((event.code === 'KeyE' || event.code === 'KeyR') && !event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey) {
     if (event.code === 'KeyE') requestSwitch();
     else requestRepair();
     return;
   }
-  if (event.target === cameraControl || fleet?.switching || riverTraversal?.sunk || !movementKeys.includes(event.code)) return;
+  if (event.target === cameraControl || fleet?.switching || riverTraversal?.sunk || vehicleRecovery?.winching ||
+      !movementKeys.includes(event.code)) return;
   event.preventDefault();
   keys.add(event.code);
 });
@@ -250,13 +301,17 @@ function pressed(key, alternate) {
 }
 
 function updateCheckpointGates(dt) {
+  const crew = fleet.transferCrewPosition;
   for (const gate of checkpointGates) {
     const { x, y, dx, dy, length, fixture, shape } = gate;
-    const along = (tank.x - x) * dx + (tank.y - y) * dy;
-    const across = (tank.x - x) * dy - (tank.y - y) * dx;
-    const approach = Math.abs(across) <= 108 && along >= -48 && along <= length + 48;
+    const approaching = point => {
+      const along = (point.x - x) * dx + (point.y - y) * dy;
+      const across = (point.x - x) * dy - (point.y - y) * dx;
+      return Math.abs(across) <= 108 && along >= -48 && along <= length + 48;
+    };
+    const approach = approaching(tank) || (crew && approaching(crew)) || vehicleRecovery?.loads.some(approaching);
     const barrier = footprintBox(fixture.x, fixture.y, fixture.angle, shape);
-    const occupied = approach || Array.from(fleet.vehicles.values()).some(({ prop }) =>
+    const occupied = approach || vehicleRecovery?.holdsGate(barrier) || Array.from(fleet.vehicles.values()).some(({ prop }) =>
       prop !== fleet.active.prop && !prop.driven &&
       footprintSeparation(barrier, footprintBox(prop.x, prop.y, prop.angle, prop.footprint)) < 4);
     gate.height = toward(gate.height, occupied ? 1 : 0, dt * (occupied ? 7 : 2.5));
@@ -274,14 +329,18 @@ function update(dt) {
   objectDamage.update(dt);
   bridgeDamage?.update(dt);
   fleet.updateDamage(dt);
+  vehicleRecovery?.update(dt);
   if (!fleet.active.integrity) tank.speed = 0;
   tractorInteraction.update(dt, tank, fleet.active.prop.footprint);
-  if (fleet.tickTransfer(dt)) {
+  const cutToDestination = fleet.cutOnTransfer;
+  if (fleet.tickTransfer(dt, riverTraversal?.sunk)) {
     configureActiveVehicle();
     resetInput();
     pointerTarget = contactFixture = null;
+    if (cutToDestination) Object.assign(camera, { x: tank.x, y: tank.y });
+    recoveryDialog.close();
   }
-  if (!riverTraversal?.sunk && !fleet.switching && fleet.active.integrity) driveTank(dt);
+  if (!riverTraversal?.sunk && !fleet.switching && fleet.active.integrity && !vehicleRecovery?.winching) driveTank(dt);
   else updateCamera(dt);
   fleet.sync();
   advanceShots(dt);
@@ -293,7 +352,7 @@ function update(dt) {
       resetInput();
       pointerTarget = null;
     }
-    if (riverTraversal.recoveryReady && !recoveryDialog.open) {
+    if (riverTraversal.recoveryReady && !recoveryDialog.open && !exploration?.panelOpen && !vehicleRoster?.isOpen && !fleet.switching) {
       recoverVehicle.hidden = !fleet.active.integrity;
       recoverVehicle.disabled = !fleet.active.integrity;
       recoveryTitle.textContent = 'Vehicle sunk';
@@ -302,15 +361,20 @@ function update(dt) {
     }
   }
   if (!fleet.active.integrity && !recoveryDialog.open && !riverTraversal?.sunk &&
+      !exploration?.panelOpen && !vehicleRoster?.isOpen && !fleet.switching &&
       fleet.active.burst < (fleet.active.profile.fuel ? 2.8 : .72)) {
     tank.speed = 0;
     resetInput();
     recoveryTitle.textContent = 'Vehicle destroyed';
-    recoveryDialog.querySelector('[data-recovery-message]').textContent = 'Restart to begin a new run.';
+    recoveryDialog.querySelector('[data-recovery-message]').textContent = fleet.phase ||
+      (vehicleRoster ? 'Switch to an Allied vehicle to continue this run, or restart.' : 'Restart to begin a new run.');
     recoverVehicle.hidden = true;
     recoveryDialog.showModal();
   }
   fleet.tickRepair(dt, riverTraversal?.sunk || keys.size > 0 || Math.hypot(drive.x, drive.y) > .09);
+  exploration?.update();
+  vehicleRoster?.update();
+  vehicleRecovery?.updatePanel();
   showVehicleAction();
 }
 
@@ -320,24 +384,57 @@ function driveTank(dt) {
   const { movement: tune, prop: { footprint }, profile } = fleet.active;
   groundHandling = battlefield.handling?.sample(tank, battlefield.water?.revision, footprint) ?? firmHandling;
   const waterScale = riverTraversal?.speedScale ?? 1;
-  const speedLimit = fleet.speedMultiplier * waterScale * groundHandling.speed * (throttle < 0 ? tune.reverse : tune.forward);
+  const towing = Boolean(vehicleRecovery?.load);
+  const towSpeed = towing ? (throttle < 0 ? .30 : .56) : 1;
+  const speedLimit = fleet.speedMultiplier * waterScale * groundHandling.speed * towSpeed * (throttle < 0 ? tune.reverse : tune.forward);
   const speedTarget = throttle * speedLimit;
   const accelerating = throttle && Math.abs(tank.speed) <= speedLimit &&
     (tank.speed === 0 || Math.sign(throttle) === Math.sign(tank.speed));
-  const rate = accelerating ? waterScale * tune.acceleration * groundHandling.acceleration : tune.braking * groundHandling.braking;
+  const rate = accelerating ? waterScale * tune.acceleration * groundHandling.acceleration * (towing ? .55 : 1) :
+    tune.braking * groundHandling.braking;
   tank.speed = toward(tank.speed, speedTarget, rate * dt);
-  const steering = profile.track ? turn : turn * clamp(tank.speed / 32, -1, 1);
-  const heading = tank.heading + steering * tune.turn * groundHandling.turn * dt;
+  const steeringScale = profile.track ? 1 : clamp(tank.speed / 32, -1, 1);
+  const maximumStep = Math.abs(steeringScale) * tune.turn * groundHandling.turn * dt;
+  const requestedStep = turn * steeringScale * tune.turn * groundHandling.turn * dt;
   const distance = tank.speed * dt;
   const left = map.left ?? 0;
   const top = map.top ?? 0;
-  const targetPose = {
-    heading,
-    x: clamp(tank.x + Math.sin(heading) * distance, left + 40, left + map.width - 40),
-    y: clamp(tank.y - Math.cos(heading) * distance, top + 40, top + map.height - 40),
+  const targetAt = step => {
+    const heading = tank.heading + step;
+    return {
+      heading,
+      x: clamp(tank.x + Math.sin(heading) * distance, left + 40, left + map.width - 40),
+      y: clamp(tank.y - Math.cos(heading) * distance, top + 40, top + map.height - 40),
+    };
   };
-  const sweepOptions = { bounds: worldBounds, impact: Math.abs(tank.speed) >= vehicleImpactMinimum };
+  const targetPose = targetAt(towing ? vehicleRecovery.steerLoaded(requestedStep, maximumStep, distance) : requestedStep);
+  const sweepOptions = { bounds: worldBounds, impact: Math.abs(tank.speed) >= vehicleImpactMinimum,
+    ignore: vehicleRecovery?.ignoredFixtures() };
   const firstHit = solidContact.sweep(tank, targetPose, footprint, sweepOptions);
+  if (towing) {
+    let accepted = targetPose;
+    let blocked = vehicleRecovery.moveLoaded(accepted, firstHit, distance < 0);
+    if (blocked?.limited && maximumStep > 0) {
+      for (const step of [vehicleRecovery.straightenLoaded(maximumStep), 0]) {
+        const alternative = targetAt(step);
+        const hit = solidContact.sweep(tank, alternative, footprint, sweepOptions);
+        if (hit || vehicleRecovery.moveLoaded(alternative, hit, distance < 0)) continue;
+        accepted = alternative;
+        blocked = null;
+        break;
+      }
+    }
+    if (blocked) {
+      if (Math.abs(tank.speed) > .05) vehicleRecovery.report(blocked.reason);
+      if (!blocked.limited) tank.speed = 0;
+      contactFixture = blocked.fixture ?? null;
+    } else {
+      Object.assign(tank, accepted, { heading: wrap(accepted.heading) });
+      contactFixture = null;
+    }
+    updateCamera(dt);
+    return;
+  }
   const hitVehicle = firstHit?.point && fleet.vehicles.get(firstHit.fixture)?.prop;
   if (hitVehicle) firstHit.vehiclePose = { x: hitVehicle.x, y: hitVehicle.y, heading: hitVehicle.angle };
   const initialFixture = firstHit?.fixture;
@@ -392,18 +489,18 @@ function advanceShots(dt) {
   while (tracers.length && tracers[0].age > .55) tracers.shift();
 }
 
-function sprite(image, geometry) {
+function sprite(g, image, geometry) {
   const { width, height, pivotX, pivotY } = geometry;
-  context.drawImage(image, -width * pivotX, -height * pivotY, width, height);
+  g.drawImage(image, -width * pivotX, -height * pivotY, width, height);
 }
 
-function tankShadow(shadow, geometry, opacity) {
+function tankShadow(g, shadow, geometry, opacity) {
   const inset = shadow.inset;
-  const alpha = context.globalAlpha;
-  context.globalAlpha = opacity * alpha;
-  context.drawImage(shadow.surface, -geometry.width * geometry.pivotX - inset,
+  const alpha = g.globalAlpha;
+  g.globalAlpha = opacity * alpha;
+  g.drawImage(shadow.surface, -geometry.width * geometry.pivotX - inset,
     -geometry.height * geometry.pivotY - inset, geometry.width + 2 * inset, geometry.height + 2 * inset);
-  context.globalAlpha = alpha;
+  g.globalAlpha = alpha;
 }
 
 function vehicleGun(vehicle) {
@@ -412,18 +509,39 @@ function vehicleGun(vehicle) {
     mountY: -vehicle.prop.height * .072, muzzle: vehicle.prop.height * .51 };
 }
 
-function drawVehicle(vehicle, display, immersion = 0) {
-  const g = context;
+function vehicleHull(vehicle) {
+  const { prop } = vehicle;
+  return prop.type.id === 'player-tank' ? tuning.hull :
+    { width: prop.width, height: prop.height, pivotX: .5, pivotY: prop.anchor };
+}
+
+function drawRosterSprite(g, width, height, vehicle) {
+  const hull = vehicleHull(vehicle);
+  const scale = Math.min((width - 14) / hull.width, (height - 14) / (hull.height * 1.18));
+  if (scale <= 0) return;
+  g.save();
+  g.translate(width / 2, height / 2 + (hull.pivotY - .5) * hull.height * scale);
+  g.scale(scale, scale);
+  sprite(g, vehicle.prop.image, hull);
+  if (vehicle.profile.armed) {
+    const gun = vehicleGun(vehicle);
+    g.translate(0, gun.mountY);
+    sprite(g, vehicle.prop.type.id === 'player-tank' ? art.turret : art['light-tank-turret'], gun);
+  }
+  g.restore();
+}
+
+function drawVehicle(g, vehicle, display, immersion = 0) {
   const { prop, profile } = vehicle;
   const medium = prop.type.id === 'player-tank';
-  const hull = medium ? tuning.hull : { width: prop.width, height: prop.height, pivotX: .5, pivotY: prop.anchor };
+  const hull = vehicleHull(vehicle);
   const turret = profile.armed ? vehicleGun(vehicle) : null;
   const turretImage = medium ? art.turret : art['light-tank-turret'];
   if (medium) {
     g.save();
     g.translate(display.x + worldShadow.x * 50, display.y + worldShadow.y * 50);
     g.rotate(display.heading);
-    tankShadow(tankShadows.hull, hull, .38 * (1 - immersion));
+    tankShadow(g, tankShadows.hull, hull, .38 * (1 - immersion));
     g.restore();
   } else if (display === tank) {
     g.save();
@@ -436,7 +554,7 @@ function drawVehicle(vehicle, display, immersion = 0) {
   g.rotate(display.heading);
   g.globalAlpha = Math.max(0, 1 - immersion * 1.06);
   if (!vehicle.integrity) g.filter = 'saturate(.38) brightness(.58)';
-  if (!fleet.drawDamagedHull(g, vehicle)) sprite(prop.image, hull);
+  if (!fleet.drawDamagedHull(g, vehicle)) sprite(g, prop.image, hull);
   g.filter = 'none';
   fleet.drawMarks(g, vehicle);
   if (turret) {
@@ -448,11 +566,11 @@ function drawVehicle(vehicle, display, immersion = 0) {
       const x = 12 * (worldShadow.x * Math.cos(heading) + worldShadow.y * Math.sin(heading));
       const y = 12 * (worldShadow.y * Math.cos(heading) - worldShadow.x * Math.sin(heading));
       g.translate(x, y);
-      tankShadow(tankShadows.turret, turret, .29);
+      tankShadow(g, tankShadows.turret, turret, .29);
       g.translate(-x, -y);
     }
     if (!vehicle.integrity) g.filter = 'saturate(.38) brightness(.58)';
-    sprite(turretImage, turret);
+    sprite(g, turretImage, turret);
   }
   g.restore();
   if (immersion > .005) drawWaterDisturbance(g, immersion);
@@ -503,59 +621,89 @@ function drawTracers() {
   }
 }
 
-function render() {
-  const g = context;
-  g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-  g.fillStyle = '#4d573c';
-  g.fillRect(0, 0, view.width, view.height);
+function drawGate(g, { x, y, angle, length, height }) {
+  const projection = Math.max(.07, Math.cos(height * Math.PI / 2));
   g.save();
-  // Apply the Blackwater Bay-style camera transform once for all world layers.
-  g.translate(view.width / 2, view.height / 2);
-  g.rotate(camera.angle);
-  g.scale(view.zoom, view.zoom);
-  g.translate(-camera.x, -camera.y);
+  g.translate(x, y);
+  g.rotate(angle);
+  g.drawImage(art['field-gate-arm'], 0, -3.5, length * projection, 7);
+  g.restore();
+}
+
+function drawLiveWorld(g, visibleBounds, depth) {
   const speed = tank.speed * 1.5;
   terrain.draw(g, camera, view, Math.sin(tank.heading) * speed, -Math.cos(tank.heading) * speed);
-  const visibleBounds = visibleTerrain(camera, view);
+  vehicleRecovery?.draw(g);
   const visible = battlefield.visibleProps(visibleBounds).filter(prop => {
-    if (prop.driven) return false;
+    if (prop.driven || fleet.vehicles.get(prop.id)?.submerged) return false;
     const p = worldToScreen(prop.x, prop.y);
     return p.x > -170 && p.x < view.width + 170 && p.y > -170 && p.y < view.height + 170;
   });
   for (const prop of visible) if (prop.moving) battlefield.drawShadow(g, prop);
   // As in Blackwater Bay, projected depth keeps occlusion consistent after camera rotation.
-  const depth = prop => prop.x * camera.sin + prop.y * camera.cos;
   const parkedTank = fleet.parkedTank;
-  if (parkedTank) {
+  if (parkedTank && !fleet.vehicles.get(parkedTank.id).submerged) {
     const p = worldToScreen(parkedTank.x, parkedTank.y);
     if (p.x > -170 && p.x < view.width + 170 && p.y > -170 && p.y < view.height + 170) visible.push(parkedTank);
   }
   visible.push(tank);
   visible.sort((a, b) => depth(a) - depth(b));
   for (const prop of visible) {
-    if (prop === tank) drawVehicle(fleet.active, tank, riverTraversal?.immersion ?? 0);
+    if (prop === tank) drawVehicle(g, fleet.active, tank, riverTraversal?.immersion ?? 0);
     else if (fleet.vehicles.has(prop.id)) {
       const vehicle = fleet.vehicles.get(prop.id);
       if (prop.pushProfile && !vehicle.marks.length && vehicle.integrity) tractorInteraction.draw(g, prop);
-      else drawVehicle(vehicle, { x: prop.x, y: prop.y, heading: prop.angle, turret: vehicle.turret });
+      else drawVehicle(g, vehicle, { x: prop.x, y: prop.y, heading: prop.angle, turret: vehicle.turret });
     } else if (prop.pushProfile) tractorInteraction.draw(g, prop);
     else drawProp(g, prop);
   }
-  for (const { x, y, angle, length, height } of checkpointGates) {
-    // Raising the boom shortens its projection in a vertical plan view.
-    const projection = Math.max(.07, Math.cos(height * Math.PI / 2));
-    g.save();
-    g.translate(x, y);
-    g.rotate(angle);
-    g.drawImage(art['field-gate-arm'], 0, -3.5, length * projection, 7);
-    g.restore();
-  }
+  for (const gate of checkpointGates) drawGate(g, gate);
+  vehicleRecovery?.drawTowLine(g);
   fleet.drawCrew(g);
   objectDamage.drawFire(g);
   bridgeDamage?.drawFire(g, visibleBounds);
   tractorInteraction.drawEffects(g);
   fleet.drawEffects(g, visibleBounds);
   drawTracers();
+  const highlighted = vehicleRoster?.highlighted;
+  if (highlighted) {
+    const { x, y, angle, footprint } = highlighted.prop;
+    const width = footprint.width + 14 / view.zoom, length = footprint.length + 14 / view.zoom;
+    g.save();
+    g.translate(x, y);
+    g.rotate(angle);
+    g.beginPath();
+    g.roundRect(-width / 2, -length / 2, width, length, 5 / view.zoom);
+    g.strokeStyle = '#18231c';
+    g.lineWidth = 4 / view.zoom;
+    g.stroke();
+    g.strokeStyle = '#fff0b4';
+    g.lineWidth = 2 / view.zoom;
+    g.stroke();
+    g.restore();
+  }
+}
+
+function render() {
+  const g = context;
+  g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  g.fillStyle = '#4d573c';
+  g.fillRect(0, 0, view.width, view.height);
+  g.save();
+  // Apply the same world transform to current and remembered scenery.
+  g.translate(view.width / 2, view.height / 2);
+  g.rotate(camera.angle);
+  g.scale(view.zoom, view.zoom);
+  g.translate(-camera.x, -camera.y);
+  const bounds = visibleTerrain(camera, view);
+  const depth = prop => prop.x * camera.sin + prop.y * camera.cos;
+  const live = () => drawLiveWorld(g, bounds, depth);
+  if (exploration) exploration.renderVisibility(g, bounds, () => {
+    rememberedTerrain.draw(g, camera, view);
+    vehicleRecovery?.draw(g);
+    exploration.scene.draw(g, bounds, depth, drawVehicle, drawGate);
+  }, live);
+  else live();
   g.restore();
 }
 
@@ -569,7 +717,10 @@ async function start() {
   resize();
   const extraAssets = new Set(map.rollingHay ? ['hay-bale-rolling'] : []);
   const buildingProfiles = new Set(Object.values(map.damageTypes ?? {}));
+  const placedVehicles = [...(map.vehicles ?? [])];
   for (const placement of map.objects ?? []) {
+    const type = Array.isArray(placement) ? placement[0] : placement.type;
+    if (vehicleProfiles[type]) placedVehicles.push({ type });
     if (placement.damageProfile) buildingProfiles.add(placement.damageProfile);
     if (placement.pushProfile) {
       for (const name of Object.values(tractorProfiles[placement.pushProfile].art)) extraAssets.add(name);
@@ -585,10 +736,10 @@ async function start() {
   for (const name of ['barn-flame', 'barn-smoke', 'metal-roof-shell', 'wood-roof-shell', 'metal-roof-rubble-light',
     'vehicle-end-crush', 'vehicle-side-crush', 'vehicle-glass-cracks']) extraAssets.add(name);
   if (checkpointGates.length) extraAssets.add('field-gate-arm');
-  if (map.vehicles?.length) {
-    for (const vehicle of map.vehicles) extraAssets.add(vehicle.type);
+  if (placedVehicles.length) {
+    for (const vehicle of placedVehicles) extraAssets.add(vehicle.type);
     extraAssets.add('vehicle-crew');
-    if (map.vehicles.some(vehicle => vehicle.type === 'light-tank')) extraAssets.add('light-tank-turret');
+    if (placedVehicles.some(vehicle => vehicle.type === 'light-tank')) extraAssets.add('light-tank-turret');
   }
   art = await loadArtwork(extraAssets);
   tankShadows = {
@@ -603,10 +754,34 @@ async function start() {
   objectDamage = createObjectDamage(battlefield.placements, art, solidContact, bounds => terrain.refresh(bounds));
   tractorInteraction = createTractorInteraction(interactivePlacements, art, solidContact, map, bounds => terrain.refresh(bounds));
   fleet = createVehicleFleet({ props: battlefield.placements, art, pose: tank, contact: solidContact,
-    bounds: worldBounds, water: battlefield.water, tractorInteraction, objectDamage, refresh: bounds => terrain.refresh(bounds) });
+    bounds: worldBounds, water: battlefield.water, tractorInteraction, objectDamage, refresh: bounds => terrain.refresh(bounds),
+    gateIds: new Set(checkpointGates.map(gate => gate.id)),
+    onScreen: vehicleOnScreen, evacuationPoint: () => riverTraversal?.recoveryPose(), alliedIds: map.exploration?.alliedVehicles });
+  if (map.exploration) {
+    rememberedTerrain = createTerrainChunks(battlefield.paintMemoryGround);
+    exploration = createExploration(map, battlefield, fleet, tank, resetInput, objectDamage.isStanding, checkpointGates, openVehicleRoster);
+    vehicleRoster = createVehicleRoster(fleet, tank, exploration.hasDiscovered, requestRosterTransfer, {
+      enhanced: launchParams.get('roster') !== 'classic',
+      names: map.exploration.rosterNames ?? {},
+      drawSprite: drawRosterSprite,
+      drawMap: exploration.drawRosterMap,
+      openMap: exploration.openRosterMap,
+      locateSide(vehicle) {
+        const { prop, submerged } = vehicle;
+        if (submerged || !vehicleOnScreen(prop) || exploration.visibilityAt(prop.x, prop.y) !== 'live') return null;
+        return worldToScreen(prop.x, prop.y).y >= view.height / 2 ? 'top' : 'bottom';
+      },
+    });
+    recoveryRosterButton.hidden = false;
+  }
+  if (map.recoveryBay && exploration) {
+    vehicleRecovery = createVehicleRecovery({ fleet, pose: tank, bay: map.recoveryBay, contact: solidContact,
+      bounds: worldBounds, water: battlefield.water });
+  }
   updateCheckpointGates(0);
   configureActiveVehicle();
   await terrain.prime(camera, view);
+  await rememberedTerrain?.prime(camera, view);
   terrain.resize(camera, view);
   render();
   const startupMs = performance.now() - launch;
@@ -629,6 +804,7 @@ async function start() {
       fixedWorldPoint: worldToScreen(940, 700),
       map: { id: map.id, width: map.width, height: map.height, left: map.left ?? 0, top: map.top ?? 0 },
       terrain: terrain.inspect(),
+      rememberedTerrain: rememberedTerrain?.inspect(),
       groundHandling,
       river: riverTraversal?.inspect(),
       simulationTime,
@@ -636,7 +812,10 @@ async function start() {
       checkpointGates: Object.fromEntries(checkpointGates.map(({ id, height, blocking }) => [id, { height, blocking }])),
       damage: objectDamage.inspect(),
       bridges: bridgeDamage?.inspect(),
-      vehicles: fleet.inspect(), vehicleTransfer: fleet.phase, vehicleRepair: fleet.repairStatus,
+      vehicles: fleet.inspect(), vehicleTransfer: fleet.phase, vehicleRepair: fleet.repairStatus, pendingVehicleTransfer: fleet.pending,
+      vehicleCrew: fleet.crew,
+      vehicleRecovery: vehicleRecovery?.inspect(),
+      exploration: exploration?.inspect(),
       tractors: tractorInteraction.inspect(),
       hayBales: tractorInteraction.inspectHay(),
     });
