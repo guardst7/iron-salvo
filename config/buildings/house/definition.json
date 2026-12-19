@@ -1,0 +1,26 @@
+{
+  "id": "house",
+  "asset": "house",
+  "building": true,
+  "rotates": false,
+  "footprints": [
+    [
+      0.025,
+      0.025,
+      0.975,
+      0.975
+    ]
+  ],
+  "damageProfile": "house",
+  "damage": {
+    "id": "house",
+    "art": {
+      "impact": "clay-roof-impact",
+      "shellImpact": "clay-roof-shell",
+      "ruin": "clay-roof-rubble-heavy",
+      "flame": "barn-flame",
+      "smoke": "barn-smoke"
+    },
+    "fitRuin": true
+  }
+}

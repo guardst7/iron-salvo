@@ -1,0 +1,32 @@
+{
+  "id": "machine-shed",
+  "asset": "machine-shed",
+  "building": true,
+  "rotates": false,
+  "footprints": [
+    [
+      0.035,
+      0.035,
+      0.96,
+      0.61
+    ],
+    [
+      0.5,
+      0.59,
+      0.96,
+      0.955
+    ]
+  ],
+  "damageProfile": "machine-shed",
+  "damage": {
+    "id": "machine-shed",
+    "art": {
+      "impact": "metal-roof-impact",
+      "shellImpact": "metal-roof-shell",
+      "ruin": "metal-roof-rubble-light",
+      "flame": "barn-flame",
+      "smoke": "barn-smoke"
+    },
+    "fitRuin": true
+  }
+}

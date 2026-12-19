@@ -1,5 +1,151 @@
 # Iron Salvo — Current Task Record
 
+## Organize the stylesheet
+
+**Owner authorization:** Move the existing `style.css` into a CSS folder.
+
+**Scope:** Relocate only the existing stylesheet to `css/style.css`; update the HTML reference, local development server allowlist, production/PWA packaging inventory, and current documentation. Do not change styles or unrelated systems.
+
+**Acceptance:** The stylesheet is served by the development server, included in the production offline build, and loaded in the browser. Existing focused smoke checks pass and no active source expects the stylesheet at the repository root.
+
+**Status:** COMPLETE.
+
+**Implementation and verification:** Moved `style.css` to `css/style.css`, updated `index.html`, made the development server allowlist read linked stylesheets from the HTML, and made the production builder package the referenced stylesheet. Updated the current development guide. Syntax checks passed; the local server returned both the page and stylesheet over HTTP; the production build included the stylesheet in its offline inventory; five focused tests and the browser entity smoke check passed. No CSS rules or gameplay behavior changed.
+
+## Organize runtime JavaScript files
+
+**Owner authorization:** Organize the JavaScript files currently in the repository root; the owner identified a `js/` directory as the likely destination.
+
+**Scope:** Move only root-level runtime `.js` files into `js/`. Keep build scripts in the root, test/development scripts in `tools/`, map scripts in `maps/`, and PWA scripts in `assets/pwa/`. Update runtime script URLs, test references, and current documentation paths as needed. Do not change gameplay logic, configuration values, or unrelated source organization.
+
+**Acceptance:** Root-level runtime `.js` files are moved under `js/`; the browser app loads every script from its new path over the HTTP development server and production build; focused configuration and browser smoke checks pass; no references remain that expect moved runtime scripts at the root.
+
+**Status:** COMPLETE.
+
+**Implementation and verification:** Moved all 18 root-level runtime JavaScript files into `js/` and updated the HTML script URLs, configuration tests and current configuration documentation. Build/test/development scripts remain in `tools/`, and map and PWA scripts remain in their existing folders. `node --test tools/configuration-loader.test.mjs tools/entity-configuration.test.mjs` passed all five tests; `node build-site.cjs _site` packaged the 18 moved scripts; `node tools/verify-browser.mjs --entity-config-smoke` loaded the app through HTTP and passed vehicle, building, bridge, terrain, pushable-object and cannon checks. No gameplay code or values changed.
+
+## Phase 3 expansion — remaining implemented entity configuration
+
+**Owner authorization:** Continue Phase 3 after the light-tank pilot. Migrate remaining implemented, data-driven entities in the owner's per-system/per-entity JSON layout, with separate `tuning.json` and `definition.json` where each kind has applicable values. This covers the existing driveable vehicle profiles, building and tent definitions/damage profiles, bridge material profiles, terrain movement profiles, pushable vehicle/object profiles, and the implemented tank cannon values. Do not create configs for unimplemented systems or empty files.
+
+**Scope boundaries:** Preserve every current value and gameplay behavior. Keep map placements and coordinates, runtime state, engine algorithms/constants, player preferences, camera/input settings, and other unrelated app settings in their current owners. Preserve shared profiles as one authoritative source rather than copying values into each consumer. Use the Phase 0 HTTP server for JSON loads; no generated/duplicate source, deploy, commit, or push.
+
+**Acceptance:** Inventory every relevant existing entity source listed in `docs/CONFIGURATION-MIGRATION-PLAN.md`; migrate each applicable existing value to its per-entity JSON file; validate and load all required files before battlefield/vehicle systems consume them; remove each migrated value from its former authoritative source; verify one-to-one value parity, representative gameplay for vehicles/buildings/bridges/terrain/cannon, and actual production JSON in the offline PWA cache. Report any entities with no meaningful tuning data and leave them with only a definition file rather than empty tuning files.
+
+**Status:** COMPLETE.
+
+**Implementation:** Migrated 13 vehicle profiles, 19 building type definitions and 16 building damage profiles, 3 bridge material profiles, 4 terrain profiles, 2 pushable object profiles, and the implemented tank-cannon values into 99 non-empty JSON files. All required files load and validate before the battlefield and fleet initialize. Migrated static values were removed from their previous authoritative tables; map placements and runtime state remain map/runtime-owned. The browser test harness now launches the local HTTP origin for JSON-backed gameplay.
+
+**Verification:** Five focused Node tests passed. Chromium passed the light-tank movement/ford test; all-entity runtime smoke; vehicle handling, damage and fording; building damage and breach; terrain resistance; bridge damage, fire spread and collapse; and tractor shove, rollover and destruction. The final PWA check confirmed all 99 production JSON files were in the install cache and fetchable with the origin offline; offline launch and release update passed. The browser harness now uses the approved Field Repair Post startup capture, loads JSON through HTTP on every reload, references configured hull geometry, supplies configured projectile fields to synthetic bridge shots, and checks the tractor's actual vehicle burst lifecycle. Evidence: [runtime smoke](evidence/configuration/phase3-gameplay/browser-results.json), [light-tank movement](evidence/configuration/light-tank/browser-results.json), [vehicle suite](evidence/driveable-vehicles/browser-results.json), [building damage](evidence/barn-damage/browser-results.json), [terrain resistance](evidence/farm-trail-rollout/handling-regression/browser-results.json), [bridge damage](evidence/river-farms/bridges/browser-results.json), [tractor interaction](evidence/tractor-interaction/browser-results.json), [current startup capture](evidence/configuration/phase3-startup/desktop-north.png), [offline cache](evidence/configuration/phase3-pwa/browser-results.json).
+
+**Outcome: SUCCESS for this authorized Phase 3 expansion.** No deployment, commit or push was performed.
+
+## Phase 3 — Light tank configuration pilot
+
+**Owner authorization:** Proceed to Phase 3. Use the light tank as the first migration pilot, matching the owner's explicit `config/vehicles/light-tank/` example. Restrict changes to this entity's static configuration and required initialization. Do not migrate other entities or systems, change values/game behavior, alter unrelated controls, or deploy/push.
+
+**Acceptance:** Create `config/vehicles/light-tank/tuning.json` and `definition.json` with only existing, implemented light-tank values; wire them through the Phase 2 loader with validation before the vehicle profile is consumed; remove migrated values from the former authoritative source; verify exact value parity and light-tank selection, movement, wading, and visual/asset identity in the game; verify Pages/PWA includes the real files offline; preserve all unrelated gameplay behavior.
+
+**Owner clarification:** Use the Phase 0 local HTTP server for JSON-configured gameplay; its purpose is to provide `fetch()` from a web origin. The owner accepts the known `file://` limitation for this configuration workflow. Do not add a generated or duplicate configuration path.
+
+**Status:** COMPLETE.
+
+**Outcome: SUCCESS for the light-tank pilot.** Moved the existing light-tank profile values without changing them. The browser loaded both files through the local server, switched into and drove the service-post light tank, and crossed the south meadow ford in wading state. The packaged release cached both production JSON files and served them after network access was disabled. Six focused tests passed; the browser reported no runtime errors. Evidence: [gameplay measurements](evidence/configuration/light-tank/browser-results.json), [loaded vehicle](evidence/configuration/light-tank/light-tank-config-loaded.png), [movement](evidence/configuration/light-tank/light-tank-config-movement.png), [offline packaging](evidence/configuration/light-tank-pwa/browser-results.json). Other vehicle/building/bridge/terrain entities remain unmigrated.
+
+## Phase 2 — Configuration infrastructure
+
+**Owner authorization:** Proceed with Phase 2 using the owner-specified JSON organization: per system/entity, separate `tuning.json` and `definition.json` files as applicable. Implement shared loading and validation, Pages/PWA JSON packaging and focused tests. Do not migrate any existing gameplay parameters or alter gameplay behavior in this phase. Preserve direct `file://` launch and do not choose a compatibility workaround; obtain explicit owner authorization before any later change to that workflow.
+
+**Acceptance:** Configuration loader fetches project-relative JSON, validates it before consumers use it, retains loaded data in memory, and reports missing/invalid configuration without fallback. The Pages build includes JSON in its release hash and the service worker caches it for offline use. Tests cover success, validation failures, request/parse errors and packaged/offline inclusion. Existing game behavior and parameter sources remain unchanged.
+
+**Status:** COMPLETE.
+
+**Outcome: SUCCESS for Phase 2 infrastructure.** The shared loader and Pages/PWA JSON packaging are implemented. All four focused loader tests passed. The Chromium offline check verified a temporary JSON fixture in the installation cache and fetched it with network access disabled; the fixture was removed. No gameplay JSON files or migrations were added, and the existing gameplay parameter sources and direct `file://` workflow were preserved. Evidence: [browser results](evidence/configuration-infrastructure/browser-results.json). Phase 3 remains a separate authorization checkpoint.
+
+## Development server and configuration architecture proposal
+
+**Owner authorization:** Execute Phase 0 (portable local static server and Windows startup batch file) and Phase 1 (code/configuration inventory and architecture proposal). Keep all existing gameplay values and behavior unchanged. Stop at the Phase 1 approval checkpoint; do not build configuration loading infrastructure or migrate entity parameters until the owner approves the proposal.
+
+**Phase 0 acceptance:** Portable Node.js localhost server; root batch launcher supports spaces and opens the app after readiness; understandable prerequisite/port errors; serves app files and JSON with correct MIME types; blocks access outside the application and repository metadata; no-store local responses; direct `file://` launch and Pages/PWA behavior remain intact; document use and verify server, launcher behavior, application response, JSON retrieval, path safety and port conflict.
+
+**Phase 1 acceptance:** Inventory existing parameter sources and consumers, classify tuning vs technical definitions vs engine constants vs runtime state, describe a concise configuration layout/loading/validation/deployment/offline migration proposal, identify risks and a regression baseline. No gameplay change. Present the proposal and stop for owner approval.
+
+**Phase 0 outcome: SUCCESS.** Added a dependency-free Node.js static server and Windows launcher. It binds to `127.0.0.1:4173`, opens the browser after listening, returns uncached app files and JSON with appropriate content types, denies docs/Git metadata/arbitrary root paths and rejects paths resolving outside the repository. The actual batch file started successfully from the checkout and from a temporary directory containing spaces; both returned the app page. The owner’s Brave screenshot at `127.0.0.1:4175` confirms the real game is running through the server. HTTP checks confirmed app/nested script/image delivery, JSON MIME/body, `no-store`, localhost binding, path-denial behavior, and a clear occupied-port error. `node --check tools/dev-server.cjs` passed. Direct `file://` launch and Pages/PWA packaging code were not changed. No gameplay code or values changed for this assignment.
+
+**Phase 1 outcome: COMPLETE.** Mapped current sources to the owner-specified per-system/per-entity JSON organization and its distinct `tuning.json` and `definition.json` file types. Recorded initialization, validation, Pages/PWA, direct-file-launch and regression constraints without selecting an alternate design. See `docs/CONFIGURATION-MIGRATION-PLAN.md` and `docs/CONFIGURATION.md`. No gameplay values were migrated in Phase 1. The owner subsequently authorized Phase 2 above.
+
+## Remove the separate towing water restriction
+
+**Owner direction:** Remove the tow-specific check that prevents a loaded tow from entering unsupported water. Let the player test the tow through fords and other river areas; the recovery vehicle's existing water-depth behavior determines whether it crosses or sinks. Do not add a separate water-capability rule for the towed vehicle.
+
+**Acceptance:** No tow-path water/deck check rejects movement. Keep unrelated tow collision, obstruction, bounds, and hookup checks. Report whether verification was performed.
+
+**Outcome: SUCCESS for owner-tested towing scenarios.** Removed the tow-specific water/deck footprint rejection and its hookup message. The owner confirmed towing across a bridge, towing a vehicle through a ford, and towing a sedan through a ford all work; the sedan crosses according to the tow vehicle's water capability. Deliberately pulling a car into deeper water can produce unusual tow-bar behavior, which the owner accepts for now: detach the bar and winch the car back out. No additional tow-water rules or fixes are authorized by this result. Ordinary collision, bounds and obstruction handling remain active.
+
+## Towing across supported bridges
+
+**Current assignment:** Allow a loaded recovery rig and its tow to cross an intact bridge. Water under a supporting deck must not be treated as open water. Do not add a blanket bridge or water prohibition.
+
+**Acceptance:** Test the loaded pair crossing the intact starting bridge in-game. Check the full footprint of each vehicle against bridge deck support at each planned pose, including turns if applicable. Confirm an unsupported or collapsed section remains impassable. Preserve ordinary collision and obstruction checks.
+
+**Owner-authorized correction:** The owner did not authorize the blanket “water blocks a loaded tow” rule in `docs/FIELD-REPAIR-POST.md`; allow tow travel over a supported bridge.
+
+**Superseded by the owner’s later direction:** The prior implementation allowed intact supported decks but blocked unsupported water and collapsed bridge sections. That separate tow-water rule has now been removed; its earlier bridge test results describe the superseded behavior only. Existing captures remain historical evidence, not verification of current behavior. Ordinary loaded-tow regression evidence is recorded below.
+
+## Vehicle-to-vehicle collision movement
+
+**Current assignment:** Make all driveable vehicle types movable when struck by another vehicle. Use vehicle mass to share collision momentum and engine horsepower to determine continued pushing force. The owner's examples define the expected relationships: a tank pushes a sedan and retains momentum, a sedan does not meaningfully displace a tank, and a sedan can move a pickup truck.
+
+**Acceptance:** Add explicit mass and horsepower values to every driveable vehicle profile. Verify actual in-game position changes over time for tank-to-sedan, sedan-to-tank, and sedan-to-pickup collisions. Confirm lightweight farm tractors and carts retain their existing ability to roll or be pushed. Keep collision footprints, map bounds, towing, and parked-vehicle state coherent. Record direct movement measurements and screenshots.
+
+**Pickup identification:** The open-bed vehicle at the starting farm is authored as `civilian-lorry` and labeled “Civilian cargo truck” in game. The owner identified this as the pickup truck; use `starting-field-lorry` for the sedan-to-pickup check.
+
+**Owner-provided vehicle ranges:** Store vehicle mass in pounds. Use 30,000–100,000 lb for tanks, approximately 1,500 hp for the medium tank, 3,000–6,000 lb and up to 200 hp for sedan/pickup-sized civilian vehicles, and 10,000–30,000 lb for Army trucks. Other profile values remain explicit game estimates within their vehicle class.
+
+**Updated data:** The medium tank is 66,140 lb / 1,500 hp; heavy tracked recovery rig 100,000 lb / 1,500 hp; civilian sedan 3,100 lb / 85 hp; pickup 5,500 lb / 120 hp; Army engineer truck 16,000 lb / 90 hp; fuel truck 24,000 lb / 100 hp; maintenance truck 20,000 lb / 110 hp. Collision reporting now exposes mass in pounds. These are gameplay values based on the owner's ranges, not an independently sourced historical vehicle spec sheet.
+
+**Outcome: PARTIAL pending towing regression.** Browser collision verification passed against the running game with direct position and speed measurements. The 66,140 lb / 1,500 hp tank displaced the 3,100 lb sedan 203 units and retained at least 103.1 speed in the measured run. Against the 100,000 lb / 1,500 hp recovery rig, it moved the rig 17.3 units; against the sedan, it moved the sedan 203 units. The sedan moved the 66,140 lb tank 4.9 units and moved the 5,500 lb / 120 hp pickup 16.4 units. Tank-to-red-tractor and tank-to-farm-cart also moved them 90 and 160.9 units. All 32 placed driveable vehicles reported pound mass and horsepower values; the browser run had no runtime errors. [Browser measurements and captures](evidence/vehicle-collisions/browser-results.json)
+
+The dedicated collision check verifies the tank, sedan, pickup, red tractor, and farm cart. Separate object-rollout checks remain blocked by a stale startup screenshot hash after the approved spawn-area and Field Repair Post changes. Towing was not rechecked in this collision pass.
+
+## Vehicle ballistic damage artwork
+
+**Current assignment:** Replace borrowed building roof damage art on vehicles with original vehicle-specific shell damage. Verify that tank shell hits are obvious on the heavy recovery rig and remain fitted to other vehicle types, including cars.
+
+**Outcome: PARTIAL.** Shell hits now use a large, blackened torn-metal impact decal on military and utility vehicles and a separate painted sheet-metal decal on cars. Both are clamped to the vehicle sprite bounds. Browser verification confirms the heavy recovery rig takes shell damage and renders the new impact art. Renderer coverage checked the selected decal on all 32 placed driveable vehicles. The recovery rig gameplay capture shows clearly enlarged damage after three hits. Final visual acceptance remains with the owner.
+
+- [Civilian sedan after a shell hit](evidence/vehicle-shell-art/civilian-car-shell-hit.png) · [Recovery rig after shell hits](evidence/vehicle-shell-art/three-localized-vehicle-hits.png) · [Recovery rig wreck](evidence/vehicle-shell-art/vehicle-wreck-after-fire.png) · [Browser measurements](evidence/vehicle-shell-art/browser-results.json)
+- Original decal sources and prompts: `art-source/vehicle-car-shell-atlas.png`, `art-source/vehicle-armor-hit-atlas.png`, [car hit prompt](art-source/VEHICLE-CAR-SHELL-PROMPT.md), [armor hit prompt](art-source/VEHICLE-ARMOR-SHELL-PROMPT.md), and [vehicle debris prompt](art-source/VEHICLE-SHELL-PROMPT.md). The generated sprites are exported through `tools/prepare-art.ps1`.
+- Reproduce with `node tools/verify-browser.mjs --vehicle-shell-art`.
+
+## Vehicle-specific mud traction
+
+**Current assignment:** Tracked tanks should crawl through deep mud under their own power. Wheeled vehicles should respond according to their traction and may bog down. Park a practice truck near the mud hole so the player can still test recovery with either rig.
+
+**Acceptance:** Drive the starting tank through the deep center and out the other side. Bog the practice truck and winch it free with both staged rigs. Check that the same deep mud gives different results for cars, Jeeps, tractors, wheeled recovery vehicles, and tracked vehicles. Keep firm-ground handling and established dry-land towing intact.
+
+**Outcome: SUCCESS in the local build.** Brave measured the tank moving at about 29–31 world units per second in the deep core and driving through to firm ground. The practice truck bogged under both forward and reverse input, and each recovery rig winched it free so it could drive again. The test sampled the different traction profiles in the same core and verified the existing dry-land tow and service flow. [Browser results](evidence/mud-recovery/browser-results.json) · [Tank crossing](evidence/mud-recovery/tracked-tank-crosses-deep-mud.png) · [Truck recovery](evidence/mud-recovery/winch-pulls-practice-truck-from-mud.png)
+
+## River Farms mud recovery playtest
+
+**Current assignment:** Add one mud hole with a slow outer edge and a deeper center where a vehicle can bog down. Put the temporary starting tank and both classes of recovery vehicle on nearby firm ground. Use the existing winch to pull a bogged vehicle out and restore its ability to drive. Keep the Field Repair Post spawn available for normal play and existing verification.
+
+**Owner follow-up:** Enlarge the mud hole and its deep center. Retain a clear firm-ground approach for the staged recovery run.
+
+**Acceptance:** Confirm that the temporary spawn and the parked recovery vehicles have clear approaches. Drive into the mud, measure movement on the soft edge and the loss of drive in the core, then switch to a nearby rig, winch the tank free, and drive it again. Confirm the established dry-land tow behavior still works. [Mud playtest design](docs/TERRAIN.md#mud-recovery-playtest)
+
+**Outcome: SUCCESS in the local build.** The enlarged hole has a wider soft edge and deep center, with the temporary spawn, heavy rig, and light wrecker staged on firm ground to the west. Brave measured slower travel at the edge and no forward or reverse movement in the core. Each rig winched the tank out, attached the bar, towed it onto firm ground, and let the player drive it again. The dry-land loaded tow and service check passed using the normal Field Repair Post spawn. Reproduce with `node tools/verify-browser.mjs --mud-recovery` and `--loaded-tow`. [Mud playtest screenshot](evidence/mud-recovery/mud-practice-spawn.png) · [Browser results](evidence/mud-recovery/browser-results.json)
+
+## Owner decision on performance tuning
+
+Defer performance tuning to the final pass after gameplay development. The owner currently plays with **Require Exploration** and **Fog of War** off. The reported driving jitter and its four-setting comparison remain in the [final performance pass](docs/ROADMAP.md#final-performance-pass).
+
+## Driver navigation and roster handoff
+
+**Current assignment:** Fix the switch from the tank outside the Field Repair Post to the Light Wrecker. Give the driver room to route through the checkpoint. Apply the nearby boarding fallback to roster switches so a missing or interrupted walking route cannot reject an otherwise eligible target. Verify the full checkpoint run and a switch with obstructed approach points.
+
+**Outcome: SUCCESS in the local build.** Brave reproduced the route rejection with the tank staged outside the east wall. With the wider detour search, the driver ran north through the main checkpoint and boarded the Light Wrecker. A separate switch completed with both doors obstructed, and a fixture added during a run triggered a handoff to the destination. The roster suite and static package build passed. [Browser results](evidence/vehicle-roster/browser-results.json) · [Checkpoint run](evidence/vehicle-roster/wrecker-run-through-checkpoint.png)
+
 ## River Farms starting roster clearance
 
 **Current assignment:** Check all parked Allied vehicles in the starting River Farms roster, identify any that are unavailable because of their authored placement, and correct those parking positions. Verify that every starting parked Allied vehicle is available for selection and that the corrected vehicles can be boarded and driven.

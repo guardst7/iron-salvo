@@ -1,6 +1,6 @@
 # Iron Salvo — Vehicle handling, terrain and traversal
 
-**Status.** Firm road versus grass is implemented and verified in desktop Brave. The owner identified terrain resistance as a gameplay priority. The later mud, water, and crop slices remain proposals. [Design baseline](../DESIGN.md) · [Task record](../TASK.md) · [Roadmap](ROADMAP.md)
+**Status.** River Farms has firm-road, grass, and mud handling, plus the river and bridge traversal described below. The mud recovery playtest has its own temporary spawn. [Design baseline](../DESIGN.md) · [Task record](../TASK.md) · [Roadmap](ROADMAP.md)
 
 ## First playable slice — Firm road and grass
 
@@ -13,7 +13,7 @@ The player should gain pace and steering response by staying on the road, while 
 | Braking rate | 1.00 | 1.00 | 0.90 |
 | Hull turn rate | 1.00 | 1.00 | 0.85 |
 
-These multipliers apply to the base rates in `config.js`. The tank reaches 168 units per second with all samples on the road and 111.3 with all samples on grass. Firm yards retain the 159-unit baseline. The road and grass speed limits were adjusted after the owner asked for a clearer difference and more driving room. Acceleration, braking, turning, and turret aim retain their previous tuning.
+These multipliers apply to the base rates in `js/config.js`. The tank reaches 168 units per second with all samples on the road and 111.3 with all samples on grass. Firm yards retain the 159-unit baseline. The road and grass speed limits were adjusted after the owner asked for a clearer difference and more driving room. Acceleration, braking, turning, and turret aim retain their previous tuning.
 
 ### Surface lookup and movement
 
@@ -41,6 +41,14 @@ The clear forward runs used adjacent routes beginning near `(-870, 1209)` and `(
 3. Add crops as a layer over the ground material. Soil affects track handling, while crop density can add drag and the traveled path can flatten stalks. Add fences through the object contact system. An authored fence type can bend, break, or stop a tank based on its footprint and strength.
 
 Crop art, fence damage, and tree destruction can follow when assigned. Road-versus-grass handling has a complete test without those assets.
+
+## Mud recovery playtest
+
+Stage one mud hole on the west side of River Farms, south of the Field Repair Post, with clear firm ground around it. The temporary spawn faces the mud from the west. Park a heavy recovery rig, a light wrecker, and a practice truck nearby on the firm shoulder. Use `?spawn=field-post` to start at the normal post during this playtest.
+
+Use the existing textured ground painter with darker wet-soil and puddle treatments. Blend the soft edge and deep core across the six ground-contact samples. Tanks and the tracked recovery rig crawl through the core. Cars bog down with half their contacts in deep mud, utility trucks with four, and light wreckers with five. Jeeps and tractors can keep moving with a wheel or axle on firmer ground, but can bog when all six contacts are in the core. Vehicle base handling and footprint still apply. The existing winch checks the cable and vehicle paths for obstructions and pulls the bogged vehicle back to ground where it can move.
+
+Drive the starting tank through the core under its own power. Verify loss of forward and reverse movement in the core for the practice truck, then winch that truck out with each recovery rig and drive it again. Run the established dry-land towing check alongside the mud playtest.
 
 ## 1. Tank movement and contact
 

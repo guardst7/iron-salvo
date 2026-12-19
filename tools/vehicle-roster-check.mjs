@@ -401,8 +401,64 @@ export async function verifyVehicleRoster({ evaluate, snapshot, until, camera, l
   assert.equal(await rosterLabel(spare), 'Army engineer truck');
   assert(await evaluate("document.querySelector('[data-roster-preview]').hidden && document.querySelector('[data-roster-locate]').hidden && vehicleRoster.highlighted === null"));
   await screenshot('roster-classic');
+  const wrecker = 'field-post-wrecker';
+  const outside = { x: -2558, y: 1510, heading: Math.PI, speed: 0 };
+  await evaluate(`(() => {
+    const at = ${JSON.stringify(outside)};
+    if (!solidContact.canOccupy(at, worldBounds, fleet.active.prop.footprint)) throw Error('Blocked tank test position');
+    Object.assign(tank, at);
+    Object.assign(camera, { x: at.x, y: at.y });
+    riverTraversal.reset(tank);
+    fleet.sync();
+    exploration.update();
+  })()`);
+  await choose(click, wrecker);
+  assert.deepEqual(await plan(wrecker), { remote: false,
+    distance: Math.hypot(-2920 - outside.x, 1495 - outside.y), reason: '' });
   await start(click);
-  await waitForVehicle(engineer);
+  assert.deepEqual((await snapshot()).pendingVehicleTransfer, { id: wrecker, remote: false },
+    await evaluate("document.querySelector('[data-roster-status]').textContent"));
+  const wreckerGateCrossing = await waitForCrew(state => state.pendingVehicleTransfer?.id === wrecker &&
+    Math.abs(state.vehicleCrew.x - (-2659)) < 8 && state.vehicleCrew.y > 1199 && state.vehicleCrew.y < 1328,
+  'the driver detours north through the main checkpoint to reach the wrecker');
+  assert.equal(wreckerGateCrossing.checkpointGates['field-checkpoint-arm'].blocking, false);
+  await screenshot('wrecker-run-through-checkpoint');
+  const inWrecker = await waitForVehicle(wrecker);
+  assert.equal(vehicle(inWrecker, original).x, outside.x);
+
+  assert(await evaluate(`[-1, 1].map(side => {
+    const { prop } = fleet.vehicles.get('${original}');
+    const radius = prop.footprint.width / 2 + 8;
+    const forward = prop.footprint.length * .16;
+    const x = prop.x + Math.cos(prop.angle) * side * radius + Math.sin(prop.angle) * forward;
+    const y = prop.y + Math.sin(prop.angle) * side * radius - Math.cos(prop.angle) * forward;
+    solidContact.moveFixture({ id: 'tank-door-' + side, x, y, angle: 0 }, { width: 9, length: 9 });
+    return !solidContact.canOccupy({ x, y, heading: 0 }, worldBounds, { width: 9, length: 9 });
+  }).every(Boolean)`), 'the on-screen tank has neither boarding door available');
+  await open(click);
+  await choose(click, original);
+  assert.equal((await plan(original)).reason, '');
+  await start(click);
+  const fallbackDeparture = await waitForCrew(state => state.pendingVehicleTransfer?.id === original,
+    'roster switch starts a short departure with both doors obstructed');
+  const backInTank = await waitForVehicle(original);
+  assert.equal(backInTank.tank.x, outside.x);
+  assert(backInTank.simulationTime - fallbackDeparture.simulationTime < 1.2, 'the route fallback cuts to the tank');
+  await evaluate("[-1, 1].forEach(side => solidContact.removeFixture({id:'tank-door-' + side}))");
+
+  await open(click);
+  await choose(click, wrecker);
+  await start(click);
+  await waitForCrew(state => state.pendingVehicleTransfer?.id === wrecker &&
+    Math.hypot(state.vehicleCrew.x - outside.x, state.vehicleCrew.y - outside.y) > 70,
+  'the driver is running before the route changes');
+  await evaluate(`(() => {
+    const { x, y } = fleet.crew;
+    solidContact.moveFixture({ id:'interrupted-crew-route', x, y, angle:0 }, { width:20, length:20 });
+  })()`);
+  const continued = await waitForVehicle(wrecker);
+  samePose(active(inWrecker), active(continued));
+  await evaluate("solidContact.removeFixture({id:'interrupted-crew-route'})");
 
   return { localDetourPosition: local.vehicleCrew, remoteDeparturePosition: departure.vehicleCrew, departureSeconds,
     viewportReclassifiedTarget: spare, cameraModes: ['north', 'hull'], fogOff: true,
@@ -410,7 +466,8 @@ export async function verifyVehicleRoster({ evaluate, snapshot, until, camera, l
     switchedFromWreck: true, preservedWorld: true, touchLayouts: ['portrait', 'landscape'], gates,
     nearbyPreview, distantPreview, offScreenFullMap, touchFullMap, distinctRosterNames: true, classicRosterSwitch: true,
     jeepToRigWithBlockedDoorApproaches: true, medicalJeepClearance,
-    medicalJeepDriveDistance: inMedicalJeep.tank.x - medicalJeepDriven.tank.x, startingRoster };
+    medicalJeepDriveDistance: inMedicalJeep.tank.x - medicalJeepDriven.tank.x, startingRoster,
+    wreckerGateCrossing: wreckerGateCrossing.vehicleCrew, rosterFallbackWithBlockedDoors: true, interruptedRunCompleted: true };
 }
 
 function explorationContact(state, id) {

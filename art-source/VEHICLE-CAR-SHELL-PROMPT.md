@@ -1,0 +1,5 @@
+# Civilian car ballistic hit decal
+
+Generated with built-in ImageGen for Iron Salvo. Source atlas: `vehicle-car-shell-atlas.png`. The reusable transparent sprite is cropped by `tools/prepare-art.ps1`.
+
+> Create a single reusable game sprite decal, exact 90-degree overhead view. A direct WWII medium tank cannon shell strike through the roof or hood of a small 1940s civilian automobile. The impact is obvious and severe but localized: a jagged irregular torn opening, crushed inward sheet metal, folded ragged silver edges, broad but compact scraped paint and soot around the tear, several small bent metal splinters. Muted maroon-red auto paint fragments and olive traces. The damage mark should read strongly from a normal top-down game camera and look much more severe than a tiny bullet hole. Keep all damage within a compact footprint. No vehicle body, roof tiles, building material, masonry, blast crater, explosion, flames, sparks, glow, outer debris field, perspective, or text. Transparent background outside the damage decal.

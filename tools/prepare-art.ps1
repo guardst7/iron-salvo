@@ -13,7 +13,7 @@ function Read-Atlas($name) {
     [Drawing.Bitmap]::new((Join-Path $sourcePath "$name.png"))
 }
 
-function Write-Sprite($atlas, $name, $x, $y, $width, $height, $outputWidth = $width) {
+function Write-Sprite($atlas, [string]$name, [int]$x, [int]$y, [int]$width, [int]$height, [int]$outputWidth = $width) {
     $rect = [Drawing.Rectangle]::new($x, $y, $width, $height)
     $sprite = $atlas.Clone($rect, [Drawing.Imaging.PixelFormat]::Format32bppArgb)
     try {
@@ -97,6 +97,16 @@ if (Test-Path (Join-Path $sourcePath 'fence-overhead.png')) {
 
 # Replace the historical angled prop crops with the authored plan-view sprites.
 $overheadCrops = @{
+    'vehicle-shell-atlas' = @(
+        @('vehicle-shell-hit', 339, 365, 267, 195, 112),
+        @('vehicle-shell-debris', 1180, 329, 254, 233, 112)
+    )
+    'vehicle-car-shell-atlas' = @(
+        @('vehicle-car-shell-hit', 110, 60, 1100, 1080, 192)
+    )
+    'vehicle-armor-hit-atlas' = @(
+        @('vehicle-armor-shell-hit', 50, 35, 1220, 1120, 192)
+    )
     'settlement-town' = @(
         @('store', 18, 167, 474, 315, 420),
         @('inn', 529, 138, 510, 343, 430),
@@ -140,7 +150,11 @@ foreach ($entry in $overheadCrops.GetEnumerator()) {
     if (!(Test-Path (Join-Path $sourcePath "$($entry.Key).png"))) { continue }
     $atlas = Read-Atlas $entry.Key
     try {
-        foreach ($crop in $entry.Value) { Write-Sprite $atlas @crop }
+        if ($entry.Value[0] -is [string]) {
+            Write-Sprite $atlas $entry.Value[0] $entry.Value[1] $entry.Value[2] $entry.Value[3] $entry.Value[4] $entry.Value[5]
+        } else {
+            foreach ($crop in $entry.Value) { Write-Sprite $atlas @crop }
+        }
     } finally { $atlas.Dispose() }
 }
 

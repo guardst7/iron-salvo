@@ -1,0 +1,12 @@
+{
+  "id": "light-tank",
+  "label": "Light tank",
+  "asset": "light-tank",
+  "building": false,
+  "rotates": true,
+  "mudClass": "tracked",
+  "track": true,
+  "armed": true,
+  "weaponId": "tank-cannon",
+  "turretAsset": "light-tank-turret"
+}

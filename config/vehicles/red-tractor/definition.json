@@ -1,0 +1,26 @@
+{
+  "id": "red-tractor",
+  "label": "Red farm tractor",
+  "asset": "red-tractor",
+  "building": false,
+  "rotates": true,
+  "mudClass": "tractor",
+  "track": false,
+  "armed": false,
+  "pushInteraction": {
+    "tipped": {
+      "width": 30,
+      "length": 44
+    },
+    "wreck": {
+      "width": 29,
+      "length": 42
+    },
+    "art": {
+      "tipped": "tractor-tipped",
+      "wreck": "tractor-wreck",
+      "flame": "barn-flame",
+      "smoke": "barn-smoke"
+    }
+  }
+}

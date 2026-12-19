@@ -1,6 +1,46 @@
 # Iron Salvo — Gameplay Configuration
 
-Status: proposed configuration approach building on the existing provisional demonstration tuning in `config.js`. No new numerical gameplay defaults are approved by this document.
+Status: owner-specified architecture is recorded below. Phase 2 provides shared JSON loading/validation and Pages/PWA packaging. Phase 3 has migrated the light tank and remaining implemented, data-driven entities; see the migration inventory below.
+
+## Owner-specified file organization
+
+Use JSON grouped by system and entity, such as `config/vehicles/light-tank/`, `config/buildings/house/`, `config/bridges/wooden-bridge/`, `config/terrain/mud/`, and implemented weapons. Each applicable entity has two separate file types:
+
+- `tuning.json`: concise values humans commonly adjust, with meaningful implemented effects.
+- `definition.json`: less frequently changed technical entity data, such as IDs, asset references, sprite origins/pivots, collision boundaries and technical capabilities.
+
+Keep engine algorithms and runtime state outside these static files. Use one authoritative source per parameter, preserve existing units and values during migration, and document meanings and constraints. Do not create empty files, speculative parameters, or configuration for unimplemented systems. These requirements come from the owner's prompt; they are not new defaults or agent proposals.
+
+Entity JSON uses `fetch()`. The owner approved the Phase 0 local HTTP server as the launch workflow for JSON-configured gameplay; direct `file://` launch is not supported. No generated or duplicate configuration source is used.
+
+## Phase 2 infrastructure
+
+Runtime JavaScript is organized under `js/`; `js/configuration-loader.js` exposes `createConfigurationLoader().load(path, { label, validate })`. It accepts project-relative `.json` paths within the application directory, parses each requested file once, requires a caller-supplied validator, and returns clear request, HTTP, parse, and validation errors. It does not supply fallback values. `js/entity-configuration.js` loads and validates all required entity files before gameplay initialization.
+
+`build-site.cjs` includes JSON files placed under `config/` in the release inventory and hash. The existing service worker therefore caches them with the rest of the release. `node tools/configuration-pwa-check.mjs` verifies this end to end using a temporary JSON fixture, including retrieval while the server is offline. The fixture is removed afterward. See [verification evidence](../evidence/configuration-infrastructure/browser-results.json).
+
+## Phase 3 production inventory
+
+The production configuration contains 99 non-empty JSON files:
+
+- `config/vehicles/`: 13 pairs covering the medium and light tanks, military and civilian vehicles, and tractors.
+- `config/buildings/`: 19 building/tent type definitions and 16 damage-profile pairs. Placement-specific barn damage remains on map entries.
+- `config/bridges/`: 3 material pairs.
+- `config/terrain/`: 4 movement and water-depth pairs.
+- `config/objects/`: 2 pushable-object pairs and 16 other placed-object definitions.
+- `config/weapons/tank-cannon/`: the implemented cannon pair.
+
+The migration preserves the existing values and behavior. Vehicle geometry and building footprints are technical definitions; vehicle movement, durability, terrain response, bridge/material damage, building damage, cannon motion and pushable-object response are tuning where those values are implemented. Map placements, mutable runtime state, engine algorithms and player preferences remain outside these files.
+
+Run JSON-configured gameplay through the Phase 0 HTTP server so `fetch()` can read the files. The PWA build includes all 99 production files in its versioned offline inventory.
+
+Focused tests: `node --test tools/configuration-loader.test.mjs tools/entity-configuration.test.mjs`. Direct runtime check: `node tools/verify-browser.mjs --entity-config-smoke`. Full offline package check: `node tools/configuration-pwa-check.mjs --all-entities`. The Phase 3 migration and verification limits are recorded in [the migration plan](CONFIGURATION-MIGRATION-PLAN.md#phase-3-expansion--remaining-implemented-entities) and [TASK.md](../TASK.md).
+
+## Phase 3 pilot — light tank
+
+The first production pair is `config/vehicles/light-tank/tuning.json` and `config/vehicles/light-tank/definition.json`. Tuning contains the existing mass, horsepower, integrity, ignition chance, movement rates and wading depth. Definition contains the existing ID, display label, tracked movement class and armed capability. Map placement dimensions and footprints remain map-owned because individual placements are authored with different sizes; runtime position, condition and damage remain runtime state.
+
+`js/game.js` loads and validates both files before assembling the battlefield and vehicle fleet. A missing or invalid file reports a visible startup error; there is no fallback to the former profile. The local game must be launched through the Phase 0 HTTP server so `fetch()` can read these files. The Phase 3 browser check verified the light tank can be selected, driven, and can cross the south meadow ford in its configured wading state. The built PWA includes both files in its install cache and serves them offline. See [gameplay results](../evidence/configuration/light-tank/browser-results.json), [offline results](../evidence/configuration/light-tank-pwa/browser-results.json), and [migration inventory](CONFIGURATION-MIGRATION-PLAN.md).
 
 Blackwater Bay's external configuration patterns are a reference to inspect when implementation is authorized. The goal is to keep meaningful gameplay tuning separate from hard-coded presentation details where justified, not to introduce an elaborate configuration framework.
 

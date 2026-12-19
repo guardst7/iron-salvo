@@ -1,0 +1,10 @@
+{
+  "id": "field-recovery-rig",
+  "label": "Heavy recovery rig",
+  "asset": "field-recovery-rig",
+  "building": false,
+  "rotates": true,
+  "mudClass": "tracked",
+  "track": false,
+  "armed": false
+}

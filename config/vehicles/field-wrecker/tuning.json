@@ -1,0 +1,14 @@
+{
+  "massLb": 12350,
+  "horsepower": 120,
+  "integrity": 92,
+  "ignition": 0.38,
+  "movement": {
+    "forward": 145,
+    "reverse": 58,
+    "acceleration": 175,
+    "braking": 289,
+    "turn": 1.9
+  },
+  "wadingDepth": 0.58
+}

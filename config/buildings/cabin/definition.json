@@ -1,0 +1,32 @@
+{
+  "id": "cabin",
+  "asset": "cabin",
+  "building": true,
+  "rotates": false,
+  "footprints": [
+    [
+      0.055,
+      0.1,
+      0.945,
+      0.82
+    ],
+    [
+      0.27,
+      0.8,
+      0.74,
+      0.975
+    ]
+  ],
+  "damageProfile": "cabin",
+  "damage": {
+    "id": "cabin",
+    "art": {
+      "impact": "wood-roof-impact",
+      "shellImpact": "wood-roof-shell",
+      "ruin": "wood-roof-rubble-heavy",
+      "flame": "barn-flame",
+      "smoke": "barn-smoke"
+    },
+    "fitRuin": true
+  }
+}

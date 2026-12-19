@@ -1,0 +1,15 @@
+{
+  "id": "field-guard-shack",
+  "asset": "field-guard-shack",
+  "building": true,
+  "rotates": false,
+  "footprints": [
+    [
+      0.015,
+      0.04,
+      0.75,
+      0.96
+    ]
+  ],
+  "damageProfile": "privy"
+}

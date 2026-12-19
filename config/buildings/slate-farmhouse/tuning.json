@@ -1,0 +1,11 @@
+{
+  "maximum": 150,
+  "bump": 4,
+  "ram": 19,
+  "shell": 28,
+  "ignitionChance": 0.16,
+  "collapseAt": 0,
+  "ramSpeed": 110,
+  "burnTime": 7,
+  "burnRate": 4
+}

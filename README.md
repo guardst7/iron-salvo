@@ -8,7 +8,7 @@ The tank accelerates and turns faster on firm ground than on grass. It carries i
 
 ## Launch the demonstration
 
-Open [index.html](index.html) in a modern desktop browser. The page and its assets are ready to run together from the checkout. Use WASD or the arrow keys to drive, move the mouse to aim, and click to fire a demonstration shot. On a touch viewport, use the two overlay sticks and tap the aim stick's center to fire. The camera selector provides north-up and hull-heading-up views.
+Run [start-dev-server.bat](start-dev-server.bat) on Windows, or `node tools/dev-server.cjs --open` from the repository directory. Entity configuration loads from JSON with `fetch()`, so direct `file://` launch is not supported. Use WASD or the arrow keys to drive, move the mouse to aim, and click to fire a demonstration shot. On a touch viewport, use the two overlay sticks and tap the aim stick's center to fire. The camera selector provides north-up and hull-heading-up views. See [Local Development](docs/DEVELOPMENT.md) for server requirements and options.
 
 ## Install, play offline, and update
 
@@ -22,7 +22,7 @@ For reproduction, [tools/prepare-art.ps1](tools/prepare-art.ps1) exports the run
 
 ## Battlefield files
 
-[River Farms](maps/river-farms.js) is the default battlefield. Each battlefield file registers a stable ID with the [map catalog](maps/catalog.js) and supplies bounds, spawn poses, paths, authored objects, and optional seeded scenery. Load a registered map with `index.html?map=<id>`. To add a battlefield, register its descriptor in its own classic script and include that script after the catalog and before the game scripts in `index.html`. This preserves direct local launch without a server.
+[River Farms](maps/river-farms.js) is the default battlefield. Each battlefield file registers a stable ID with the [map catalog](maps/catalog.js) and supplies bounds, spawn poses, paths, authored objects, and optional seeded scenery. Load a registered map with `?map=<id>` on the local server. To add a battlefield, register its descriptor in its own classic script and include that script after the catalog and before the game scripts in `index.html`.
 
 The playable River Farms map spans 13,000 × 10,000 world units. From the starting farm, follow the main road west to the working farmstead or follow the narrower lane north to the village. The west road also loops north past the woodland cabin. Across the original bridge, the east hamlet connects to the southern farms, quarry, and woodland outpost.
 
@@ -46,6 +46,8 @@ The renderer prepares the visible area and an off-screen buffer that covers came
 | [Controls and camera](docs/CONTROLS.md) | Input, rotation, viewport and camera behavior. |
 | [World and artwork](docs/ARTWORK.md) | Original asset pipeline, rendering conventions and quality evidence. |
 | [Configuration](docs/CONFIGURATION.md) | Proposed configuration ownership and tuning approach. |
+| [Local development](docs/DEVELOPMENT.md) | Portable local server startup, scope and shutdown. |
+| [Configuration migration plan](docs/CONFIGURATION-MIGRATION-PLAN.md) | Owner-approved configuration design, inventory, and migration record. |
 | [Testing and acceptance](docs/TESTING.md) | Direct verification methods and evidence requirements. |
 | [Installation and releases](docs/RELEASE.md) | PWA and offline delivery requirements; proposed release process. |
 | [Development roadmap](docs/ROADMAP.md) | Candidate work packages and dependencies, not authorization. |

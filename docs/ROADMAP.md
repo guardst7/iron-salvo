@@ -22,7 +22,11 @@ The first slice has its own measurable road, grass, and mixed-surface checks. [T
 
 The western River Farms outpost and new-game spawn are in place. First prove shared Allied sight, full-detail last-seen scenery, and the two independent settings. Review that result with the owner before adding the Allied roster and timed vehicle switching. Use that roster for player-driven recovery and prove a complete heavy tank tow on dry ground before adding light recovery. [Exploration and vehicle switching plan](EXPLORATION-AND-VEHICLE-SWITCHING.md) · [Field Repair Post plan](FIELD-REPAIR-POST.md)
 
-**High-priority performance follow-up after vehicle switching.** Exploration and fog can cause significant driving jitter. Disabling both settings is a workaround. The cause is unverified. Compare slow frames on the same route with each of the four settings combinations and distinguish terrain chunk preparation, visibility updates, and live versus remembered drawing before choosing a fix.
+## Final performance pass
+
+The owner deferred performance tuning until the end of gameplay development so it can cover the full game in one pass. For current playtests, the owner plays with **Require Exploration** and **Fog of War** off.
+
+The final pass includes the reported driving jitter with exploration or fog enabled. Compare slow frames along the same route for all four settings combinations. Separate time spent preparing terrain chunks, updating visibility, and drawing live or remembered scenery before choosing a fix.
 
 ## On-foot crew and demolition
 

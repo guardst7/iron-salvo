@@ -1,0 +1,6 @@
+{
+  "speed": 0.7,
+  "acceleration": 0.62,
+  "braking": 0.9,
+  "turn": 0.85
+}

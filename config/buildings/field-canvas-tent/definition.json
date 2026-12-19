@@ -1,0 +1,15 @@
+{
+  "id": "field-canvas-tent",
+  "asset": "field-canvas-tent",
+  "building": true,
+  "rotates": false,
+  "footprints": [
+    [
+      0.055,
+      0.03,
+      0.945,
+      0.97
+    ]
+  ],
+  "damageProfile": "field-canvas"
+}

@@ -1,0 +1,242 @@
+{
+  "hits": [
+    {
+      "cause": "shell",
+      "x": -24.48,
+      "y": -20.502337790141144
+    },
+    {
+      "cause": "shell",
+      "x": -24.48,
+      "y": 50.483176895306855
+    },
+    {
+      "cause": "shell",
+      "x": 24.48,
+      "y": 36.916144266428084
+    }
+  ],
+  "decals": [
+    {
+      "file": "vehicle-armor-shell-hit.png",
+      "width": 34,
+      "height": 31.166666666666668
+    },
+    {
+      "file": "vehicle-armor-shell-hit.png",
+      "width": 34,
+      "height": 31.166666666666668
+    },
+    {
+      "file": "vehicle-armor-shell-hit.png",
+      "width": 34,
+      "height": 31.166666666666668
+    }
+  ],
+  "civilianCar": {
+    "integrity": 28,
+    "decals": [
+      {
+        "file": "vehicle-car-shell-hit.png",
+        "width": 20.35,
+        "height": 20.03203125
+      }
+    ]
+  },
+  "vehicleCoverage": [
+    {
+      "id": "player-tank",
+      "category": "player-tank",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "field-post-duty-jeep",
+      "category": "jeep",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "field-post-medical-jeep",
+      "category": "jeep",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "field-post-wrecker",
+      "category": "wrecker",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "field-post-recovery-rig",
+      "category": "tracked",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "field-post-service-tank",
+      "category": "light-tank",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "field-post-maintenance",
+      "category": "maintenance-truck",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "field-post-pool-tank-1",
+      "category": "light-tank",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "field-post-pool-tank-2",
+      "category": "light-tank",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "field-post-pool-tank-3",
+      "category": "light-tank",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "field-post-pool-fuel",
+      "category": "fuel-truck",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "starting-farm-tractor",
+      "category": "tractor",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "lower-farm-green-tractor",
+      "category": "tractor",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "west-farm-green-tractor",
+      "category": "tractor",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "west-farm-red-tractor",
+      "category": "tractor",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "east-farm-green-tractor",
+      "category": "tractor",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "mud-practice-recovery-rig",
+      "category": "tracked",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "mud-practice-wrecker",
+      "category": "wrecker",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "mud-practice-truck",
+      "category": "engineer-truck",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "train-practice-rig-1",
+      "category": "tracked",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "train-practice-rig-2",
+      "category": "wrecker",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "train-practice-rig-3",
+      "category": "tracked",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "field-engineer-truck",
+      "category": "engineer-truck",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "field-engineer-truck-spare",
+      "category": "engineer-truck",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "starting-farm-sedan",
+      "category": "car",
+      "file": "vehicle-car-shell-hit.png"
+    },
+    {
+      "id": "starting-field-lorry",
+      "category": "civilian-lorry",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "east-bridge-fuel-truck",
+      "category": "fuel-truck",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "east-bridge-light-tank",
+      "category": "light-tank",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "east-bridge-maintenance",
+      "category": "maintenance-truck",
+      "file": "vehicle-armor-shell-hit.png"
+    },
+    {
+      "id": "east-hamlet-saloon",
+      "category": "car",
+      "file": "vehicle-car-shell-hit.png"
+    },
+    {
+      "id": "west-farm-saloon",
+      "category": "car",
+      "file": "vehicle-car-shell-hit.png"
+    },
+    {
+      "id": "south-farm-lorry",
+      "category": "civilian-lorry",
+      "file": "vehicle-armor-shell-hit.png"
+    }
+  ],
+  "wreckDecals": [
+    {
+      "file": "vehicle-shell-debris.png",
+      "width": 23.04,
+      "height": 21.18857142857143
+    },
+    {
+      "file": "vehicle-armor-shell-hit.png",
+      "width": 34,
+      "height": 31.166666666666668
+    },
+    {
+      "file": "vehicle-armor-shell-hit.png",
+      "width": 34,
+      "height": 31.166666666666668
+    },
+    {
+      "file": "vehicle-armor-shell-hit.png",
+      "width": 34,
+      "height": 31.166666666666668
+    },
+    {
+      "file": "vehicle-armor-shell-hit.png",
+      "width": 34,
+      "height": 31.166666666666668
+    },
+    {
+      "file": "vehicle-armor-shell-hit.png",
+      "width": 34,
+      "height": 31.166666666666668
+    }
+  ],
+  "wreckIntegrity": 0,
+  "runtimeErrors": []
+}

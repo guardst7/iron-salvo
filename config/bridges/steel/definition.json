@@ -1,0 +1,7 @@
+{
+  "id": "steel",
+  "material": "steel",
+  "asset": "bridge-steel-overhead",
+  "impactAsset": "metal-roof-shell",
+  "debrisAsset": "metal-roof-rubble-light"
+}

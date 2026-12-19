@@ -1,0 +1,28 @@
+{
+  "bridge": {
+    "x": 1360,
+    "y": 855,
+    "material": "wood",
+    "sectionIntegrity": [
+      80,
+      80,
+      80
+    ]
+  },
+  "rigId": "field-post-recovery-rig",
+  "loadId": "player-tank",
+  "initialLoadX": 1222.5,
+  "rigLength": 123,
+  "loadLength": 100,
+  "midpoint": {
+    "rigX": 1438.5032443024995,
+    "loadX": 1301.0032443024995
+  },
+  "crossed": {
+    "rigX": 1674.2691325440094,
+    "loadX": 1536.7691325440094
+  },
+  "towStayedAttached": true,
+  "collapsedDeckBlocked": "A vehicle in the tow is over unsupported water.",
+  "runtimeErrors": []
+}

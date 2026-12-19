@@ -1,0 +1,181 @@
+{
+  "heavy": {
+    "rigId": "mud-practice-recovery-rig",
+    "staged": [
+      {
+        "id": "player-tank",
+        "clear": true,
+        "muddy": false,
+        "canBoard": true
+      },
+      {
+        "id": "mud-practice-truck",
+        "clear": true,
+        "muddy": false,
+        "canBoard": true
+      },
+      {
+        "id": "mud-practice-recovery-rig",
+        "clear": true,
+        "muddy": false,
+        "canBoard": true
+      },
+      {
+        "id": "mud-practice-wrecker",
+        "clear": true,
+        "muddy": false,
+        "canBoard": true
+      }
+    ],
+    "handlingByVehicle": {
+      "player-tank": {
+        "deepSamples": 6,
+        "bogged": false,
+        "bogAt": null,
+        "forwardSpeed": 28.61999999999999
+      },
+      "field-post-service-tank": {
+        "deepSamples": 6,
+        "bogged": false,
+        "bogAt": null,
+        "forwardSpeed": 31.49999999999999
+      },
+      "mud-practice-recovery-rig": {
+        "deepSamples": 6,
+        "bogged": false,
+        "bogAt": null,
+        "forwardSpeed": 20.159999999999993
+      },
+      "mud-practice-truck": {
+        "deepSamples": 6,
+        "bogged": true,
+        "bogAt": 4,
+        "forwardSpeed": 0
+      },
+      "mud-practice-wrecker": {
+        "deepSamples": 6,
+        "bogged": true,
+        "bogAt": 5,
+        "forwardSpeed": 0
+      },
+      "field-post-duty-jeep": {
+        "deepSamples": 6,
+        "bogged": true,
+        "bogAt": 6,
+        "forwardSpeed": 0
+      },
+      "starting-farm-sedan": {
+        "deepSamples": 6,
+        "bogged": true,
+        "bogAt": 3,
+        "forwardSpeed": 0
+      },
+      "starting-farm-tractor": {
+        "deepSamples": 6,
+        "bogged": true,
+        "bogAt": 6,
+        "forwardSpeed": 0
+      }
+    },
+    "tankCrawlSpeed": 30.609399999999866,
+    "tankMudCrossingDistance": 412.39065787470645,
+    "boggedAt": {
+      "x": -3237.8961964868336,
+      "y": 2703
+    },
+    "winchLength": 179.15220062951266,
+    "winchDistance": 136.96585907608028,
+    "recoveredDistance": 187.83519649336256,
+    "drivingDistance": 23.980771146749536
+  },
+  "light": {
+    "rigId": "mud-practice-wrecker",
+    "staged": [
+      {
+        "id": "player-tank",
+        "clear": true,
+        "muddy": false,
+        "canBoard": true
+      },
+      {
+        "id": "mud-practice-truck",
+        "clear": true,
+        "muddy": false,
+        "canBoard": true
+      },
+      {
+        "id": "mud-practice-recovery-rig",
+        "clear": true,
+        "muddy": false,
+        "canBoard": true
+      },
+      {
+        "id": "mud-practice-wrecker",
+        "clear": true,
+        "muddy": false,
+        "canBoard": true
+      }
+    ],
+    "handlingByVehicle": {
+      "player-tank": {
+        "deepSamples": 6,
+        "bogged": false,
+        "bogAt": null,
+        "forwardSpeed": 28.61999999999999
+      },
+      "field-post-service-tank": {
+        "deepSamples": 6,
+        "bogged": false,
+        "bogAt": null,
+        "forwardSpeed": 31.49999999999999
+      },
+      "mud-practice-recovery-rig": {
+        "deepSamples": 6,
+        "bogged": false,
+        "bogAt": null,
+        "forwardSpeed": 20.159999999999993
+      },
+      "mud-practice-truck": {
+        "deepSamples": 6,
+        "bogged": true,
+        "bogAt": 4,
+        "forwardSpeed": 0
+      },
+      "mud-practice-wrecker": {
+        "deepSamples": 6,
+        "bogged": true,
+        "bogAt": 5,
+        "forwardSpeed": 0
+      },
+      "field-post-duty-jeep": {
+        "deepSamples": 6,
+        "bogged": true,
+        "bogAt": 6,
+        "forwardSpeed": 0
+      },
+      "starting-farm-sedan": {
+        "deepSamples": 6,
+        "bogged": true,
+        "bogAt": 3,
+        "forwardSpeed": 0
+      },
+      "starting-farm-tractor": {
+        "deepSamples": 6,
+        "bogged": true,
+        "bogAt": 6,
+        "forwardSpeed": 0
+      }
+    },
+    "tankCrawlSpeed": 28.61999999999999,
+    "tankMudCrossingDistance": 415.63065243251094,
+    "boggedAt": {
+      "x": -3237.901761531669,
+      "y": 2703
+    },
+    "winchLength": 125.38715512517209,
+    "winchDistance": 96.98674502929923,
+    "recoveredDistance": 96.98674502929923,
+    "drivingDistance": 22.853598116249675
+  },
+  "runtimeErrors": []
+}

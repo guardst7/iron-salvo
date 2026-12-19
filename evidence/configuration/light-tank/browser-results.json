@@ -1,0 +1,61 @@
+{
+  "lightTankConfiguration": {
+    "profile": {
+      "id": "light-tank",
+      "label": "Light tank",
+      "asset": "light-tank",
+      "building": false,
+      "rotates": true,
+      "mudClass": "tracked",
+      "track": true,
+      "armed": true,
+      "weaponId": "tank-cannon",
+      "turretAsset": "light-tank-turret",
+      "massLb": 32000,
+      "horsepower": 500,
+      "integrity": 118,
+      "ignition": 0.32,
+      "movement": {
+        "forward": 175,
+        "reverse": 97,
+        "acceleration": 260,
+        "braking": 365,
+        "turn": 2.18
+      },
+      "wadingDepth": 0.66,
+      "mud": "tracked",
+      "depth": 0.66,
+      "water": {
+        "channelWidth": 157,
+        "unsupportedTracks": 4,
+        "sinkDelay": 0.36,
+        "wadingDepth": 0.66
+      }
+    },
+    "movement": {
+      "forward": 175,
+      "reverse": 97,
+      "acceleration": 260,
+      "braking": 365,
+      "turn": 2.18,
+      "aim": 4.7
+    },
+    "water": {
+      "channelWidth": 157,
+      "unsupportedTracks": 4,
+      "sinkDelay": 0.36,
+      "wadingDepth": 0.66
+    },
+    "assets": {
+      "hull": "light-tank.png",
+      "turret": "light-tank-turret.png"
+    },
+    "movementDistance": 19.93033276000051,
+    "ford": {
+      "observedWading": true,
+      "finalCondition": "dry",
+      "finalX": 1824.5087570604567
+    }
+  },
+  "runtimeErrors": []
+}

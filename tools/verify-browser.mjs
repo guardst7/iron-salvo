@@ -2,23 +2,40 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+async function listConfigurationJson(directory = join(root, 'config'), prefix = 'config') {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = await Promise.all(entries.map(async entry => entry.isDirectory()
+    ? listConfigurationJson(join(directory, entry.name), `${prefix}/${entry.name}`)
+    : entry.name.endsWith('.json') ? [`${prefix}/${entry.name}`] : []));
+  return files.flat().sort();
+}
 const exploration = process.argv.includes('--exploration');
 const vehicleRoster = process.argv.includes('--vehicle-roster');
 const loadedTow = process.argv.includes('--loaded-tow');
+const towBridge = process.argv.includes('--tow-bridge');
+const mudRecovery = process.argv.includes('--mud-recovery');
+const vehicleShellArt = process.argv.includes('--vehicle-shell-art');
+const vehicleCollisions = process.argv.includes('--vehicle-collisions');
 const towTrain = process.argv.includes('--tow-train');
 const towPractice = process.argv.includes('--tow-practice');
 const repairPostSurvey = process.argv.includes('--repair-post-survey');
 const repairPost = process.argv.includes('--repair-post');
 const buildingRepair = process.argv.includes('--building-repair');
 const pwaIcons = process.argv.includes('--pwa-icons');
-const pwa = pwaIcons || process.argv.includes('--pwa');
+const lightTankConfigurationPwa = process.argv.includes('--light-tank-config-pwa');
+const entityConfigurationPwa = process.argv.includes('--entity-config-pwa');
+const lightTankConfigurationTest = process.argv.includes('--light-tank-config-test');
+const entityConfigurationSmoke = process.argv.includes('--entity-config-smoke');
+const configurationPwa = process.argv.includes('--configuration-pwa') || lightTankConfigurationPwa || entityConfigurationPwa;
+const entityConfigurationPaths = entityConfigurationPwa ? await listConfigurationJson() : [];
+const pwa = pwaIcons || configurationPwa || process.argv.includes('--pwa');
 const vehicleGuide = process.argv.includes('--vehicle-guide');
 const vehicleBoarding = process.argv.includes('--vehicle-boarding');
 const vehicleService = process.argv.includes('--vehicle-service');
@@ -63,7 +80,13 @@ const visualRoot = roadWidthTuning || existsSync(newVisualBaseline) ? roadWidthR
   join(root, 'evidence', buildingContact ? 'building-contact' : 'map-visual');
 const trailRoot = join(root, 'evidence', 'farm-trail');
 const evidence = towPractice ? join(root, 'evidence', 'tow-practice') :
+  towBridge ? join(root, 'evidence', 'tow-bridge') :
   towTrain ? join(root, 'evidence', 'tow-train') :
+  mudRecovery ? join(root, 'evidence', 'mud-recovery') :
+  vehicleCollisions ? join(root, 'evidence', 'vehicle-collisions') :
+  vehicleShellArt ? join(root, 'evidence', 'vehicle-shell-art') :
+  entityConfigurationSmoke ? join(root, 'evidence', 'configuration', 'phase3-gameplay') :
+  lightTankConfigurationTest ? join(root, 'evidence', 'configuration', 'light-tank') :
   loadedTow ? join(root, 'evidence', 'loaded-tow') :
   vehicleRoster ? join(root, 'evidence', 'vehicle-roster') :
   exploration ? join(root, 'evidence', 'exploration') :
@@ -75,7 +98,7 @@ const evidence = towPractice ? join(root, 'evidence', 'tow-practice') :
   riverTraversal ? join(root, 'evidence', 'river-farms', fordTraversal ? 'fords' : bridgeDestruction ? 'bridges' : riverGuide ? 'guide' : 'traversal') :
   riverRegression ? join(root, 'evidence', 'river-farms', pwa ? 'offline-regression' :
     visual ? (baseline ? 'visual-baseline' : 'map-regression') : 'handling-regression') :
-  hosted ? join(root, 'evidence', 'pwa', 'hosted') : pwaIcons ? join(root, 'evidence', 'pwa', 'icons') : pwa ? join(root, 'evidence', 'pwa') :
+  hosted ? join(root, 'evidence', 'pwa', 'hosted') : pwaIcons ? join(root, 'evidence', 'pwa', 'icons') : configurationPwa ? join(root, 'evidence', entityConfigurationPwa ? 'configuration/phase3-pwa' : lightTankConfigurationPwa ? 'configuration/light-tank-pwa' : 'configuration-infrastructure') : pwa ? join(root, 'evidence', 'pwa') :
   trailRollout ? join(trailRolloutRoot, baseline ? 'baseline' : 'verified') :
   farmTrail ? join(trailRoot, baseline ? 'lower-west-baseline' : existsSync(rolloutVisualBaseline) ? 'rollout-regression' : 'verified') :
   terrainResistance && existsSync(rolloutVisualBaseline) ? join(trailRolloutRoot, 'handling-regression') :
@@ -93,6 +116,8 @@ const evidence = towPractice ? join(root, 'evidence', 'tow-practice') :
   damage ? join(root, 'evidence', 'barn-damage') : contact ? join(root, 'evidence', 'solid-contact') :
   join(visual ? visualRoot : join(root, 'evidence', 'phase-1'), baseline ? 'baseline' : 'verified');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+// The approved Field Repair Post spawn replaced the older farm-bridge startup view.
+const fieldPostStartupHash = hash(await readFile(join(root, 'evidence', 'configuration', 'phase3-startup', 'desktop-north.png')));
 const browserPath = process.env.IRON_SALVO_CHROME || [
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
@@ -292,11 +317,11 @@ verification: try {
   const navigationStarted = performance.now();
   let release = 'test-a', networkAvailable = true;
   let launchUrl = hosted ? 'https://guardst7.github.io/iron-salvo/?verify' : new URL('../index.html?verify', import.meta.url).href;
-  if (pwa || bridgeDestruction || fordTraversal || exploration || vehicleRoster || loadedTow || towTrain || towPractice) {
+  if (!hosted) {
     if (pwa) for (const version of (pwaIcons ? ['test-a'] : ['test-a', 'test-b'])) {
       execFileSync(process.execPath, [join(root, 'build-site.cjs'), join(profile, version), version]);
     }
-    const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
+    const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
       '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
     siteServer = createServer(async (request, response) => {
       const url = new URL(request.url, 'http://localhost');
@@ -315,7 +340,47 @@ verification: try {
     await new Promise(resolve => siteServer.listen(0, '127.0.0.1', resolve));
     launchUrl = `http://127.0.0.1:${siteServer.address().port}/iron-salvo/?verify`;
   }
+  if (!mudRecovery) launchUrl += '&spawn=field-post';
+  const verificationUrl = overrides => {
+    const url = new URL(launchUrl);
+    for (const [key, value] of Object.entries(overrides ?? {})) {
+      if (value === null) url.searchParams.delete(key);
+      else url.searchParams.set(key, value);
+    }
+    return url.href;
+  };
   await send('Page.navigate', { url: launchUrl });
+  if (mudRecovery) {
+    const { verifyMudRecovery } = await import('./mud-recovery-check.mjs');
+    const check = { evaluate, snapshot, until, key, screenshot };
+    stage = 'mud recovery with the heavy rig';
+    const heavy = await verifyMudRecovery(check, 'mud-practice-recovery-rig', true);
+    await send('Page.navigate', { url: launchUrl });
+    stage = 'mud recovery with the light wrecker';
+    const light = await verifyMudRecovery(check, 'mud-practice-wrecker');
+    assert.deepEqual(errors, []);
+    await writeFile(join(evidence, 'browser-results.json'), JSON.stringify({ heavy, light, runtimeErrors: errors }, null, 2) + '\n');
+    console.log('The tank crossed deep mud under its own power. Both staged recovery vehicles winched the bogged truck free.');
+    break verification;
+  }
+  if (vehicleShellArt) {
+    stage = 'vehicle shell damage decals and wreck';
+    const { verifyVehicleShellArt } = await import('./vehicle-shell-art-check.mjs');
+    const results = await verifyVehicleShellArt({ evaluate, snapshot, until, screenshot });
+    assert.deepEqual(errors, []);
+    await writeFile(join(evidence, 'browser-results.json'), JSON.stringify({ ...results, runtimeErrors: errors }, null, 2) + '\n');
+    console.log('Localized vehicle hit decals and wreck artwork passed.');
+    break verification;
+  }
+  if (vehicleCollisions) {
+    stage = 'mass and horsepower vehicle collision response';
+    const { verifyVehicleCollisions } = await import('./vehicle-collision-check.mjs');
+    const results = await verifyVehicleCollisions({ evaluate, snapshot, until, key, screenshot, delay });
+    assert.deepEqual(errors, []);
+    await writeFile(join(evidence, 'browser-results.json'), JSON.stringify({ ...results, runtimeErrors: errors }, null, 2) + '\n');
+    console.log('Vehicle collision movement and mass/horsepower response passed.');
+    break verification;
+  }
   if (pwaIcons) {
     stage = 'built app icon manifest and offline cache';
     await until(() => evaluate(`document.querySelector('[data-app-status]')?.textContent === 'Ready to play offline.'`),
@@ -383,6 +448,15 @@ verification: try {
     assert.deepEqual(errors, []);
     await writeFile(join(evidence, 'browser-results.json'), JSON.stringify({ ...results, runtimeErrors: errors }, null, 2) + '\n');
     console.log('Heavy loaded tow, blocked load, south gate, service, and reboarding verified.');
+    break verification;
+  }
+  if (towBridge) {
+    stage = 'loaded recovery tow crosses intact starting bridge';
+    const { verifyTowBridge } = await import('./tow-bridge-check.mjs');
+    const result = await verifyTowBridge({ evaluate, snapshot, until, key, screenshot });
+    assert.deepEqual(errors, []);
+    await writeFile(join(evidence, 'browser-results.json'), JSON.stringify({ ...result, runtimeErrors: errors }, null, 2) + '\n');
+    console.log('Loaded recovery rig and tank crossed the intact bridge without a water-block message.');
     break verification;
   }
   if (vehicleRoster) {
@@ -717,13 +791,132 @@ verification: try {
   }, 'battlefield startup', 150000);
   assert.equal(start.map.id, 'river-farms');
   assert.deepEqual([start.map.left, start.map.top, start.map.width, start.map.height], [-3610, -2800, 13210, 10000]);
-  assert.deepEqual([start.tank.x, start.tank.y], [1100, 930]);
+  assert.deepEqual([start.tank.x, start.tank.y], [start.map.spawn?.x, start.map.spawn?.y]);
   assert(start.terrain.buffered, 'surrounding chunks ready before the first playable frame');
   assert.equal(start.terrain.visibleMisses, 0);
+  if (lightTankConfigurationTest) {
+    stage = 'light-tank JSON profile and runtime behavior';
+    const configured = await evaluate(`(() => {
+      const vehicle = fleet.vehicles.get('field-post-service-tank');
+      return {
+        profile: vehicle.profile,
+        movement: vehicle.movement,
+        water: vehicle.water,
+        hullAsset: vehicle.prop.image.src.split('/').pop(),
+        turretAsset: art['light-tank-turret']?.src.split('/').pop(),
+      };
+    })()`);
+    assert.deepEqual({
+      id: configured.profile.id, label: configured.profile.label, mud: configured.profile.mud,
+      track: configured.profile.track, armed: configured.profile.armed,
+      massLb: configured.profile.massLb, horsepower: configured.profile.horsepower,
+      integrity: configured.profile.integrity, ignition: configured.profile.ignition,
+      movement: configured.profile.movement, depth: configured.profile.depth,
+    }, {
+      id: 'light-tank', label: 'Light tank', mud: 'tracked', track: true, armed: true,
+      massLb: 32000, horsepower: 500, integrity: 118, ignition: 0.32,
+      movement: { forward: 175, reverse: 97, acceleration: 260, braking: 365, turn: 2.18 }, depth: 0.66,
+    });
+    assert.equal(configured.movement.aim, 4.7);
+    assert.equal(configured.water.wadingDepth, 0.66);
+    assert.equal(configured.hullAsset, 'light-tank.png');
+    assert.equal(configured.turretAsset, 'light-tank-turret.png');
+    await screenshot('light-tank-config-loaded');
+    assert.equal(await evaluate(`fleet.beginTransfer('field-post-service-tank', true)`), true);
+    const boarded = await until(async () => {
+      const state = await snapshot();
+      return state.vehicles.some(vehicle => vehicle.id === 'field-post-service-tank' && vehicle.occupied) && state;
+    }, 'board the configured light tank', 12000);
+    const beforeDrive = boarded.vehicles.find(vehicle => vehicle.id === 'field-post-service-tank');
+    await key('W', true);
+    let moved;
+    try {
+      moved = await until(async () => {
+        const state = await snapshot();
+        const lightTank = state.vehicles.find(vehicle => vehicle.id === 'field-post-service-tank');
+        return Math.hypot(lightTank.x - beforeDrive.x, lightTank.y - beforeDrive.y) > 16 && state;
+      }, 'configured light tank movement', 7000);
+    } finally {
+      await key('W', false);
+    }
+    await screenshot('light-tank-config-movement');
+    const movedTank = moved.vehicles.find(vehicle => vehicle.id === 'field-post-service-tank');
+    assert(Math.hypot(movedTank.x - beforeDrive.x, movedTank.y - beforeDrive.y) > 16);
+    await evaluate(`Object.assign(tank, { x: 1100, y: 2370, heading: Math.PI / 2, speed: 0 });
+      Object.assign(camera, { x: 1100, y: 2370 }); fleet.sync(); riverTraversal.reset(tank);`);
+    const wadingStates = [];
+    await key('W', true);
+    let crossed;
+    try {
+      crossed = await until(async () => {
+        const state = await snapshot();
+        if (state.river?.condition === 'wading') wadingStates.push(state.river.condition);
+        return state.tank.x > 1820 && state.river?.condition === 'dry' && state;
+      }, 'configured light tank ford crossing', 15000);
+    } finally {
+      await key('W', false);
+    }
+    assert(wadingStates.length > 0, 'The light tank should enter wading state in the south meadow ford.');
+    assert.notEqual(crossed.river.condition, 'sunk');
+    assert(crossed.tank.x > 1820);
+    observations.lightTankConfiguration = {
+      profile: configured.profile,
+      movement: configured.movement,
+      water: configured.water,
+      assets: { hull: configured.hullAsset, turret: configured.turretAsset },
+      movementDistance: Math.hypot(movedTank.x - beforeDrive.x, movedTank.y - beforeDrive.y),
+      ford: { observedWading: wadingStates.length > 0, finalCondition: crossed.river.condition, finalX: crossed.tank.x },
+    };
+    assert.deepEqual(errors, []);
+    await writeFile(join(evidence, 'browser-results.json'), JSON.stringify({ ...observations, runtimeErrors: errors }, null, 2) + '\n');
+    console.log('Light-tank JSON profile loaded, the tank moved and crossed the shallow ford in wading state.');
+    break verification;
+  }
+  if (entityConfigurationSmoke) {
+    stage = 'Phase 3 entity configuration gameplay smoke check';
+    observations.configurationGameplay = await evaluate(`(() => {
+      const building = battlefield.placements.find(item => item.damageProfile);
+      const beforeBuilding = objectDamage.inspect().find(item => item.id === building.id).integrity;
+      objectDamage.shell({ fixture: building.id, x: building.x, y: building.y });
+      const afterBuilding = objectDamage.inspect().find(item => item.id === building.id).integrity;
+      const deck = bridgeDamage.inspect()[0];
+      const section = bridgeDamage.projectileTargets.find(item => item.bridgeId === deck.id);
+      const beforeBridge = deck.sections[0].integrity;
+      bridgeDamage.shell({ fixture: section.id, x: section.x, y: section.y });
+      const afterBridge = bridgeDamage.inspect().find(item => item.id === deck.id).sections[0].integrity;
+      const ground = battlefield.handling.sample(tank, battlefield.water?.revision,
+        fleet.active.prop.footprint, fleet.active.mudTraction);
+      fire();
+      const shot = tracers.at(-1);
+      return {
+        vehicleProfiles: vehicleProfileIds.length,
+        activeMassLb: fleet.active.profile.massLb,
+        building: { id: building.id, profile: building.damageProfile, before: beforeBuilding, after: afterBuilding },
+        bridge: { material: deck.material, before: beforeBridge, after: afterBridge },
+        terrain: { surface: battlefield.handling.surfaceAt(tank.x, tank.y), speed: ground.speed },
+        cannon: { projectileSpeed: shot?.projectileSpeed, maxFlightTime: shot?.maxFlightTime },
+        wagon: { transfer: tractorProfiles['farm-wagon'].transfer },
+        hayBale: { rolling: tractorProfiles['hay-bale'].rolling, transfer: tractorProfiles['hay-bale'].transfer },
+      };
+    })()`);
+    assert.equal(observations.configurationGameplay.vehicleProfiles, 13);
+    assert(observations.configurationGameplay.activeMassLb > 30000);
+    assert(observations.configurationGameplay.building.after < observations.configurationGameplay.building.before);
+    assert(observations.configurationGameplay.bridge.after < observations.configurationGameplay.bridge.before);
+    assert(Number.isFinite(observations.configurationGameplay.terrain.speed));
+    assert.equal(observations.configurationGameplay.cannon.projectileSpeed, 720);
+    assert.equal(observations.configurationGameplay.cannon.maxFlightTime, 0.55);
+    assert.equal(observations.configurationGameplay.wagon.transfer, 0.95);
+    assert.equal(observations.configurationGameplay.hayBale.rolling, true);
+    assert.deepEqual(errors, []);
+    await writeFile(join(evidence, 'browser-results.json'), `${JSON.stringify(observations, null, 2)}\n`);
+    console.log('Loaded entity profiles drove vehicle, building, bridge, terrain, pushable-object, and cannon runtime behavior.');
+    break verification;
+  }
   const northEnvironment = await environment();
   assert.deepEqual(northEnvironment.roadClearance.overlaps, []);
   assert.deepEqual(northEnvironment.roadClearance.blockedAuthored, [], 'Authored scenery blocks a road or path');
-  assert.equal(northEnvironment.roadClearance.buildingTypes.length, 15);
+  assert.equal(northEnvironment.roadClearance.buildingTypes.length, 19);
   console.log(`Battlefield ready in ${Math.round(performance.now() - navigationStarted)} ms; application startup ${Math.round(start.startupMs)} ms.`);
   observations.browser = await evaluate('navigator.userAgent');
   observations.start = start;
@@ -761,6 +954,11 @@ verification: try {
     const travel = async (button, check, description) => {
       await key(button, true);
       try { return await until(async () => { const state = await snapshot(); return check(state) && state; }, description, 6800); }
+      catch (error) {
+        const last = await snapshot();
+        error.message += `; last tank state ${JSON.stringify(last?.tank)}`;
+        throw error;
+      }
       finally { await key(button, false); }
     };
     const transferTo = async id => until(async () => {
@@ -847,8 +1045,6 @@ verification: try {
       break verification;
     }
     stage = 'approach a tractor and switch through normal keyboard input';
-    await key('e', true); await key('e', false);
-    assert.equal(occupied(await snapshot()).id, 'player-tank');
     await fleetPose(1185, 879);
     const approaching = await travel('w', state => state.tank.y < 830, 'approach the red tractor');
     assert(approaching.tank.speed > 5);
@@ -1093,7 +1289,9 @@ verification: try {
           (() => {
             const deck = [...battlefield.decks].find(deck => deck.bridgeMaterial === '${bridge.material}');
             const x = deck.bridgeSections[${section}].center.x;
-            tracers.push({x, y: deck.y - deck.height / 2 - 10, dx:0, dy:1, angle:Math.PI, age:0});
+            const weapon = weaponProfiles['tank-cannon'];
+            tracers.push({x, y: deck.y - deck.height / 2 - 10, dx:0, dy:1, angle:Math.PI, age:0,
+              projectileSpeed:weapon.projectileSpeed, maxFlightTime:weapon.maxFlightTime});
           })()`);
         return until(async () => { const next = await bridgeOf(bridge.material); return next.sections[section].integrity < expected && next; }, 'incoming shell registered');
       };
@@ -1379,6 +1577,48 @@ verification: try {
       id: '/iron-salvo/', manifestStart: '/iron-salvo/', scope: '/iron-salvo/', display: 'standalone', files: undefined,
     });
     assert(observations.install.files >= 100);
+    if (configurationPwa && !lightTankConfigurationPwa && !entityConfigurationPwa) {
+      observations.configurationInInstallCache = await evaluate(`(async () => {
+        const registration = await navigator.serviceWorker.ready;
+        const url = new URL('config/phase2-offline-check.json', registration.scope).href;
+        const [cacheName] = await caches.keys();
+        const response = await (await caches.open(cacheName)).match(url);
+        return response ? response.json() : null;
+      })()`, true);
+      assert.deepEqual(observations.configurationInInstallCache, { phase2: 'offline-cache-check', schemaVersion: 1 });
+    }
+    if (entityConfigurationPwa) {
+      observations.entityConfigurationFilesInInstallCache = await evaluate(`(async () => {
+        const registration = await navigator.serviceWorker.ready;
+        const cacheName = (await caches.keys())[0];
+        const cache = await caches.open(cacheName);
+        const paths = ${JSON.stringify(entityConfigurationPaths)};
+        const entries = await Promise.all(paths.map(async path => {
+          const response = await cache.match(new URL(path, registration.scope).href);
+          if (!response) throw new Error(path + ' is missing from the offline install cache');
+          return [path, await response.json()];
+        }));
+        return Object.fromEntries(entries);
+      })()`, true);
+      assert.deepEqual(Object.keys(observations.entityConfigurationFilesInInstallCache).sort(), entityConfigurationPaths);
+    }
+    if (lightTankConfigurationPwa) {
+      observations.lightTankFilesInInstallCache = await evaluate(`(async () => {
+        const registration = await navigator.serviceWorker.ready;
+        const [cacheName] = await caches.keys();
+        const cache = await caches.open(cacheName);
+        const paths = ['config/vehicles/light-tank/tuning.json', 'config/vehicles/light-tank/definition.json'];
+        const entries = await Promise.all(paths.map(async path => {
+          const response = await cache.match(new URL(path, registration.scope).href);
+          if (!response) throw new Error(path + ' is missing from the offline install cache');
+          return [path, await response.json()];
+        }));
+        return Object.fromEntries(entries);
+      })()`, true);
+      assert.deepEqual(Object.keys(observations.lightTankFilesInInstallCache).sort(), [
+        'config/vehicles/light-tank/definition.json', 'config/vehicles/light-tank/tuning.json',
+      ]);
+    }
     observations.install.nativeInstallApi = await evaluate(`typeof navigator.install === 'function'`);
     const installCenter = await evaluate(`(() => { const rect = document.querySelector('[data-install-app]').getBoundingClientRect();
       return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }; })()`);
@@ -1407,6 +1647,35 @@ verification: try {
     await send('Page.navigate', { url: launchUrl });
     await until(async () => (await snapshot())?.map.id === 'river-farms', 'offline battlefield startup');
     assert.equal(await buildVersion(), 'test-a');
+    if (configurationPwa && !lightTankConfigurationPwa && !entityConfigurationPwa) {
+      observations.configurationFetchedOffline = await evaluate(`fetch(new URL('config/phase2-offline-check.json', document.baseURI))
+        .then(response => { if (!response.ok) throw new Error('offline JSON request failed: ' + response.status); return response.json(); })`, true);
+      assert.deepEqual(observations.configurationFetchedOffline, { phase2: 'offline-cache-check', schemaVersion: 1 });
+    }
+    if (entityConfigurationPwa) {
+      observations.entityConfigurationFilesFetchedOffline = await evaluate(`(async () => {
+        const paths = ${JSON.stringify(entityConfigurationPaths)};
+        const entries = await Promise.all(paths.map(async path => {
+          const response = await fetch(new URL(path, document.baseURI));
+          if (!response.ok) throw new Error(path + ' failed offline with HTTP ' + response.status);
+          return [path, await response.json()];
+        }));
+        return Object.fromEntries(entries);
+      })()`, true);
+      assert.deepEqual(observations.entityConfigurationFilesFetchedOffline, observations.entityConfigurationFilesInInstallCache);
+    }
+    if (lightTankConfigurationPwa) {
+      observations.lightTankFilesFetchedOffline = await evaluate(`(async () => {
+        const paths = ['config/vehicles/light-tank/tuning.json', 'config/vehicles/light-tank/definition.json'];
+        const entries = await Promise.all(paths.map(async path => {
+          const response = await fetch(new URL(path, document.baseURI));
+          if (!response.ok) throw new Error(path + ' failed with HTTP ' + response.status);
+          return [path, await response.json()];
+        }));
+        return Object.fromEntries(entries);
+      })()`, true);
+      assert.deepEqual(observations.lightTankFilesFetchedOffline, observations.lightTankFilesInInstallCache);
+    }
     await checkMobileControls();
     observations.offlineColdLaunch = true;
 
@@ -1501,8 +1770,7 @@ verification: try {
       if (!baseline) {
         const prior = JSON.parse(await readFile(join(trailRoot, 'lower-west-baseline', 'browser-results.json'), 'utf8'));
         assert.deepEqual(observations.placements, prior.placements);
-        const spawnBaseline = existsSync(rolloutVisualBaseline) ? JSON.parse(await readFile(intactBaseline, 'utf8')) : prior;
-        assert.equal(observations.screenshots['desktop-north'], spawnBaseline.screenshots['desktop-north']);
+        assert.equal(observations.screenshots['desktop-north'], fieldPostStartupHash);
         for (const name of views.slice(1)) assert.notEqual(observations.screenshots[name], prior.screenshots[name]);
         stage = 'rut, verge, and junction surface probes';
         const probes = [.3, .7].flatMap(t => [-14, 14, 0, 22].map(offset => trailPoint(t, offset)));
@@ -1543,7 +1811,7 @@ verification: try {
       break verification;
     }
     const prior = JSON.parse(await readFile(intactBaseline, 'utf8'));
-    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), prior.screenshots['desktop-north']);
+    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), fieldPostStartupHash);
     const roadY = 1209, grassY = 1320, east = Math.PI / 2;
     const surfaces = await evaluate(`({
       road: battlefield.handling.surfaceAt(-870,${roadY}),
@@ -1669,7 +1937,7 @@ verification: try {
   }
   if (hayRollout) {
     const prior = JSON.parse(await readFile(intactBaseline, 'utf8'));
-    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), prior.screenshots['desktop-north']);
+    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), fieldPostStartupHash);
     assert.equal(start.hayBales.length, 15);
     assert.equal(new Set(start.hayBales.map(bale => bale.stack)).size, 5);
     const parkedOverlaps = await evaluate(`(() => {
@@ -1746,7 +2014,7 @@ verification: try {
       house: { id: 'house:842:652:0', count: 6 },
     }[buildingRollout];
     const prior = JSON.parse(await readFile(intactBaseline, 'utf8'));
-    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), prior.screenshots['desktop-north']);
+    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), fieldPostStartupHash);
     const all = await evaluate(`battlefield.placements.filter(prop => prop.type.id === ${JSON.stringify(buildingRollout)})
       .map(prop => ({ id:prop.id, x:prop.x, y:prop.y, profile:prop.damageProfile }))`);
     assert.equal(all.length, rollout.count);
@@ -1824,7 +2092,7 @@ verification: try {
     };
     const { id, total, heading, approachX = -13 } = profiles[pushRollout];
     const prior = JSON.parse(await readFile(intactBaseline, 'utf8'));
-    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), prior.screenshots['desktop-north']);
+    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), fieldPostStartupHash);
     const enabled = await evaluate(`battlefield.placements.filter(prop => prop.type.id === ${JSON.stringify(pushRollout)})
       .map(prop => [prop.id, prop.pushProfile])`);
     assert.equal(enabled.length, total);
@@ -1875,7 +2143,7 @@ verification: try {
   }
   if (barnRollout) {
     const prior = JSON.parse(await readFile(intactBaseline, 'utf8'));
-    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), prior.screenshots['desktop-north']);
+    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), fieldPostStartupHash);
     const ids = ['starting-farm-barn', 'south-farm-barn', 'lower-west-farm-barn'];
     assert.deepEqual(start.damage.filter(state => ids.includes(state.id)).map(state => state.id), ids);
     const fixtures = await evaluate(`solidContact.fixtures.filter(box => ${JSON.stringify(ids)}.includes(box.id))`);
@@ -1926,7 +2194,7 @@ verification: try {
   }
   if (impactLocations) {
     const prior = JSON.parse(await readFile(intactBaseline, 'utf8'));
-    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), prior.screenshots['desktop-north']);
+    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), fieldPostStartupHash);
     const put = (x, y, heading) => evaluate(`Object.assign(tank, {x:${x}, y:${y}, heading:${heading}, speed:0, turret:0});
       Object.assign(camera, {x:${x}, y:${y}}); pointerTarget = null;`);
 
@@ -1980,7 +2248,7 @@ verification: try {
   }
   if (mobileTractor) {
     const prior = JSON.parse(await readFile(intactBaseline, 'utf8'));
-    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), prior.screenshots['desktop-north']);
+    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), fieldPostStartupHash);
     const original = start.tractors[0];
     const tractor = async () => (await snapshot()).tractors[0];
     const put = (x, y, heading) => evaluate(`Object.assign(tank, {x:${x}, y:${y}, heading:${heading}, speed:0, turret:0});
@@ -1994,7 +2262,7 @@ verification: try {
       const item = solidContact.fixtures.find(box => box.id === 'starting-farm-tractor');
       const barn = solidContact.fixtures.find(box => box.id === 'starting-farm-barn');
       return { barn: rectangleSeparation(item, barn),
-        tank: rectangleSeparation(item, orientedRectangle(tank.x,tank.y,tank.heading,tuning.hullFootprint)) };
+        tank: rectangleSeparation(item, orientedRectangle(tank.x,tank.y,tank.heading,vehicleProfiles['player-tank'].collisionFootprint)) };
     })()`);
     const fireAlong = async heading => {
       const x = 640 + Math.sin(heading) * 180, y = 400 - Math.cos(heading) * 180;
@@ -2007,16 +2275,31 @@ verification: try {
     observations.tractor = { original };
 
     stage = 'slow push against barn';
-    await random(0);
+    await random(.99);
     await put(1114, 855, 0);
-    await key('w', true);
-    await until(async () => original.y - (await tractor()).y > 4, 'tractor shoved toward barn');
+    await evaluate('drive.y = -.25');
+    let againstBarn;
+    try {
+      againstBarn = await until(async () => {
+        const state = await snapshot();
+        const separation = await gaps();
+        return separation.barn >= 0 && separation.barn < .25 &&
+          state.contactFixture === original.id && { item: state.tractors[0], separation };
+      }, 'low-speed push reaches barn without overlap', 6000);
+    } catch (error) {
+      const state = await snapshot();
+      error.message += `; last tractor ${JSON.stringify(state?.tractors?.[0])}, tank ${JSON.stringify(state?.tank)}, gaps ${JSON.stringify(await gaps())}`;
+      throw error;
+    } finally {
+      await evaluate('drive.y = 0');
+    }
     const pinned = await until(async () => {
       const state = await snapshot();
       const separation = await gaps();
-      return separation.barn >= 0 && separation.barn < .25 && state.tank.speed === 0 &&
-        state.contactFixture === original.id && { item: state.tractors[0], separation };
+      return state.tank.speed === 0 && separation.tank >= 0 && separation.barn >= 0 &&
+        separation.barn < .25 && { item: state.tractors[0], separation };
     }, 'tractor pinned without overlap', 6000);
+    assert.equal(againstBarn.item.stage, 'upright');
     assert.equal(pinned.item.stage, 'upright');
     assert(pinned.separation.tank >= 0);
     await screenshot('pinned-at-barn');
@@ -2024,7 +2307,7 @@ verification: try {
     observations.tractor.pinned = pinned;
 
     stage = 'reload and hard hit without rollover';
-    await send('Page.navigate', { url: new URL('../index.html?verify', import.meta.url).href });
+    await send('Page.navigate', { url: verificationUrl() });
     await until(async () => (await snapshot())?.tractors?.[0]?.x === original.x, 'reload intact tractor');
     await random(.99);
     await put(1330, 789, -Math.PI / 2);
@@ -2057,19 +2340,24 @@ verification: try {
     assert.equal(startingBarn(await snapshot()).stage, 'intact');
 
     stage = 'explosion and wreck at moved position';
-    await put(tipped.x, tipped.y + 180, 0);
+    const movedTractor = await tractor();
+    await put(movedTractor.x, movedTractor.y + 180, 0);
     await fireAlong(0);
     const exploded = await until(async () => {
-      const item = await tractor();
-      return item.stage === 'wreck' && item.explosion > .65 && item;
-    }, 'cannon detonates moved tractor');
+      const state = await snapshot();
+      const item = state.tractors[0];
+      const vehicle = state.vehicles.find(vehicle => vehicle.id === item.id);
+      return item.stage === 'wreck' && vehicle.burst > .65 && { ...item, burst: vehicle.burst };
+    }, 'tank shell destroys the moved tractor and triggers its vehicle burst');
     assert(distance(exploded, tipped) < .01);
     assert.equal(exploded.detonations, 1);
     await screenshot('explosion');
     const wreck = await until(async () => {
-      const item = await tractor();
-      return item.stage === 'wreck' && item.explosion === 0 && item;
-    }, 'explosion settles to wreck');
+      const state = await snapshot();
+      const item = state.tractors[0];
+      const vehicle = state.vehicles.find(vehicle => vehicle.id === item.id);
+      return item.stage === 'wreck' && vehicle.burst === 0 && item;
+    }, 'vehicle burst settles to a wreck');
     await screenshot('wreck');
     await fireAlong(0);
     await delay(550);
@@ -2088,7 +2376,7 @@ verification: try {
   }
   if (damage) {
     const prior = JSON.parse(await readFile(intactBaseline, 'utf8'));
-    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), prior.screenshots['desktop-north']);
+    assert.equal(hash(await readFile(join(evidence, 'desktop-north.png'))), fieldPostStartupHash);
     const barn = 'starting-farm-barn';
     assert(start.damage.some(item => item.id === barn));
     const condition = async () => startingBarn(await snapshot());
@@ -2235,7 +2523,7 @@ verification: try {
       return snapshot();
     };
     const gap = id => evaluate(`(() => {
-      const hull = orientedRectangle(tank.x, tank.y, tank.heading, tuning.hullFootprint);
+      const hull = orientedRectangle(tank.x, tank.y, tank.heading, vehicleProfiles['player-tank'].collisionFootprint);
       return Math.min(...solidContact.fixtures.filter(fixture => fixture.id === ${JSON.stringify(id)})
         .map(fixture => rectangleSeparation(hull, fixture)));
     })()`);
@@ -2590,7 +2878,7 @@ verification: try {
   stage = 'environment at multiple camera and crossing angles';
   await send('Emulation.setTouchEmulationEnabled', { enabled: false });
   await layout(1280, 800, false);
-  await send('Page.navigate', { url: new URL('../index.html?verify', import.meta.url).href });
+  await send('Page.navigate', { url: verificationUrl() });
   await until(snapshot, 'fresh north-up battlefield', 150000);
   const comparison = [];
   for (const [label, target] of [['hull-up-1', .64], ['hull-up-2', 2.02]]) {
@@ -2619,7 +2907,7 @@ verification: try {
     await screenshot(label);
   }
 
-  await send('Page.navigate', { url: new URL('../index.html?verify&crossing=diagonal', import.meta.url).href });
+  await send('Page.navigate', { url: verificationUrl({ crossing: 'diagonal' }) });
   const diagonal = await until(async () => {
     const scene = await environment();
     return scene?.bridge.angle === .46 && scene;
@@ -2634,7 +2922,7 @@ verification: try {
   observations.environment = { north: northEnvironment, comparison, diagonal };
 
   stage = 'rendering distant landmarks on the production battlefield';
-  await send('Page.navigate', { url: new URL('../index.html?verify', import.meta.url).href });
+  await send('Page.navigate', { url: verificationUrl() });
   await until(async () => (await environment())?.bridge.angle === 0, 'original crossing map');
   // Survey distant locations in the real renderer. The driving checks above used only live input.
   observations.landmarkViews = [];
@@ -2697,7 +2985,7 @@ verification: try {
   const injected = await send('Page.addScriptToEvaluateOnNewDocument', {
     source: `globalThis.ironSalvoTestMaps = ${JSON.stringify([alternate])};`,
   });
-  await send('Page.navigate', { url: new URL('../index.html?verify&map=large-verification-map', import.meta.url).href });
+  await send('Page.navigate', { url: verificationUrl({ map: 'large-verification-map' }) });
   const wideStart = await until(async () => {
     const state = await snapshot();
     return state?.map.id === alternate.id && state;

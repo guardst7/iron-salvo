@@ -1,0 +1,55 @@
+{
+  "id": "corrugated-barn",
+  "art": {
+    "shell": "barn-shot",
+    "breach": "barn-breached",
+    "ruin": "barn-ruined",
+    "flame": "barn-flame",
+    "smoke": "barn-smoke"
+  },
+  "impactArt": {
+    "north": "barn-impact-north",
+    "east": "barn-impact-east",
+    "south": "barn-impact-south",
+    "west": "barn-impact-west",
+    "northwest": "barn-impact-northwest",
+    "northeast": "barn-impact-northeast",
+    "southwest": "barn-impact-southwest",
+    "southeast": "barn-impact-southeast"
+  },
+  "remnants": [
+    {
+      "offset": 46,
+      "width": 23,
+      "length": 51
+    }
+  ],
+  "damageProfile": "corrugated-barn",
+  "damage": {
+    "id": "corrugated-barn",
+    "art": {
+      "shell": "barn-shot",
+      "breach": "barn-breached",
+      "ruin": "barn-ruined",
+      "flame": "barn-flame",
+      "smoke": "barn-smoke"
+    },
+    "impactArt": {
+      "north": "barn-impact-north",
+      "east": "barn-impact-east",
+      "south": "barn-impact-south",
+      "west": "barn-impact-west",
+      "northwest": "barn-impact-northwest",
+      "northeast": "barn-impact-northeast",
+      "southwest": "barn-impact-southwest",
+      "southeast": "barn-impact-southeast"
+    },
+    "remnants": [
+      {
+        "offset": 46,
+        "width": 23,
+        "length": 51
+      }
+    ]
+  }
+}

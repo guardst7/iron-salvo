@@ -1,0 +1,32 @@
+{
+  "id": "town-cottage",
+  "asset": "town-cottage",
+  "building": true,
+  "rotates": false,
+  "footprints": [
+    [
+      0.055,
+      0.1,
+      0.95,
+      0.82
+    ],
+    [
+      0.62,
+      0.8,
+      0.92,
+      0.91
+    ]
+  ],
+  "damageProfile": "town-cottage",
+  "damage": {
+    "id": "town-cottage",
+    "art": {
+      "impact": "clay-roof-impact",
+      "shellImpact": "clay-roof-shell",
+      "ruin": "clay-roof-rubble-heavy",
+      "flame": "barn-flame",
+      "smoke": "barn-smoke"
+    },
+    "fitRuin": true
+  }
+}

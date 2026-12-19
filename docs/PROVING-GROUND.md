@@ -12,7 +12,7 @@ Suggested stable map ID: `proving-ground`, launched through the existing query p
 
 Retain ordinary keyboard/mouse and touch controls; make every enabled mechanic accessible normally in both camera modes. Provide an explicit, simple reset/restart of the test scenario (button/control or documented direct launch) and repeatable known start poses. Reset must restore vehicle, objects, dynamic terrain, timers and projectiles in affected scenarios, not merely teleport the tank. Retain selected player settings such as camera/orientation unless deliberately testing them. Any scripted repositioning or input injection for tests must be opt-in in this harness, not an exposed production cheat. Show a minimal optional diagnostics overlay or read-only verification snapshot; don't clutter the main game HUD.
 
-Record when a test uses injected pose/commands instead of genuine drive input. Injected state can establish geometry and transitions, not prove input or actual driving. Extend the existing verification hooks in `game.js` and Node/Chromium harness where appropriate; also use lightweight pure-rule tests without browser rendering where practical. Keep prior evidence untouched or write a new dated/phase-specific location; do not overwrite history.
+Record when a test uses injected pose/commands instead of genuine drive input. Injected state can establish geometry and transitions, not prove input or actual driving. Extend the existing verification hooks in `js/game.js` and Node/Chromium harness where appropriate; also use lightweight pure-rule tests without browser rendering where practical. Keep prior evidence untouched or write a new dated/phase-specific location; do not overwrite history.
 
 ## 3. Progressive acceptance stations
 

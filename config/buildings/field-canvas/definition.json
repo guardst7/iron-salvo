@@ -1,0 +1,22 @@
+{
+  "id": "field-canvas",
+  "art": {
+    "impact": "canvas-impact",
+    "shellImpact": "canvas-shell",
+    "ruin": "canvas-ruin",
+    "flame": "barn-flame",
+    "smoke": "barn-smoke"
+  },
+  "damageProfile": "field-canvas",
+  "damage": {
+    "id": "field-canvas",
+    "art": {
+      "impact": "canvas-impact",
+      "shellImpact": "canvas-shell",
+      "ruin": "canvas-ruin",
+      "flame": "barn-flame",
+      "smoke": "barn-smoke"
+    },
+    "fitRuin": true
+  }
+}

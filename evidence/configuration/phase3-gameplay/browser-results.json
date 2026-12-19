@@ -1,0 +1,32 @@
+{
+  "configurationGameplay": {
+    "vehicleProfiles": 13,
+    "activeMassLb": 66140,
+    "building": {
+      "id": "field-guard-shack",
+      "profile": "privy",
+      "before": 47,
+      "after": 25
+    },
+    "bridge": {
+      "material": "wood",
+      "before": 80,
+      "after": 52
+    },
+    "terrain": {
+      "surface": "yard",
+      "speed": 1
+    },
+    "cannon": {
+      "projectileSpeed": 720,
+      "maxFlightTime": 0.55
+    },
+    "wagon": {
+      "transfer": 0.95
+    },
+    "hayBale": {
+      "rolling": true,
+      "transfer": 0.98
+    }
+  }
+}

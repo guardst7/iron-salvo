@@ -1,0 +1,5 @@
+# Military vehicle shell penetration decal
+
+Generated with built-in ImageGen for Iron Salvo. Source image: `vehicle-armor-hit-atlas.png`; transparent runtime crop is exported by `tools/prepare-art.ps1`.
+
+> Transparent true 90-degree overhead game sprite decal for Iron Salvo. Depict one direct hit from a medium WWII tank cannon shell on an olive-drab military recovery vehicle's upper armor/hood. The result must be obvious at normal gameplay zoom: a dark blackened penetration, jagged torn metal opening, raised and folded silver-gray armor lip, crushed olive-drab panel around it, broad compact scraped paint and soot, a few tiny bent metal flaps. A single localized damage mark whose visible damage occupies most of the decal and would show clearly when overlaid at roughly one-third to one-half a vehicle's width. Asymmetrical realistic hand-painted top-down sprite, detailed but readable at small scale. Keep all damage tight and within one compact footprint. No vehicle body, no surrounding terrain, no background, no roof tiles, no masonry, no building debris, no explosion, no sparks, no flames, no glow, no text. Transparent outside the impact mark.

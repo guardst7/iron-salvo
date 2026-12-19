@@ -1,0 +1,24 @@
+{
+  "id": "civilian-lorry",
+  "label": "Civilian cargo truck",
+  "asset": "civilian-lorry",
+  "building": false,
+  "rotates": true,
+  "mudClass": "truck",
+  "track": false,
+  "armed": false,
+  "glass": [
+    [
+      0.5,
+      0.207,
+      0.45,
+      0.028
+    ],
+    [
+      0.5,
+      0.398,
+      0.53,
+      0.035
+    ]
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "red-barn",
+  "asset": "red-barn",
+  "building": true,
+  "rotates": false,
+  "footprints": [
+    [
+      0.025,
+      0.025,
+      0.975,
+      0.975
+    ]
+  ],
+  "damageProfile": "red-barn",
+  "damage": {
+    "id": "red-barn",
+    "art": {
+      "impact": "red-barn-impact",
+      "shellImpact": "red-barn-shell-impact",
+      "breach": "red-barn-breached",
+      "ruin": "red-barn-ruined",
+      "flame": "barn-flame",
+      "smoke": "barn-smoke"
+    },
+    "remnants": [
+      {
+        "offset": 46,
+        "width": 24,
+        "length": 143
+      }
+    ],
+    "baseWidth": 120
+  }
+}

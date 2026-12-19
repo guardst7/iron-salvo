@@ -1,0 +1,10 @@
+{
+  "id": "field-jeep",
+  "label": "Army Jeep",
+  "asset": "field-jeep",
+  "building": false,
+  "rotates": true,
+  "mudClass": "jeep",
+  "track": false,
+  "armed": false
+}

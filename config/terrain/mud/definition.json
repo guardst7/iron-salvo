@@ -1,0 +1,15 @@
+{
+  "id": "mud",
+  "surfaces": [
+    "mud",
+    "deep-mud"
+  ],
+  "vehicleClasses": [
+    "car",
+    "truck",
+    "wrecker",
+    "jeep",
+    "tractor",
+    "tracked"
+  ]
+}

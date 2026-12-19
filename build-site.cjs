@@ -12,10 +12,15 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const htmlSource = read('index.html').toString('utf8');
 const worker = read(workerSource).toString('utf8');
 const scripts = Array.from(htmlSource.matchAll(/<script src="([^"/][^"]*)" defer>/g), match => match[1]);
+const stylesheets = Array.from(htmlSource.matchAll(/<link rel="stylesheet" href="([^"/][^"]*)">/g), match => match[1]);
 const assets = fs.readdirSync(path.join(root, 'assets'), { recursive: true }).map(name => name.split(path.sep).join('/'))
   .filter(name => name.endsWith('.png') || name === 'pwa/manifest.webmanifest')
   .map(name => `assets/${name}`);
-const sources = [...new Set(['style.css', ...scripts, ...assets])].sort().map(name => [name, read(name)]);
+const configuration = fs.existsSync(path.join(root, 'config'))
+  ? fs.readdirSync(path.join(root, 'config'), { recursive: true }).map(name => name.split(path.sep).join('/'))
+    .filter(name => name.endsWith('.json')).map(name => `config/${name}`)
+  : [];
+const sources = [...new Set([...stylesheets, ...scripts, ...assets, ...configuration])].sort().map(name => [name, read(name)]);
 const release = process.argv[3] || hash(JSON.stringify([htmlSource, worker, sources.map(([name, bytes]) => [name, hash(bytes)])])).slice(0, 16);
 if (!/^[a-z0-9-]+$/i.test(release)) throw new Error('Invalid release identifier.');
 

@@ -1,0 +1,14 @@
+{
+  "id": "barn",
+  "asset": "barn",
+  "building": true,
+  "rotates": false,
+  "footprints": [
+    [
+      0.025,
+      0.05,
+      0.975,
+      0.95
+    ]
+  ]
+}
