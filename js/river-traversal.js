@@ -1,7 +1,7 @@
 function createRiverWater({ river, waterway, waterWidth, decks, fords }) {
   const g = document.createElement('canvas').getContext('2d');
   g.lineCap = g.lineJoin = 'round';
-  const bridgeFrames = Array.from(decks, deck => ({ deck, cos: Math.cos(deck.angle), sin: Math.sin(deck.angle) }));
+  const bridgeFrames = new Map(Array.from(decks, deck => [deck.id, { deck, cos: Math.cos(deck.angle), sin: Math.sin(deck.angle) }]));
   const channel = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   channel.setAttribute('d', waterway.path);
   const length = channel.getTotalLength();
@@ -25,11 +25,12 @@ function createRiverWater({ river, waterway, waterWidth, decks, fords }) {
     return inChannel(x, y, waterway.deepWidth) ? 1.35 : .36;
   }
 
-  function deckAt(x, y) {
-    for (const { deck, cos, sin } of bridgeFrames) {
+  function deckAt(x, y, massLb = 0) {
+    for (const { deck, cos, sin } of bridgeFrames.values()) {
       const dx = x - deck.x, dy = y - deck.y;
       const along = dx * cos + dy * sin + deck.width / 2;
       if (along < 0 || along >= deck.width || Math.abs(dy * cos - dx * sin) > deck.height / 2) continue;
+      if (massLb && deck.collapseForLoad?.(massLb)) continue;
       const sections = deck.bridgeSections;
       if (!sections || sections[Math.floor(along * sections.length / deck.width)].integrity > 0) return true;
     }
@@ -49,6 +50,8 @@ function createRiverWater({ river, waterway, waterWidth, decks, fords }) {
   }
 
   return { depthAt, deckAt, bankAt, inChannel, waterWidth, get revision() { return revision; },
+    registerDeck(deck) { bridgeFrames.set(deck.id, { deck, cos: Math.cos(deck.angle), sin: Math.sin(deck.angle) }); revision++; },
+    unregisterDeck(id) { if (bridgeFrames.delete(id)) revision++; },
     invalidateDecks() { revision++; } };
 }
 
@@ -85,7 +88,7 @@ function createRiverTraversal(water, footprint, profile, canPlace, start) {
         const dx = side * footprint.width * .36, dy = row * footprint.length * .32;
         const px = x + dx * cos - dy * sin, py = y + dx * sin + dy * cos;
         const depth = water.depthAt(px, py);
-        if (!depth || water.deckAt(px, py)) continue;
+        if (!depth || water.deckAt(px, py, profile.massLb)) continue;
         wetTracks++;
         if (depth > profile.wadingDepth) deepTracks++;
       }

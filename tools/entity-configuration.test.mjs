@@ -61,10 +61,11 @@ test('all migrated entity configuration loads and validates before use', async (
   assert.ok(state.pushables['hay-bale'].rolling);
 
   const configurations = await jsonFiles(path.join(root, 'config'));
-  assert.equal(configurations.length, 99, 'Expected every applicable per-entity configuration file.');
+  assert.equal(configurations.length, 103, 'Expected every applicable per-entity configuration file.');
   for (const file of configurations) {
     const parsed = JSON.parse(await readFile(file, 'utf8'));
     assert.ok(parsed && typeof parsed === 'object' && !Array.isArray(parsed) && Object.keys(parsed).length,
       `${file} must contain a non-empty JSON object.`);
   }
 });
+

@@ -33,6 +33,7 @@ const lightTankConfigurationPwa = process.argv.includes('--light-tank-config-pwa
 const entityConfigurationPwa = process.argv.includes('--entity-config-pwa');
 const lightTankConfigurationTest = process.argv.includes('--light-tank-config-test');
 const entityConfigurationSmoke = process.argv.includes('--entity-config-smoke');
+const bridgelayerTest = process.argv.includes('--bridgelayer');
 const configurationPwa = process.argv.includes('--configuration-pwa') || lightTankConfigurationPwa || entityConfigurationPwa;
 const entityConfigurationPaths = entityConfigurationPwa ? await listConfigurationJson() : [];
 const pwa = pwaIcons || configurationPwa || process.argv.includes('--pwa');
@@ -884,6 +885,14 @@ verification: try {
       const beforeBridge = deck.sections[0].integrity;
       bridgeDamage.shell({ fixture: section.id, x: section.x, y: section.y });
       const afterBridge = bridgeDamage.inspect().find(item => item.id === deck.id).sections[0].integrity;
+      const portable = battlefield.addBridge({ id: 'verification-portable-bridge', x: 1461, y: 2370,
+        width: bridgeProfiles.portable.span, height: bridgeProfiles.portable.deckWidth, angle: 0, material: 'portable' }, bridgeDamage);
+      const lightLoadSupport = battlefield.water.deckAt(portable.x, portable.y, vehicleProfiles['light-tank'].massLb);
+      const heavyLoadSupport = battlefield.water.deckAt(portable.x, portable.y, vehicleProfiles['field-recovery-rig'].massLb);
+      const collapsed = bridgeDamage.inspect().find(item => item.id === portable.id).sections.every(section => section.integrity === 0);
+      const targetCountAfterCollapse = bridgeDamage.projectileTargets.filter(item => item.bridgeId === portable.id).length;
+      const collapsedSpriteLoaded = Boolean(art[bridgeProfiles.portable.collapsedSprite]);
+      Object.assign(camera, { x: portable.x, y: portable.y }); render();
       const ground = battlefield.handling.sample(tank, battlefield.water?.revision,
         fleet.active.prop.footprint, fleet.active.mudTraction);
       fire();
@@ -893,16 +902,30 @@ verification: try {
         activeMassLb: fleet.active.profile.massLb,
         building: { id: building.id, profile: building.damageProfile, before: beforeBuilding, after: afterBuilding },
         bridge: { material: deck.material, before: beforeBridge, after: afterBridge },
+        portableBridge: { configuredSpan: bridgeProfiles.portable.span, collapseMassLb: bridgeProfiles.portable.collapseMassLb,
+          lightLoadSupport, heavyLoadSupport, collapsed, targetCountAfterCollapse, collapsedSpriteLoaded },
         terrain: { surface: battlefield.handling.surfaceAt(tank.x, tank.y), speed: ground.speed },
         cannon: { projectileSpeed: shot?.projectileSpeed, maxFlightTime: shot?.maxFlightTime },
         wagon: { transfer: tractorProfiles['farm-wagon'].transfer },
         hayBale: { rolling: tractorProfiles['hay-bale'].rolling, transfer: tractorProfiles['hay-bale'].transfer },
       };
     })()`);
-    assert.equal(observations.configurationGameplay.vehicleProfiles, 13);
+    assert.equal(observations.configurationGameplay.vehicleProfiles, 14);
     assert(observations.configurationGameplay.activeMassLb > 30000);
     assert(observations.configurationGameplay.building.after < observations.configurationGameplay.building.before);
     assert(observations.configurationGameplay.bridge.after < observations.configurationGameplay.bridge.before);
+    assert(observations.configurationGameplay.portableBridge.lightLoadSupport);
+    assert.equal(observations.configurationGameplay.portableBridge.heavyLoadSupport, false);
+    assert(observations.configurationGameplay.portableBridge.collapsed);
+    assert.equal(observations.configurationGameplay.portableBridge.targetCountAfterCollapse, 3);
+    assert(observations.configurationGameplay.portableBridge.collapsedSpriteLoaded);
+    await screenshot('portable-bridge-collapsed');
+    observations.configurationGameplay.portableBridge.removed = await evaluate(`(() => {
+      const bridge = [...battlefield.decks].find(item => item.bridgeMaterial === 'portable');
+      battlefield.removeBridge(bridge, bridgeDamage);
+      return !battlefield.decks.has(bridge) && !battlefield.water.deckAt(bridge.x, bridge.y);
+    })()`);
+    assert(observations.configurationGameplay.portableBridge.removed);
     assert(Number.isFinite(observations.configurationGameplay.terrain.speed));
     assert.equal(observations.configurationGameplay.cannon.projectileSpeed, 720);
     assert.equal(observations.configurationGameplay.cannon.maxFlightTime, 0.55);
@@ -911,6 +934,59 @@ verification: try {
     assert.deepEqual(errors, []);
     await writeFile(join(evidence, 'browser-results.json'), `${JSON.stringify(observations, null, 2)}\n`);
     console.log('Loaded entity profiles drove vehicle, building, bridge, terrain, pushable-object, and cannon runtime behavior.');
+    break verification;
+  }
+  if (bridgelayerTest) {
+    stage = 'mobile bridgelayer deploy, retrieve, and reload gameplay';
+    await evaluate(`Object.assign(tank, { x: -2900, y: 1260, heading: 0, speed: 0 }); fleet.sync();`);
+    const boardingPlan = await evaluate(`(() => { const result = fleet.beginTransfer('field-post-bridgelayer', true); return { result, tank: { x:tank.x,y:tank.y }, vehicle:fleet.inspect().find(v=>v.id==='field-post-bridgelayer') }; })()`);
+    assert.equal(boardingPlan.result, true, JSON.stringify(boardingPlan));
+    await until(async () => (await snapshot()).vehicles.find(vehicle => vehicle.id === 'field-post-bridgelayer')?.occupied,
+      'board the bridgelayer', 12000);
+    const startingState = await snapshot();
+    await key('W', true);
+    let driven;
+    try {
+      driven = await until(async () => {
+        const state = await snapshot();
+        return Math.hypot(state.tank.x - startingState.tank.x, state.tank.y - startingState.tank.y) > 18 && state;
+      }, 'drive bridgelayer from its authored start', 6000);
+    } finally { await key('W', false); }
+    const drivenDistance = Math.hypot(driven.tank.x - startingState.tank.x, driven.tank.y - startingState.tank.y);
+    await evaluate(`Object.assign(tank, { x: 1363, y: 2370, heading: Math.PI / 2, speed: 0 });
+      Object.assign(camera, { x: tank.x, y: tank.y }); fleet.sync(); render();`);
+    const deployState = await evaluate(`(() => { bridgeActionRequest(); const p=fleet.active.prop; const b=battlefield.water; return { carrying:p.carriesBridge, message:bridgeMessage, center:b.inChannel(1461,2370,1), ends:[b.inChannel(1341,2370,1),b.inChannel(1581,2370,1)], active:fleet.active.profile.id }; })()`);
+    const deployed = await snapshot();
+    assert(deployed.bridges.some(bridge => bridge.material === 'portable'), `Portable bridge should appear in live bridge state: ${JSON.stringify(deployState)}`);
+    await delay(1800);
+    const bridgeVehicleAtDeploy = deployed.vehicles.find(vehicle => vehicle.id === 'field-post-bridgelayer');
+    await key('S', true);
+    let bridgeVehicleMovedAway;
+    try {
+      bridgeVehicleMovedAway = await until(async () => {
+        const state = await snapshot();
+        const vehicle = state.vehicles.find(item => item.id === 'field-post-bridgelayer');
+        return Math.hypot(vehicle.x - bridgeVehicleAtDeploy.x, vehicle.y - bridgeVehicleAtDeploy.y) > 45 && state;
+      }, 'drive the bridgelayer away from its deployed bridge', 6000);
+    } finally { await key('S', false); }
+    await screenshot('bridgelayer-deployed');
+    await evaluate('bridgeActionRequest()');
+    const retrieved = await snapshot();
+    assert(!retrieved.bridges.some(bridge => bridge.material === 'portable'), 'Pickup should remove the independent deployed bridge.');
+    await delay(350);
+    await screenshot('bridgelayer-retrieved');
+    await evaluate(`Object.assign(tank, { x: 1363, y: 2370, heading: Math.PI / 2, speed: 0 });
+      Object.assign(camera, { x: tank.x, y: tank.y }); fleet.sync(); bridgeActionRequest(); render();`);
+    const redeployed = await snapshot();
+    assert(redeployed.bridges.some(bridge => bridge.material === 'portable'), 'Bridge should redeploy after pickup.');
+    await evaluate(`Object.assign(tank, { x: map.recoveryBay.x, y: map.recoveryBay.y, heading: Math.PI / 2, speed: 0 }); fleet.sync(); bridgeActionRequest();`);
+    const reloaded = await snapshot();
+    assert(reloaded.bridges.some(bridge => bridge.material === 'portable'), 'Deployed bridge should remain after replacement is loaded.');
+    assert.equal(await evaluate('fleet.active.prop.carriesBridge'), true);
+    observations.bridgelayer = { drivenDistance, movedAwayAfterDeployment: true, deployed: true, retrieved: true, redeployed: true, replacementLoadedAtServiceBay: true };
+    assert.deepEqual(errors, []);
+    await writeFile(join(evidence, 'bridgelayer-gameplay.json'), `${JSON.stringify({ ...observations, runtimeErrors: errors }, null, 2)}\n`);
+    console.log('Bridgelayer boarded, deployed, retrieved, redeployed, and loaded a replacement at the service bay.');
     break verification;
   }
   const northEnvironment = await environment();
@@ -3045,3 +3121,4 @@ verification: try {
   siteServer?.close();
   await rm(profile, { recursive: true, force: true, maxRetries: 8, retryDelay: 160 }).catch(() => {});
 }
+

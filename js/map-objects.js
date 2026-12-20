@@ -10,7 +10,7 @@ const mapObjectTypeIds = Object.freeze([
   'bridge-overhead', 'fence-overhead', 'tuft', 'red-tractor', 'green-tractor', 'farm-wagon',
   'hay-bales', 'water-trough', 'supply-crates', 'civilian-sedan', 'civilian-saloon',
   'civilian-lorry', 'fuel-truck', 'maintenance-truck', 'engineer-truck', 'light-tank',
-  'field-jeep', 'field-wrecker', 'field-recovery-rig', 'field-fuel-drums', 'field-tools',
+  'field-jeep', 'field-wrecker', 'field-recovery-rig', 'bridgelayer', 'field-fuel-drums', 'field-tools',
   'field-cargo', 'field-sandbags',
 ]);
 const mapObjectTypes = Object.fromEntries(mapObjectTypeIds.map(id => [id, { id }]));

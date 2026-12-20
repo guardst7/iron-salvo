@@ -1,6 +1,6 @@
 {
   "configurationGameplay": {
-    "vehicleProfiles": 13,
+    "vehicleProfiles": 14,
     "activeMassLb": 66140,
     "building": {
       "id": "field-guard-shack",
@@ -12,6 +12,16 @@
       "material": "wood",
       "before": 80,
       "after": 52
+    },
+    "portableBridge": {
+      "configuredSpan": 240,
+      "collapseMassLb": 90000,
+      "lightLoadSupport": true,
+      "heavyLoadSupport": false,
+      "collapsed": true,
+      "targetCountAfterCollapse": 3,
+      "collapsedSpriteLoaded": true,
+      "removed": true
     },
     "terrain": {
       "surface": "yard",

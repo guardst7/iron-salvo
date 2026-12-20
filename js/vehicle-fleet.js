@@ -1,6 +1,6 @@
 const vehicleProfileIds = Object.freeze([
   'player-tank', 'light-tank', 'field-jeep', 'field-wrecker', 'field-recovery-rig', 'engineer-truck',
-  'red-tractor', 'green-tractor', 'civilian-sedan', 'civilian-saloon', 'civilian-lorry', 'fuel-truck', 'maintenance-truck',
+  'red-tractor', 'green-tractor', 'civilian-sedan', 'civilian-saloon', 'civilian-lorry', 'fuel-truck', 'maintenance-truck', 'bridgelayer',
 ]);
 const vehicleProfiles = Object.fromEntries(vehicleProfileIds.map(id => [id, null]));
 
@@ -36,6 +36,7 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorI
       movement: { ...profile.movement, aim: weaponProfiles['tank-cannon'].aimRate },
       mudTraction: terrainProfiles.mud.tuning[profile.mudClass],
       water: profile.water };
+    if (prop.type.id === 'bridgelayer') prop.carriesBridge ??= true;
     vehicles.set(prop.id, vehicle);
   }
   active = vehicles.get(initial.id);

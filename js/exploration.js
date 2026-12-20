@@ -2,7 +2,7 @@ const fogPreference = 'iron-salvo:fog-of-war';
 const explorationPreference = 'iron-salvo:require-exploration';
 
 function createSceneMemory(battlefield, fleet, gates, inSight, structureStanding) {
-  const props = [...battlefield.memoryProps, ...battlefield.hayBales];
+  const props = () => [...battlefield.memoryProps, ...battlefield.hayBales];
   const positions = new Map();
   const rememberedGates = new Map();
   const rememberedVehicles = new Map();
@@ -17,13 +17,18 @@ function createSceneMemory(battlefield, fleet, gates, inSight, structureStanding
   });
 
   // Baseline stationary scenery is the known layout when exploration is disabled.
-  for (const prop of props) {
+  for (const prop of props()) {
     if (!fleet.vehicles.has(prop.id) && !prop.parent) positions.set(prop.id, snapshotProp(prop));
   }
   for (const gate of gates) rememberedGates.set(gate.id, { ...gate });
 
   function observe() {
-    for (const prop of props) {
+    const currentProps = props();
+    const currentIds = new Set(currentProps.map(prop => prop.id));
+    for (const [id, old] of positions) {
+      if (!currentIds.has(id) && inSight(old.x, old.y)) positions.delete(id);
+    }
+    for (const prop of currentProps) {
       if (fleet.vehicles.has(prop.id)) continue;
       const old = positions.get(prop.id);
       if (inSight(prop.x, prop.y)) {
@@ -133,6 +138,8 @@ function createExploration(map, battlefield, fleet, pose, resetInput, structureS
     Boolean(known[Math.floor((y - top) / cell) * columns + Math.floor((x - left) / cell)]);
   const isLive = (x, y) => inSight(x, y) || !fog && (!requireExploration || seenAt(x, y));
   const scene = createSceneMemory(battlefield, fleet, gates, inSight, structureStanding);
+  const memoryLayer = document.createElement('canvas');
+  const memoryMask = document.createElement('canvas');
 
   function gridBounds([x0, y0, x1, y1]) {
     return [Math.max(0, Math.floor((x0 - left) / cell)), Math.max(0, Math.floor((y0 - top) / cell)),
@@ -255,10 +262,12 @@ function createExploration(map, battlefield, fleet, pose, resetInput, structureS
     const path = new Path2D();
     if (includeExplored) {
       const [x0, y0, x1, y1] = gridBounds(bounds);
+      const isKnown = (col, row) => col >= 0 && col < columns && row >= 0 && row < rows && known[row * columns + col];
       for (let row = y0; row < y1; row++) {
         let start = -1;
         for (let col = x0; col <= x1; col++) {
-          if (col < x1 && known[row * columns + col]) {
+          const knownHere = col < x1 && isKnown(col, row);
+          if (knownHere) {
             if (start < 0) start = col;
           } else if (start >= 0) {
             path.rect(left + start * cell, top + row * cell, (col - start) * cell, cell);
@@ -286,15 +295,37 @@ function createExploration(map, battlefield, fleet, pose, resetInput, structureS
     g.fillRect(x0, y0, x1 - x0, y1 - y0);
     const live = coverage(bounds, !fog);
     if (fog) {
+      const width = g.canvas.width, height = g.canvas.height;
+      if (memoryLayer.width !== width || memoryLayer.height !== height) {
+        memoryLayer.width = memoryMask.width = width;
+        memoryLayer.height = memoryMask.height = height;
+      }
+      const layer = memoryLayer.getContext('2d');
+      const mask = memoryMask.getContext('2d');
+      const transform = g.getTransform();
+      layer.setTransform(transform);
+      layer.clearRect(x0 - cell, y0 - cell, x1 - x0 + cell * 2, y1 - y0 + cell * 2);
+      drawMemory(layer);
+      layer.globalCompositeOperation = 'saturation';
+      layer.fillStyle = '#80808066';
+      layer.fillRect(x0, y0, x1 - x0, y1 - y0);
+      layer.globalCompositeOperation = 'source-over';
+      layer.fillStyle = '#262c2c28';
+      layer.fillRect(x0, y0, x1 - x0, y1 - y0);
+      layer.globalCompositeOperation = 'destination-in';
+      mask.setTransform(transform);
+      mask.clearRect(x0 - cell, y0 - cell, x1 - x0 + cell * 2, y1 - y0 + cell * 2);
+      // Soften only the presentation mask; known[] remains the authoritative exploration grid.
+      mask.filter = 'blur(15px)';
+      mask.fillStyle = '#fff';
+      mask.fill(coverage(bounds, true));
+      mask.filter = 'none';
+      layer.setTransform(1, 0, 0, 1, 0, 0);
+      layer.drawImage(memoryMask, 0, 0);
+      layer.globalCompositeOperation = 'source-over';
       g.save();
-      if (requireExploration) g.clip(coverage(bounds, true));
-      drawMemory();
-      g.globalCompositeOperation = 'saturation';
-      g.fillStyle = '#80808066';
-      g.fillRect(x0, y0, x1 - x0, y1 - y0);
-      g.globalCompositeOperation = 'source-over';
-      g.fillStyle = '#262c2c28';
-      g.fillRect(x0, y0, x1 - x0, y1 - y0);
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.drawImage(memoryLayer, 0, 0);
       g.restore();
     }
     g.save();
@@ -351,12 +382,12 @@ function createExploration(map, battlefield, fleet, pose, resetInput, structureS
     g.save();
     g.translate(x, y);
     g.scale(scale, scale);
-    const ground = remembered => {
-      g.drawImage(chartImage, left, top, map.width, map.height);
-      drawChartScenery(g, remembered);
+    const ground = (remembered, target = g) => {
+      target.drawImage(chartImage, left, top, map.width, map.height);
+      drawChartScenery(target, remembered);
     };
     renderVisibility(g, [-x / scale, -y / scale, (width - x) / scale, (height - y) / scale],
-      () => ground(true), () => ground(false));
+      target => ground(true, target), () => ground(false));
     g.restore();
   }
 

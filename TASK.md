@@ -1,3 +1,349 @@
+
+# Iron Salvo — Git Publish CLI
+
+## Objective
+
+Create a reusable PowerShell CLI for explicitly staging selected repository paths (or all working changes with an explicit switch), committing with a supplied message, and pushing the current branch to a named remote.
+
+## Scope and acceptance
+
+Create `tools/git-publish.ps1` and concise usage documentation. Require either explicit paths or `-All`, require a commit message, refuse a dirty staging index, require a named current branch and existing remote, use ordinary non-force push, and stop on command failure. Do not run the CLI, commit, or push as part of this assignment.
+
+**Status:** COMPLETE.\n\nImplemented `tools/git-publish.ps1` and documented use in `docs/GIT-WORKFLOW.md`. PowerShell parser validation passed. The script was not invoked; no changes were staged, committed, or pushed.
+
+---
+# Iron Salvo — Mobile Bridgelaying Tank
+
+## Objective
+
+Design and implement a driveable, WWII-inspired heavy tracked bridgelaying tank carrying a folding scissors bridge. The vehicle will allow the player to establish temporary crossings for civilian and military vehicles, including at existing fords, destroyed bridges and other physically suitable locations.
+
+Work in the existing local repository:
+
+`C:\Repos\iron-salvo`
+
+GitHub reference: https://github.com/guardst7/iron-salvo
+
+The local checkout is authoritative. Inspect its current state, including any uncommitted changes, before implementation. Do not overwrite newer work based on the GitHub reference.
+
+Read the existing governance documents and relevant design, task, configuration and architecture documentation.
+
+## Development philosophy
+
+Iron Salvo is currently being developed as a realistic, interactive battlefield simulation. Gameplay difficulty, campaign objectives, artificial limitations and balancing restrictions will be designed later by the owner.
+
+Implement the vehicle's capabilities realistically and permissively. Do not introduce artificial gameplay restrictions, arbitrary eligibility rules, resource requirements, cooldowns or balancing mechanics.
+
+An implementation difficulty is not authorization to remove or restrict functionality.
+
+Creative artwork, animation and technical implementation are encouraged. Material gameplay decisions remain with the owner.
+
+## Vehicle concept
+
+Use the historical British Valentine Scissors Bridgelayer as the visual and mechanical inspiration, adapted into a heavier engineering vehicle appropriate for Iron Salvo.
+
+Historical visual reference:
+
+https://collection.nam.ac.uk/detail.php?acc=1975-03-63-24-43
+
+The vehicle is not required to be an exact historical reproduction. Its dimensions and bridge capacity should suit the existing Iron Salvo world.
+
+Provide:
+
+- A detailed, original, true 90-degree overhead tracked vehicle.
+- No conventional gun turret.
+- Two realistic folding steel bridge sections.
+- A visible deployment mechanism.
+- Distinct appearances with and without the carried bridge.
+- A coherent shadow and layering arrangement.
+- Normal vehicle movement, collision, damage, destruction, mud response and river traversal.
+
+The vehicle should be visually consistent with the existing military vehicle fleet.
+
+## Preliminary dimensional analysis
+
+The published repository at commit `e1401990be6c` was reviewed before this assignment.
+
+Observed dimensions:
+
+- Medium tank hull length: 104 world units.
+- Medium tank collision width: 61 world units.
+- Full river channel width: 157 world units.
+- Deep-water channel width: 102 world units.
+- Wooden permanent bridge length: 243 world units.
+- Steel permanent bridge length: 270 world units.
+- Masonry permanent bridge length: 263 world units.
+- Permanent bridge widths: 94 world units.
+
+Approximate east-west water crossing distances at the three bridges and three fords range from 157 to 166 units.
+
+Proposed initial dimensions:
+
+- Deployed bridge length: 240 world units.
+- Deployed bridge width: 94 world units.
+- Two approximately 120-unit folding sections.
+
+Verify these dimensions against the current local implementation and actual river geometry. Do not assume that world units correspond directly to meters.
+
+Do not narrow the river, relocate existing crossings or resize existing vehicles to accommodate the bridgelayer.
+
+If the proposed dimensions prove fundamentally unsuitable, present the measurements and request authorization for the necessary design change.
+
+## Phase 1 — Geometry and architecture verification
+
+Examine the current implementation before making changes.
+
+Relevant systems include, but are not limited to:
+
+- `maps/river-farms.js`
+- `js/battlefield.js`
+- `js/river-traversal.js`
+- `js/bridge-damage.js`
+- `js/vehicle-fleet.js`
+- `js/vehicle-dynamics.js`
+- `js/vehicle-recovery.js`
+- `js/vehicle-roster.js`
+- `js/exploration.js`
+- `js/terrain-chunks.js`
+- `js/entity-configuration.js`
+- `js/configuration-loader.js`
+
+Determine how a runtime-created bridge can participate in the existing bridge support, projectile collision, damage, rendering and world-state systems.
+
+The reviewed GitHub implementation initializes bridge support frames and bridge damage targets from bridges present at battlefield creation. Confirm whether this remains true in the local checkout.
+
+Provide the minimum necessary extension to support dynamic bridges. Avoid creating an independent bridge engine or an alternative water traversal system.
+
+Use a small, isolated verification scenario to prove that runtime-added and removed bridge support works before investing in the remaining implementation.
+
+Existing artwork may be used for this internal feasibility test, but must not become an inappropriate production placeholder.
+
+## Phase 2 — Artwork and driveable vehicle
+
+Create and integrate the bridgelaying tank.
+
+Follow the existing asset-generation workflow and preserve original artwork sources separately from runtime assets.
+
+Generate appropriate artwork for:
+
+- The tracked hull.
+- The bridge sections.
+- The bridge deployment mechanism.
+- The bridge in transport configuration.
+- The vehicle without the bridge.
+- Applicable vehicle damage and destruction appearances.
+
+Use modular artwork where practical so deployment can be animated without creating numerous duplicate full-vehicle sprites.
+
+All artwork must maintain strict overhead perspective during continuous vehicle rotation and both camera orientations.
+
+Integrate the vehicle into the existing fleet, vehicle roster, collision physics, mass and horsepower system, damage system, mud system and recovery system.
+
+Stage one driveable Allied bridgelayer at a clear and accessible location near the Field Repair Post.
+
+Verify actual selection, boarding and driving from its authored starting position.
+
+Do not introduce unrelated roster or vehicle-switching changes.
+
+## Phase 3 — Bridge deployment
+
+Provide a clear contextual deployment action accessible by keyboard and touch. Avoid conflicting with existing controls.
+
+The player should be able to drive to a suitable location, position the bridgelayer, activate deployment and watch the bridge unfold and settle into position.
+
+Deployment shall use the vehicle's actual world position, orientation and the bridge's configured dimensions.
+
+The animation must convincingly show the bridge sections unfolding and detaching from the vehicle. Maintain the correct appearance in north-up and hull-heading-up modes.
+
+After deployment:
+
+- The bridge remains at its actual deployed location.
+- The bridgelayer can drive away independently.
+- The player can switch into other vehicles.
+- Other vehicles can drive across the bridge in either direction.
+- The bridge remains present when leaving the area and returning.
+
+Use existing water and deck-support mechanics to determine traversal. Do not introduce special immunities to water or vehicle-specific exceptions merely to make portable bridging work.
+
+The portable bridge should accommodate vehicles up to its configured load threshold, including tanks, civilian cars, Jeeps and trucks. The owner subsequently authorized a configurable load-triggered collapse threshold for portable bridges, specifically to test collapse under the 100,000 lb Field Recovery Rig. Store the threshold in the portable bridge's tuning JSON. Set the initial threshold below that rig's configured mass and above the light and medium tank masses, and document it as a game estimate. This supersedes the earlier instruction not to add a bridge weight-limit mechanic. Heavy recovery vehicles may need to use fords or permanent bridges for recovery work.
+
+Allow deployment at physically suitable locations, including:
+
+- Natural fords.
+- Destroyed bridge sites where existing geometry permits.
+- Otherwise suitable riverbanks.
+- Locations away from roads and existing bridges.
+
+Do not require a pre-existing bridge, predefined deployment marker or road connection.
+
+Where an existing destroyed bridge's remnants physically obstruct deployment, preserve those remnants. Do not silently delete or repair the original bridge.
+
+Provide useful feedback explaining genuine geometric obstructions or insufficient span. Do not create arbitrary rejection conditions.
+
+## Phase 4 — Retrieval, damage and destruction
+
+Allow the bridgelayer to approach and retrieve its deployed bridge using a corresponding contextual action.
+
+Animate retrieval and restore the folded transport appearance.
+
+The deployed bridge is an independent world object. Its support, damage, rendering and world state do not depend on the bridgelayer after deployment. Retrieval removes that deployed object from the world and restores the vehicle's carried-bridge configuration; it need not preserve the retrieved bridge's identity or damage state.
+
+Allow the bridgelayer to load a replacement bridge section at the Field Repair Post service bay after deployment or retrieval, using the existing service-bay interaction where practical. The carried bridge is represented by the vehicle's configuration and artwork; do not create a second world bridge until deployment.
+
+Integrate deployed portable bridges with the existing bridge damage and destruction system.
+
+Required behavior:
+
+- Localized damage affects the appropriate bridge section.
+- Damaged but structurally intact sections can retain support.
+- Failed sections remove their corresponding physical support.
+- The river remains visible beneath failed sections.
+- Vehicles over failed sections respond through the existing river traversal system.
+- Damage and destruction remain consistent when the player leaves the area and returns.
+- A fully collapsed portable bridge remains visible as recognizable submerged steel wreckage while losing all traversal support.
+
+Use bridge-appropriate artwork for the steel structure. Do not substitute visually inappropriate building roof damage.
+
+If an unresolved material design decision arises, request owner direction rather than inventing a new rule.
+
+## Configuration requirements
+
+Follow the existing owner-approved per-system, per-entity JSON configuration architecture.
+
+Proposed vehicle location:
+
+`config/vehicles/bridgelayer/`
+
+Use:
+
+- `tuning.json` for meaningful parameters that the owner is likely to adjust.
+- `definition.json` for technical definitions, IDs, assets, geometry, pivots, collision footprints and capabilities.
+
+Provide a corresponding configuration for the portable bridge under the existing `config/bridges/` hierarchy, following the current configuration conventions.
+
+Keep bridge dimensions and applicable damage parameters configurable.
+
+Use one authoritative source for every parameter. Do not duplicate configuration values between JSON and JavaScript.
+
+Do not clutter the human tuning files with internal implementation constants or speculative parameters for unimplemented mechanics.
+
+Follow the established pound-based vehicle mass convention and horsepower configuration. Record proposed vehicle values as game estimates rather than claiming exact historical specifications.
+
+Register and validate new configurations using the existing configuration infrastructure.
+
+Preserve the recently established project structure:
+
+- Runtime JavaScript under `js/`.
+- Configuration under `config/`.
+- Stylesheets under `css/`.
+- Battlefield definitions under `maps/`.
+- Development and verification scripts under `tools/`.
+
+## Integration requirements
+
+Ensure runtime deployment, retrieval and destruction are reflected consistently in:
+
+- River and bridge support geometry.
+- Projectile targets and bridge damage.
+- Vehicle movement and recovery.
+- Terrain chunk rendering.
+- World-state ownership.
+- Exploration and fog-of-war remembered scenery.
+- Tactical map representation.
+
+Do not allow old cached bridge artwork or obsolete deck-support geometry to remain after retrieval or destruction.
+
+Preserve existing exploration settings and last-observed-world behavior. Do not undertake the deferred general performance optimization work.
+
+Preserve the owner's existing towing decisions. Do not reintroduce separate tow-water restrictions or modify established towing eligibility.
+
+## Phase 5 — Verification
+
+Use the existing local development server and Brave/Chromium verification workflow.
+
+Demonstrate the following through actual gameplay:
+
+1. Select and drive the bridgelayer from its starting location.
+2. Deploy the bridge at an existing ford.
+3. Drive a civilian sedan or Jeep across a ford it could not normally cross.
+4. Drive a medium tank across the portable bridge, then verify that the heavy recovery vehicle triggers collapse at the configured threshold and responds through existing river traversal.
+5. Verify a loaded heavy recovery vehicle uses a ford or permanent bridge for recovery work, preserving existing towing behavior.
+6. Establish a crossing at a destroyed bridge location where the geometry permits.
+7. Deploy at a suitable location without a road or previously authored bridge.
+8. Switch vehicles, move away, and return with the deployed bridge still present.
+9. Retrieve a deployed bridge, redeploy the carried configuration, and load a replacement bridge at the service bay.
+10. Damage and destroy a deployed bridge and verify actual loss of support.
+11. Verify that retrieval, deployment and destruction do not leave stale bridge visuals or invisible supporting decks.
+12. Exercise keyboard and touch controls, both camera modes and both mobile orientations.
+13. Verify that new scripts, artwork and JSON are included in the production package and available through the existing offline PWA mechanism.
+
+Inspect actual gameplay screenshots at normal gameplay scale. Review the transport appearance, deployment animation, deployed bridge, vehicle crossing and retrieved bridge.
+
+Passing automated tests alone does not establish visual acceptance.
+
+Run focused regression checks appropriate to the systems affected, avoiding unnecessarily repeated full-project verification after every small modification.
+
+## Documentation
+
+Update the necessary existing design, task, handoff, configuration and supporting documentation.
+
+Document:
+
+- The actual architecture and implementation.
+- Vehicle and bridge configuration meanings.
+- Verified dimensions.
+- Controls.
+- Starting location.
+- Playtest directions.
+- Results, evidence and known limitations.
+
+Documentation changes must not introduce new governing rules or reinterpret existing authorized decisions.
+
+Preserve historical task records.
+
+## Scope exclusions
+
+Do not implement:
+
+- Campaign progression or mission objectives.
+- Bridge-building economies or resource consumption.
+- Ammunition or supply restrictions.
+- Enemy AI.
+- A general-purpose construction crane.
+- Pontoon bridges or modular Bailey bridge construction.
+- New balance systems.
+- Unrelated vehicle artwork corrections.
+- Unrelated architectural redesign.
+
+Those may be considered separately later.
+
+## Execution and completion
+
+Execute the phases in sequence, resolving routine implementation issues autonomously.
+
+If a phase fails a fundamental feasibility or quality requirement, stop dependent work, preserve the evidence and report the blocker.
+
+Before completion, review all newly introduced gameplay-affecting conditions and verify they are consistent with the authorized requirements.
+
+Do not make the new functionality more restrictive than requested simply to simplify implementation.
+
+Deliver a locally playable build with concise playtest instructions and verification evidence. Final visual approval remains with the owner.
+
+Do not commit, push or deploy to GitHub Pages unless separately authorized.
+## Implementation progress
+
+**Status: PARTIAL.** Implemented the bridgelayer profile and original overhead artwork; staged the vehicle near the Field Repair Post; added the contextual deployment/retrieval and service-bay reload action; made portable bridges register/unregister with river support and damage targets; added dynamic remembered scenery; and configured the 90,000 lb collapse threshold. Details and local playtest steps: [bridgelayer playtest](docs/BRIDGELAYER-PLAYTEST.md).
+
+**Verified:** Five focused Node tests pass. Chromium verified bridgelayer boarding and movement, deployment, retrieval, redeployment and service-bay reload while the deployed bridge remains. The entity smoke verified portable bridge support for the light tank, collapse for the 100,000 lb recovery rig, three projectile targets after collapse, and cleanup after removal. The entity configuration offline PWA check passed; the production build includes the new vehicle/bridge assets and JSON. Evidence is under `evidence/phase-1/verified/`.
+
+**Still unverified:** Full-fleet gameplay crossings and loaded recovery behavior; use at destroyed bridge sites and arbitrary suitable riverbanks; return after leaving the area; both camera modes and mobile orientations with touch input; physical-device behavior; and final visual approval. The current deployment animation expands the bridge span; a detailed articulated scissor mechanism animation is not yet verified.
+
+
+
+---
+
+# Historical task records
+
 # Iron Salvo — Current Task Record
 
 ## Organize the stylesheet

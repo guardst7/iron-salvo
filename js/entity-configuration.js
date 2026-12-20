@@ -145,14 +145,20 @@
       Promise.all(bridgeMaterialIds.map(async id => {
         const pair = await loadPair(loader, 'bridges', id, value => {
           if (!record(value)) return ['expected a JSON object'];
-          return mergeErrors(positive(value.integrity, 'integrity'), positive(value.ignition, 'ignition', true), value.ignition > 1 ? ['ignition must not exceed 1'] : []);
+          return mergeErrors(positive(value.integrity, 'integrity'), positive(value.ignition, 'ignition', true),
+            value.ignition > 1 ? ['ignition must not exceed 1'] : [],
+            value.collapseMassLb === undefined ? [] : positive(value.collapseMassLb, 'collapseMassLb'));
         }, value => {
           const errors = validateId(value, id);
           for (const key of ['material', 'asset', 'impactAsset', 'debrisAsset']) if (typeof value?.[key] !== 'string' || !value[key]) errors.push(`${key} must be a non-empty string`);
+          if (value?.collapsedAsset !== undefined && (typeof value.collapsedAsset !== 'string' || !value.collapsedAsset)) errors.push('collapsedAsset must be a non-empty string when provided');
+          if (id === 'portable') errors.push(...positive(value.span, 'span'), ...positive(value.deckWidth, 'deckWidth'));
           return errors;
         });
-        return [id, { integrity: pair.tuning.integrity, ignition: pair.tuning.ignition,
-          sprite: pair.definition.asset, impact: pair.definition.impactAsset, debris: pair.definition.debrisAsset }];
+        return [id, { integrity: pair.tuning.integrity, ignition: pair.tuning.ignition, ...(pair.tuning.collapseMassLb ? { collapseMassLb: pair.tuning.collapseMassLb } : {}),
+          sprite: pair.definition.asset, impact: pair.definition.impactAsset, debris: pair.definition.debrisAsset,
+          ...(pair.definition.collapsedAsset ? { collapsedSprite: pair.definition.collapsedAsset } : {}),
+          ...(pair.definition.span ? { span: pair.definition.span, deckWidth: pair.definition.deckWidth } : {}) }];
       })),
       Promise.all(tractorProfileIds.filter(id => !vehicleProfileIds.includes(id)).map(async id => {
         const pair = await loadPair(loader, 'objects', id, value => {
@@ -182,7 +188,7 @@
         ...vehicleTuning,
         mud: definition.mudClass,
         depth: vehicleTuning.wadingDepth,
-        water: { ...terrainProfiles.water.tuning, wadingDepth: vehicleTuning.wadingDepth },
+        water: { ...terrainProfiles.water.tuning, wadingDepth: vehicleTuning.wadingDepth, massLb: vehicleTuning.massLb },
       };
       vehicleProfiles[id] = profile;
       if (definition.asset && mapObjectTypes[id]) mapObjectTypes[id] = { ...mapObjectTypes[id], ...definition };

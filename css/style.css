@@ -224,6 +224,10 @@ body.vehicle-unarmed [data-armament-keys] { display: none; }
   max-width: min(290px, 87vw);
   text-align: center;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
 .vehicle-action button, .vehicle-action span {
   padding: 9px 13px;
@@ -233,6 +237,7 @@ body.vehicle-unarmed [data-armament-keys] { display: none; }
   background: var(--panel);
   font: inherit;
 }
+.vehicle-action span { max-width: min(420px, 90vw); white-space: normal; line-height: 1.35; }
 .vehicle-action button { min-height: 44px; cursor: pointer; }
 [data-cancel-transfer]:not([hidden]) + [data-switch-status]:not([hidden]) {
   position: absolute;

@@ -1,0 +1,10 @@
+{
+  "id": "portable",
+  "material": "steel",
+  "asset": "portable-bridge",
+  "collapsedAsset": "portable-bridge-submerged",
+  "impactAsset": "metal-roof-shell",
+  "debrisAsset": "metal-roof-rubble-light",
+  "span": 240,
+  "deckWidth": 94
+}

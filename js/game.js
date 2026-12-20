@@ -6,6 +6,7 @@ const recoveryDialog = document.querySelector('#vehicle-recovery');
 const recoverVehicle = recoveryDialog.querySelector('[data-recover-vehicle]');
 const recoveryTitle = recoveryDialog.querySelector('h2');
 const vehicleAction = document.querySelector('.vehicle-action');
+const bridgeAction = vehicleAction.querySelector('[data-bridge-action]');
 const vehicleSwitch = vehicleAction.querySelector('[data-switch-vehicle]');
 const vehicleRepair = vehicleAction.querySelector('[data-repair-vehicle]');
 const vehicleStatus = vehicleAction.querySelector('[data-switch-status]');
@@ -45,6 +46,8 @@ let solidContact;
 let objectDamage;
 let bridgeDamage;
 let tractorInteraction;
+const deployedPortableBridges = new Map();
+let bridgeMessage = '';
 let contactFixture = null;
 let groundHandling = firmHandling;
 let simulationTime = 0;
@@ -208,12 +211,18 @@ function requestRepair() {
 
 function showVehicleAction() {
   const phase = fleet.phase || fleet.repairStatus;
-  const message = phase || (groundHandling.bogged ? 'Bogged down. Use a recovery vehicle to winch free.' : '');
+  const message = phase || bridgeMessage || (groundHandling.bogged ? 'Bogged down. Use a recovery vehicle to winch free.' : '');
   const label = vehicleRecovery?.winching ? null : fleet.offer;
   const repairLabel = fleet.repairOffer;
   const buttonText = label ? `${fleet.offerCommandeer ? 'Commandeer' : 'Switch to'} ${label}` : '';
   const repairText = repairLabel ? `Repair ${repairLabel}` : '';
-  vehicleAction.hidden = !fleet.switching && (riverTraversal?.sunk || recoveryDialog.open || (!message && !label && !repairLabel));
+  const bridgeVehicle = fleet.active.profile.id === 'bridgelayer';
+  bridgeAction.hidden = !bridgeVehicle || Boolean(phase);
+  const nearbyPortable = bridgeVehicle && Array.from(deployedPortableBridges.values())
+    .find(bridge => Math.hypot(fleet.active.prop.x - bridge.x, fleet.active.prop.y - bridge.y) <= 170);
+  if (bridgeVehicle) bridgeAction.textContent = nearbyPortable ? 'Retrieve bridge' :
+    (fleet.active.prop.carriesBridge ? 'Deploy bridge' : 'Load bridge at service bay');
+  vehicleAction.hidden = !fleet.switching && (riverTraversal?.sunk || recoveryDialog.open || (!message && !label && !repairLabel && !bridgeVehicle));
   vehicleStatus.hidden = !message;
   vehicleSwitch.hidden = !label || Boolean(phase);
   vehicleRepair.hidden = !repairLabel || Boolean(phase);
@@ -222,6 +231,69 @@ function showVehicleAction() {
   if (vehicleRepair.textContent !== repairText) vehicleRepair.textContent = repairText;
   if (vehicleStatus.textContent !== message) vehicleStatus.textContent = message;
 }
+
+function bridgeActionRequest() {
+  const { prop, profile } = fleet.active;
+  if (profile.id !== 'bridgelayer') return;
+  const bay = map.recoveryBay;
+  const atBay = bay && Math.abs(prop.x - bay.x) <= bay.width / 2 && Math.abs(prop.y - bay.y) <= bay.length / 2;
+  if (!prop.carriesBridge && atBay) {
+    prop.carriesBridge = true;
+    prop.image = art[profile.asset];
+    showVehicleAction();
+    return;
+  }
+  const nearbyBridge = Array.from(deployedPortableBridges.values())
+    .find(candidate => Math.hypot(prop.x - candidate.x, prop.y - candidate.y) <= 170);
+  if (nearbyBridge) {
+    const bridge = nearbyBridge;
+    battlefield.removeBridge(bridge, bridgeDamage);
+    const bounds = [bridge.x - 190, bridge.y - 190, bridge.x + 190, bridge.y + 190];
+    terrain.refresh(bounds); rememberedTerrain?.refresh(bounds);
+    deployedPortableBridges.delete(bridge.id);
+    prop.carriesBridge = true;
+    prop.image = art[profile.asset];
+    showVehicleAction();
+    return;
+  }
+  if (!prop.carriesBridge) return;
+  const heading = prop.angle;
+  const halfSpan = bridgeProfiles.portable.span / 2;
+  const deckAngle = heading - Math.PI / 2;
+  const channelWidth = battlefield.water?.waterWidth ?? 0;
+  const placementTolerance = Math.min(24, channelWidth / 5);
+  let placement = null;
+  if (channelWidth) for (let distance = 0; distance <= 360 && !placement; distance += 8) {
+    const preferred = Math.atan2(-Math.cos(heading), Math.sin(heading));
+    for (let step = 0; step < 16; step++) {
+      const angle = preferred + step * Math.PI / 8;
+      const x = prop.x + Math.cos(angle) * distance;
+      const y = prop.y + Math.sin(angle) * distance;
+      if (battlefield.water.inChannel(x, y, placementTolerance)) {
+        placement = { x, y };
+        break;
+      }
+    }
+  }
+  if (!placement) {
+    bridgeMessage = 'Move closer to the river to deploy the bridge.';
+    showVehicleAction();
+    return;
+  }
+  bridgeMessage = '';
+  const { x, y } = placement;
+  const bridge = battlefield.addBridge({ id: `portable-bridge-${Math.round(performance.now())}`,
+    x, y, width: bridgeProfiles.portable.span, height: bridgeProfiles.portable.deckWidth, angle: deckAngle, material: 'portable' }, bridgeDamage);
+  if (!bridge) return;
+  bridge.animationScale = 0.04;
+  deployedPortableBridges.set(bridge.id, bridge);
+  const bounds = [x - 190, y - 190, x + 190, y + 190];
+  terrain.refresh(bounds); rememberedTerrain?.refresh(bounds);
+  prop.carriesBridge = false;
+  prop.image = art[profile.emptyAsset];
+  showVehicleAction();
+}
+bridgeAction.addEventListener('click', bridgeActionRequest);
 
 function configureActiveVehicle() {
   const { prop, profile, water } = fleet.active;
@@ -283,6 +355,11 @@ window.addEventListener('keydown', event => {
   if ((event.code === 'KeyE' || event.code === 'KeyR') && !event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey) {
     if (event.code === 'KeyE') requestSwitch();
     else requestRepair();
+    return;
+  }
+  if (event.code === 'KeyG' && !event.repeat && fleet?.active.profile.id === 'bridgelayer') {
+    event.preventDefault();
+    bridgeActionRequest();
     return;
   }
   if (event.target === cameraControl || fleet?.switching || riverTraversal?.sunk || vehicleRecovery?.winching ||
@@ -707,10 +784,10 @@ function render() {
   const bounds = visibleTerrain(camera, view);
   const depth = prop => prop.x * camera.sin + prop.y * camera.cos;
   const live = () => drawLiveWorld(g, bounds, depth);
-  if (exploration) exploration.renderVisibility(g, bounds, () => {
-    rememberedTerrain.draw(g, camera, view);
-    vehicleRecovery?.draw(g);
-    exploration.scene.draw(g, bounds, depth, drawVehicle, drawGate);
+  if (exploration) exploration.renderVisibility(g, bounds, target => {
+    rememberedTerrain.draw(target, camera, view);
+    vehicleRecovery?.draw(target);
+    exploration.scene.draw(target, bounds, depth, drawVehicle, drawGate);
   }, live);
   else live();
   g.restore();
@@ -750,11 +827,15 @@ async function start() {
   for (const deck of [map.bridge, ...(map.bridges ?? [])]) {
     if (deck?.material) for (const name of bridgeArtwork(deck.material)) extraAssets.add(name);
   }
+  for (const name of bridgeArtwork('portable')) extraAssets.add(name);
   for (const name of ['barn-flame', 'barn-smoke', 'vehicle-shell-hit', 'vehicle-car-shell-hit', 'vehicle-armor-shell-hit', 'vehicle-shell-debris',
     'vehicle-end-crush', 'vehicle-side-crush', 'vehicle-glass-cracks']) extraAssets.add(name);
   if (checkpointGates.length) extraAssets.add('field-gate-arm');
   if (placedVehicles.length) {
-    for (const vehicle of placedVehicles) extraAssets.add(vehicleProfiles[vehicle.type]?.asset ?? vehicle.type);
+    for (const vehicle of placedVehicles) {
+      extraAssets.add(vehicleProfiles[vehicle.type]?.asset ?? vehicle.type);
+      if (vehicleProfiles[vehicle.type]?.emptyAsset) extraAssets.add(vehicleProfiles[vehicle.type].emptyAsset);
+    }
     extraAssets.add('vehicle-crew');
     for (const vehicle of placedVehicles) {
       const turretAsset = vehicleProfiles[vehicle.type]?.turretAsset;

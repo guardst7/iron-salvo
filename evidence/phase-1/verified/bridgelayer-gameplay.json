@@ -1,0 +1,11 @@
+{
+  "bridgelayer": {
+    "drivenDistance": 19.31699250000065,
+    "movedAwayAfterDeployment": true,
+    "deployed": true,
+    "retrieved": true,
+    "redeployed": true,
+    "replacementLoadedAtServiceBay": true
+  },
+  "runtimeErrors": []
+}

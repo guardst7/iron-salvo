@@ -348,7 +348,7 @@ function composeBattlefield(art, map, crossingAngle) {
   }
 
   const tintIndex = indexTerrainItems(tints, item => item.r);
-  const propIndex = indexTerrainItems(props, item => Math.hypot(item.width / 2, item.height) + 38);
+  let propIndex = indexTerrainItems(props, item => Math.hypot(item.width / 2, item.height) + 38);
   const hayBales = [];
   if (map.rollingHay) {
     const image = art['hay-bales'];
@@ -491,9 +491,27 @@ function composeBattlefield(art, map, crossingAngle) {
 
   return {
     paintGround, crossing, bridge: bridgeProp, decks, fords, water, placements: props, hayBales, handling,
+    addBridge(spec, damage) {
+      const deck = placeBridge(spec);
+      if (!deck) return null;
+      decks.add(deck);
+      damage?.registerDeck(deck);
+      water?.registerDeck(deck);
+      propIndex = indexTerrainItems(props, item => Math.hypot(item.width / 2, item.height) + 38);
+      return deck;
+    },
+    removeBridge(deck, damage) {
+      if (!decks.delete(deck)) return false;
+      damage?.unregisterDeck(deck.id);
+      water?.unregisterDeck(deck.id);
+      const index = props.indexOf(deck);
+      if (index >= 0) props.splice(index, 1);
+      propIndex = indexTerrainItems(props, item => Math.hypot(item.width / 2, item.height) + 38);
+      return true;
+    },
     chart: { mainRoad, lanes, river, roadWidth, waterWidth, laneWidth, surfaces, trails },
     paintMemoryGround: (g, x, y, size) => paintGround(g, x, y, size, true),
-    memoryProps: props.filter(rememberedSeparately),
+    get memoryProps() { return props.filter(rememberedSeparately); },
     staticMemoryProps: bounds => propIndex(bounds).filter(prop => !rememberedSeparately(prop) && prop.width >= 35),
     drawRememberedDeck(g, prop) {
       if (!prop.bridgeSections?.some(section => !section.integrity)) drawShadow(g, prop);

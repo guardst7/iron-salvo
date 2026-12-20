@@ -1,9 +1,9 @@
-const bridgeMaterialIds = Object.freeze(['wood', 'steel', 'masonry']);
+const bridgeMaterialIds = Object.freeze(['wood', 'steel', 'masonry', 'portable']);
 const bridgeProfiles = Object.fromEntries(bridgeMaterialIds.map(id => [id, null]));
 
 function bridgeArtwork(material) {
-  const { sprite, impact, debris, ignition } = bridgeProfiles[material];
-  return [sprite, impact, debris, ...(ignition ? ['barn-flame', 'barn-smoke'] : [])];
+  const { sprite, impact, debris, ignition, collapsedSprite } = bridgeProfiles[material];
+  return [sprite, impact, debris, ...(collapsedSprite ? [collapsedSprite] : []), ...(ignition ? ['barn-flame', 'barn-smoke'] : [])];
 }
 
 function bridgeWorldPoint(deck, along, across = 0) {
@@ -26,9 +26,10 @@ function createBridgeDamage(decks, art, water, refresh) {
   const spreadAge = 1.25;
   const burnTime = 9;
 
-  for (const deck of decks) {
+  function registerDeck(deck) {
+    if (states.some(state => state.deck.id === deck.id)) return false;
     const profile = bridgeProfiles[deck.bridgeMaterial];
-    if (!profile) continue;
+    if (!profile) return false;
     const radius = Math.hypot(deck.width, deck.height) / 2 + 24;
     const state = { deck, profile, bounds: [deck.x - radius, deck.y - radius, deck.x + radius, deck.y + radius] };
     states.push(state);
@@ -45,8 +46,31 @@ function createBridgeDamage(decks, art, water, refresh) {
       return section;
     });
     deck.image = art[profile.sprite];
+    deck.collapseForLoad = massLb => {
+      if (!profile.collapseMassLb || massLb < profile.collapseMassLb || deck.collapsing) return false;
+      deck.collapsing = true;
+      for (const section of deck.bridgeSections) apply(section, section.integrity);
+      water.invalidateDecks();
+      refresh(state.bounds);
+      return true;
+    };
+    water.registerDeck?.(deck);
+    refresh(state.bounds);
+    return true;
   }
-  const projectileTargets = Array.from(targets.values(), item => item.target);
+  function unregisterDeck(id) {
+    const index = states.findIndex(state => state.deck.id === id);
+    if (index < 0) return false;
+    const [state] = states.splice(index, 1);
+    for (const section of state.deck.bridgeSections ?? []) {
+      targets.delete(`${id}/section-${section.index + 1}`);
+      burning.delete(section);
+    }
+    water.unregisterDeck?.(id);
+    refresh(state.bounds);
+    return true;
+  }
+  for (const deck of decks) registerDeck(deck);
 
   function firingDeck(x, y) {
     return states.find(({ deck }) => {
@@ -88,6 +112,12 @@ function createBridgeDamage(decks, art, water, refresh) {
   }
 
   function update(dt) {
+    for (const { deck, bounds } of states) {
+      if (deck.animationScale === undefined) continue;
+      deck.animationScale = Math.min(1, deck.animationScale + dt / 1.6);
+      refresh(bounds);
+      if (deck.animationScale >= 1) delete deck.animationScale;
+    }
     for (const section of burning) {
       const { fire, index, state: { deck } } = section;
       const age = fire.age;
@@ -118,7 +148,7 @@ function createBridgeDamage(decks, art, water, refresh) {
     }
   }
 
-  return { projectileTargets, firingDeck, shell, update, drawFire,
+  return { get projectileTargets() { return Array.from(targets.values(), item => item.target); }, registerDeck, unregisterDeck, firingDeck, shell, update, drawFire,
     inspect: () => states.map(({ deck, profile }) => ({ id: deck.id, material: deck.bridgeMaterial, x: deck.x, y: deck.y,
       sections: deck.bridgeSections.map(section => ({ integrity: section.integrity, stage: bridgeStage(section, profile),
         fire: section.fire?.age ?? null, marks: section.marks.length })) })) };
@@ -127,8 +157,12 @@ function createBridgeDamage(decks, art, water, refresh) {
 function paintBridge(g, deck, art, paintShadow) {
   const sections = deck.bridgeSections;
   const profile = bridgeProfiles[deck.bridgeMaterial];
+  if (sections?.every(section => !section.integrity) && profile?.collapsedSprite) {
+    drawProp(g, { ...deck, image: art[profile.collapsedSprite] });
+    return;
+  }
   if (!sections || !profile || sections.every(section => !section.marks.length && section.integrity === profile.integrity)) {
-    drawProp(g, deck);
+    drawProp(g, deck, deck.animationScale ?? 1);
     return;
   }
   const hasGap = sections.some(section => !section.integrity);

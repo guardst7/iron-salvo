@@ -101,6 +101,12 @@ Leaving the vehicle should be a risky choice. A soldier on foot is highly vulner
 
 ## 3. Technical interpretation of established requirements
 
+### Mobile bridgelayer decision
+
+The owner authorized a driveable bridgelaying tank with deployable and retrievable bridges. A deployed bridge is an independent world object whose traversal support, damage, rendering and world state do not depend on the vehicle. Deployment changes the vehicle to its no-bridge appearance; retrieval removes the deployed object and restores the carried-bridge appearance. Bridge identity and damage need not persist through retrieval. The vehicle may load a replacement bridge section at the Field Repair Post service bay. See the active task in TASK.md for scope and acceptance criteria.
+
+The owner further authorized a configurable load threshold that can cause a portable bridge to collapse under the heavy recovery vehicle. Store the threshold in bridge tuning configuration so it can be raised or lowered without code changes. This is an intentional exception to the earlier portable-bridge no-weight-limit direction. Heavy recovery vehicles may need to use fords or permanent bridges for recovery work.
+
 These describe the intended baseline, not a final architecture or authorization to implement it.
 
 ### World and rendering
