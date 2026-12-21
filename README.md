@@ -6,6 +6,8 @@ A top-down tactical tank game inspired by Bolo, using Blackwater Bay as a refere
 
 The tank accelerates and turns faster on firm ground than on grass. It carries its momentum across a road edge while adjusting to the ground under both tracks. [Terrain design](docs/TERRAIN.md)
 
+On phone-sized and touch-first layouts, Fog of War is automatically switched off and disabled in Settings. This avoids fog rendering on a small viewport. Desktop retains the Fog of War setting.
+
 ## Launch the demonstration
 
 Run [start-dev-server.bat](start-dev-server.bat) on Windows, or `node tools/dev-server.cjs --open` from the repository directory. Entity configuration loads from JSON with `fetch()`, so direct `file://` launch is not supported. Use WASD or the arrow keys to drive, move the mouse to aim, and click to fire a demonstration shot. On a touch viewport, use the two overlay sticks and tap the aim stick's center to fire. The camera selector provides north-up and hull-heading-up views. See [Local Development](docs/DEVELOPMENT.md) for server requirements and options.
