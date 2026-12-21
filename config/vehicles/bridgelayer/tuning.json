@@ -3,6 +3,20 @@
   "horsepower": 600,
   "integrity": 170,
   "ignition": 0.32,
-  "movement": { "forward": 115, "reverse": 48, "acceleration": 130, "braking": 240, "turn": 1.2 },
-  "wadingDepth": 0.63
+  "movement": {
+    "forward": 115,
+    "reverse": 48,
+    "acceleration": 130,
+    "braking": 240,
+    "turn": 1.2
+  },
+  "wadingDepth": 0.63,
+  "fuelTankCapacityGallons": 300,
+  "pavedRoadMPG": 0.08,
+  "unpavedRoadMPG": 0.06,
+  "offRoadMPG": 0.04,
+  "auxiliaryFuelCapacityGallons": 0,
+  "allowAuxiliaryRefillFromVehicles": false,
+  "fuelTransferRateGPM": 140,
+  "fuelTransferReachFeet": 10
 }

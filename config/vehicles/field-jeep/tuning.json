@@ -10,5 +10,13 @@
     "braking": 346,
     "turn": 2.5
   },
-  "wadingDepth": 0.46
+  "wadingDepth": 0.46,
+  "fuelTankCapacityGallons": 15,
+  "pavedRoadMPG": 16,
+  "unpavedRoadMPG": 10,
+  "offRoadMPG": 6,
+  "auxiliaryFuelCapacityGallons": 5,
+  "allowAuxiliaryRefillFromVehicles": true,
+  "fuelTransferRateGPM": 140,
+  "fuelTransferReachFeet": 10
 }

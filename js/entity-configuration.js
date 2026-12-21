@@ -22,6 +22,9 @@
     errors.push(...positive(value.massLb, 'massLb'), ...positive(value.horsepower, 'horsepower', true),
       ...positive(value.integrity, 'integrity'), ...positive(value.ignition, 'ignition', true),
       ...positive(value.wadingDepth, 'wadingDepth', true));
+    for (const key of ['fuelTankCapacityGallons', 'pavedRoadMPG', 'unpavedRoadMPG', 'offRoadMPG']) errors.push(...positive(value[key], key));
+    for (const key of ['auxiliaryFuelCapacityGallons', 'fuelTransferRateGPM', 'fuelTransferReachFeet']) errors.push(...positive(value[key], key, true));
+    if (typeof value.allowAuxiliaryRefillFromVehicles !== 'boolean') errors.push('allowAuxiliaryRefillFromVehicles must be boolean');
     if (value.ignition > 1 || value.wadingDepth > 1) errors.push('ignition and wadingDepth must not exceed 1');
     for (const key of ['forward', 'reverse', 'acceleration', 'braking', 'turn']) errors.push(...positive(value.movement?.[key], `movement.${key}`));
     if (value.pushInteraction && id === 'farm-wagon') {
@@ -53,7 +56,6 @@
     if (typeof value.asset !== 'string' || !value.asset) errors.push('asset must be a non-empty string');
     if (value.building !== building || typeof value.rotates !== 'boolean') errors.push('map object flags do not match the entity');
     if (building) {
-      if (value.rotates) errors.push('buildings must keep their authored north-up orientation');
       if (!Array.isArray(value.footprints) || !value.footprints.length) errors.push('footprints must contain at least one collision shape');
       else for (const footprint of value.footprints) {
         if (!Array.isArray(footprint) || footprint.length !== 4 || footprint.some(point => !Number.isFinite(point)) ||

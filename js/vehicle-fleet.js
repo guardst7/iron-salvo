@@ -12,7 +12,7 @@ const runningSpeed = 112;
 const exitTime = .25;
 const vehicleImpactAngle = { front: 0, right: Math.PI / 2, rear: Math.PI, left: -Math.PI / 2 };
 
-function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorInteraction, objectDamage, refresh,
+function createVehicleFleet({ props, art, pose, contact, bounds, water, map, tractorInteraction, objectDamage, refresh,
   onScreen, evacuationPoint, gateIds = new Set(), alliedIds = [] }) {
   const tankDefinition = vehicleProfiles['player-tank'];
   const initial = { id: 'player-tank', type: { id: 'player-tank' }, image: art[tankDefinition.asset], x: pose.x, y: pose.y, angle: pose.heading,
@@ -26,6 +26,7 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorI
   let transferMessage = '', transferMessageTime = 0;
   const collisionCooldown = new Map();
   let attachedAsLoad = () => false;
+  let fuelHose = null;
 
   for (const prop of [initial, ...props]) {
     const baseProfile = vehicleProfiles[prop.type.id];
@@ -33,6 +34,7 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorI
     const profile = prop.name ? { ...baseProfile, label: prop.name } : baseProfile;
     const vehicle = { prop, profile, integrity: profile.integrity, marks: [], glass: [], collisionLayer: null, collisionMotion: null,
       fire: null, burst: 0, turret: 0, allied: alliedVehicles.has(prop.id), commandeered: false, submerged: false,
+      engineFuel: profile.fuelTankCapacityGallons, auxiliaryFuel: profile.auxiliaryFuelCapacityGallons,
       movement: { ...profile.movement, aim: weaponProfiles['tank-cannon'].aimRate },
       mudTraction: terrainProfiles.mud.tuning[profile.mudClass],
       water: profile.water };
@@ -239,6 +241,81 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorI
     return startDriverTransfer(previewTransfer(id, discovered), sourceSubmerged);
   }
 
+  function debugTakeControl(id) {
+    const target = vehicles.get(id);
+    if (!target) return { ok: false, reason: 'Vehicle not found.' };
+    if (target === active) return { ok: true, current: true };
+    if (transfer) cancelTransfer('Developer vehicle change.');
+    const reason = targetProblem(target);
+    if (reason) return { ok: false, reason };
+    sync();
+    active.prop.driven = false;
+    if (!active.submerged) contact.moveFixture(active.prop, active.prop.footprint);
+    unbake(target.prop);
+    contact.removeFixture(target.prop);
+    active = target;
+    active.prop.driven = true;
+    if (!active.allied) { active.allied = true; active.commandeered = true; }
+    Object.assign(pose, { x: active.prop.x, y: active.prop.y, heading: active.prop.angle, turret: active.turret, speed: 0 });
+    offer = transfer = null;
+    return { ok: true, current: false };
+  }
+
+  function debugSwapType(typeId) {
+    const profile = vehicleProfiles[typeId];
+    if (!profile) return { ok: false, reason: 'Vehicle type not found.' };
+    if (transfer) return { ok: false, reason: 'Finish or cancel the vehicle transfer first.' };
+    if (active.submerged) return { ok: false, reason: 'Recover the vehicle before swapping its type.' };
+    if (active.prop.type.id === typeId) return { ok: true, current: true };
+    const example = [...vehicles.values()].find(vehicle => vehicle.prop.type.id === typeId);
+    const footprint = profile.collisionFootprint ?? example?.prop.footprint;
+    const width = profile.hullGeometry?.width ?? example?.prop.width;
+    const height = profile.hullGeometry?.height ?? example?.prop.height;
+    const anchor = profile.hullGeometry?.pivotY ?? example?.prop.anchor ?? .5;
+    if (!footprint || !Number.isFinite(width) || !Number.isFinite(height)) {
+      return { ok: false, reason: `${profile.label} has no configured world dimensions.` };
+    }
+    sync();
+    const prop = active.prop;
+    const poseAtCurrentLocation = { x: prop.x, y: prop.y, heading: prop.angle };
+    if (!contact.canOccupy(poseAtCurrentLocation, bounds, footprint, prop.id)) {
+      return { ok: false, reason: `${profile.label} will not fit at this location.` };
+    }
+    const oldRadius = Math.hypot(prop.width, prop.height) + terrainGutter;
+    prop.type = { id: typeId };
+    prop.image = art[profile.asset];
+    prop.footprint = footprint;
+    prop.width = width;
+    prop.height = height;
+    prop.anchor = anchor;
+    prop.driven = true;
+    if (typeId === 'bridgelayer') prop.carriesBridge = true;
+    else delete prop.carriesBridge;
+    active.profile = profile;
+    active.integrity = profile.integrity;
+    active.marks = [];
+    active.glass = [];
+    active.collisionLayer = null;
+    active.collisionMotion = null;
+    active.fire = null;
+    active.burst = 0;
+    active.turret = 0;
+    active.engineFuel = profile.fuelTankCapacityGallons;
+    active.auxiliaryFuel = profile.auxiliaryFuelCapacityGallons;
+    active.movement = { ...profile.movement, aim: weaponProfiles['tank-cannon'].aimRate };
+    active.mudTraction = terrainProfiles.mud.tuning[profile.mudClass];
+    active.water = profile.water;
+    active.submerged = false;
+    active.commandeered = false;
+    pose.turret = 0;
+    pose.speed = 0;
+    contact.moveFixture(prop, footprint);
+    const newRadius = Math.hypot(prop.width, prop.height) + terrainGutter;
+    refresh([prop.x - Math.max(oldRadius, newRadius), prop.y - Math.max(oldRadius, newRadius),
+      prop.x + Math.max(oldRadius, newRadius), prop.y + Math.max(oldRadius, newRadius)]);
+    return { ok: true, current: false };
+  }
+
   function startDriverTransfer(plan, sourceSubmerged = false) {
     if (!plan || plan.reason) return startTransfer(plan);
     const bank = sourceSubmerged ? evacuationPoint() : null;
@@ -310,7 +387,7 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorI
     if (active.prop.type.id === 'engineer-truck') {
       const target = objectDamage.rebuildTarget(pose, active.prop.footprint);
       if (!target) return null;
-      const labels = { 'field-workshop-tent': 'workshop tent', 'field-medical-tent': 'medical tent', 'field-canvas-tent': 'canvas tent' };
+      const labels = { 'field-workshop-tent': 'workshop tent', 'field-medical-tent': 'medical tent', 'field-canvas-tent': 'canvas tent', 'field-large-tent': 'large tent' };
       return { target, label: labels[target.prop.type.id] ?? target.prop.type.id.replaceAll('-', ' '), structure: true, duration: 6 };
     }
     let best, nearest = 110;
@@ -474,6 +551,7 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorI
   }
 
   function updateDamage(dt) {
+    if (fuelHose && (fuelHose.time -= dt) <= 0) fuelHose = null;
     for (const [fixture, remaining] of collisionCooldown) {
       if (remaining <= dt) collisionCooldown.delete(fixture);
       else collisionCooldown.set(fixture, remaining - dt);
@@ -738,6 +816,12 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorI
   }
 
   function drawEffects(g, [left, top, right, bottom]) {
+    if (fuelHose) {
+      g.save(); g.strokeStyle = '#27231b'; g.lineWidth = 5; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(fuelHose.from.x, fuelHose.from.y);
+      g.bezierCurveTo(fuelHose.from.x, fuelHose.from.y + 28, fuelHose.to.x, fuelHose.to.y + 28, fuelHose.to.x, fuelHose.to.y);
+      g.stroke(); g.restore();
+    }
     for (const vehicle of effects) {
       const { prop, profile, fire, burst } = vehicle;
       if (prop.x < left - 180 || prop.x > right + 180 || prop.y < top - 180 || prop.y > bottom + 180) continue;
@@ -795,8 +879,73 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorI
     }
   }
 
-  return { begin, beginRepair, tickTransfer, tickRepair, sync, updateDamage, push, shell, crash, drawDamagedHull, drawMarks, drawCrew, drawEffects, vehicles,
-    previewTransfer, beginTransfer,
+  function consumeFrom(vehicle, distanceUnits, mpg) {
+    if (!vehicle || !(distanceUnits > 0) || !(mpg > 0)) return 0;
+    const before = vehicle.engineFuel;
+    vehicle.engineFuel = Math.max(0, before - distanceUnits / (6.2 * 5280) / mpg);
+    return before - vehicle.engineFuel;
+  }
+
+  function consumeFuel(distanceUnits, mpg) { return consumeFrom(active, distanceUnits, mpg); }
+  function consumeFuelForTest(id, distanceUnits, mpg) { return consumeFrom(vehicles.get(id), distanceUnits, mpg); }
+
+  function refuelSelf(dt) {
+    if (!active || active.profile.auxiliaryFuelCapacityGallons <= 0 || active.auxiliaryFuel <= 0) return 0;
+    const moved = Math.min(active.auxiliaryFuel, active.profile.fuelTransferRateGPM * dt / 60,
+      active.profile.fuelTankCapacityGallons - active.engineFuel);
+    if (moved > 0) { active.auxiliaryFuel -= moved; active.engineFuel += moved; }
+    return moved;
+  }
+
+  function transferFuel(targetId, tank, dt) {
+    const target = vehicles.get(targetId);
+    if (!target || target === active || active.profile.auxiliaryFuelCapacityGallons <= 0 || active.auxiliaryFuel <= 0 ||
+        Math.abs(pose.speed) > 0.1 || Math.hypot(target.collisionMotion?.vx ?? 0, target.collisionMotion?.vy ?? 0) > .1 ||
+        Math.abs(target.prop.speed ?? 0) > 0.1 || target.integrity <= 0) return 0;
+    if (tank === 'auxiliary' && (!target.profile.allowAuxiliaryRefillFromVehicles || target.profile.auxiliaryFuelCapacityGallons <= 0)) return 0;
+    const clearance = Math.hypot(pose.x - target.prop.x, pose.y - target.prop.y) -
+      Math.hypot(active.prop.footprint.width, active.prop.footprint.length) / 2 -
+      Math.hypot(target.prop.footprint.width, target.prop.footprint.length) / 2;
+    if (clearance > active.profile.fuelTransferReachFeet * 6.2) return 0;
+    const capacity = tank === 'auxiliary' ? target.profile.auxiliaryFuelCapacityGallons : target.profile.fuelTankCapacityGallons;
+    const key = tank === 'auxiliary' ? 'auxiliaryFuel' : 'engineFuel';
+    const moved = Math.min(active.auxiliaryFuel, active.profile.fuelTransferRateGPM * dt / 60, capacity - target[key]);
+    if (moved > 0) {
+      active.auxiliaryFuel -= moved; target[key] += moved;
+      if (active.prop.type.id === 'fuel-truck') fuelHose = { from: { x: pose.x, y: pose.y }, to: { x: target.prop.x, y: target.prop.y }, time: .8 };
+    }
+    return moved;
+  }
+
+  function nearestFuelTarget() {
+    let best = null, gap = Infinity;
+    for (const target of vehicles.values()) {
+      if (target === active || target.integrity <= 0 || target.fire !== null) continue;
+      const edge = Math.hypot(pose.x - target.prop.x, pose.y - target.prop.y) -
+        Math.hypot(active.prop.footprint.width, active.prop.footprint.length) / 2 -
+        Math.hypot(target.prop.footprint.width, target.prop.footprint.length) / 2;
+      if (edge < gap && edge <= active.profile.fuelTransferReachFeet * 6.2) { gap = edge; best = target; }
+    }
+    return best?.prop.id ?? null;
+  }
+
+  function depotRefuel(dt, auxiliary = false) {
+    const bay = map.fuelDepot?.bay;
+    if (!bay || Math.abs(pose.speed) > .1 || Math.abs(pose.x - bay.x) > bay.width / 2 ||
+        Math.abs(pose.y - bay.y) > bay.length / 2) return 0;
+    const key = auxiliary ? 'auxiliaryFuel' : 'engineFuel';
+    const capacity = auxiliary ? active.profile.auxiliaryFuelCapacityGallons : active.profile.fuelTankCapacityGallons;
+    const amount = Math.min(capacity - active[key], 120 * dt / 60);
+    if (amount > 0) {
+      active[key] += amount;
+      fuelHose = { from: { ...map.fuelDepot.pump }, to: { x: pose.x, y: pose.y }, time: .8 };
+    }
+    return amount;
+  }
+
+  return { begin, beginRepair, tickTransfer, tickRepair, sync, updateDamage, push, shell, crash, drawDamagedHull, drawMarks, drawCrew, drawEffects, vehicles, consumeFuel, consumeFuelForTest, refuelSelf, transferFuel, nearestFuelTarget, depotRefuel,
+    previewTransfer, beginTransfer, debugTakeControl, debugSwapType,
+    debugVehicleTypes: () => vehicleProfileIds.map(id => ({ id, label: vehicleProfiles[id].label })),
     boardServiced, moveParkedVehicle, restoreRecoveredVehicle, towReady: tractorInteraction.towReady,
     setTowBoardingGuard: guard => { attachedAsLoad = guard; },
     cancelTransfer, reportTransfer,
@@ -835,6 +984,8 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, tractorI
       collisionVelocity: vehicle.collisionMotion ? { x: vehicle.collisionMotion.vx, y: vehicle.collisionMotion.vy } : null,
       stage: stage(vehicle), marks: vehicle.marks.length, impacts: vehicle.marks.map(mark => ({ ...mark })),
       glass: [...vehicle.glass], fire: vehicle.fire, burst: vehicle.burst, occupied: vehicle === active,
+      engineFuel: vehicle.engineFuel, engineFuelCapacity: vehicle.profile.fuelTankCapacityGallons,
+      auxiliaryFuel: vehicle.auxiliaryFuel, auxiliaryFuelCapacity: vehicle.profile.auxiliaryFuelCapacityGallons,
       allied: vehicle.allied, commandeered: vehicle.commandeered, submerged: vehicle.submerged })),
   };
 }

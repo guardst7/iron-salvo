@@ -96,5 +96,19 @@ function createTerrainHandling({ mainRoad, lanes, trails, yard, river, map, deck
     return last;
   }
 
-  return { sample, surfaceAt };
+  function fuelClass(pose, footprint) {
+    const offsets = [[-.36,-.32],[-.36,0],[-.36,.32],[.36,-.32],[.36,0],[.36,.32]];
+    let paved = 0, firm = 0;
+    const cos = Math.cos(pose.heading), sin = Math.sin(pose.heading);
+    for (const [sx, sy] of offsets) {
+      const x = pose.x + sx * footprint.width * cos - sy * footprint.length * sin;
+      const y = pose.y + sx * footprint.width * sin + sy * footprint.length * cos;
+      const surface = surfaceAt(x, y);
+      if (surface === 'road') paved++;
+      else if (surface === 'lane' || surface === 'yard' || surface === 'deck') firm++;
+    }
+    return paved >= 3 ? 'paved' : paved + firm >= 3 ? 'unpaved' : 'offRoad';
+  }
+
+  return { sample, surfaceAt, fuelClass };
 }

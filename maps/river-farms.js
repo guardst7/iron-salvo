@@ -1,10 +1,11 @@
 // All coordinates are north-up world units. Object rows are asset, x, y, width.
 function fieldPostSandbags() {
-  // Leave one opening by the checkpoint and another in the south wall.
+  // Enclose the fuel depot while retaining the motor-pool gate opening in the south wall.
   const runs = [
     [[-2690, 1150], [-2690, 1010], [-2790, 910], [-3450, 910], [-3540, 1000],
-      [-3540, 2010], [-3450, 2100], [-3260, 2100]],
-    [[-3055, 2100], [-2840, 2100], [-2730, 1990], [-2730, 1750], [-2720, 1550], [-2720, 1360]],
+      [-3540, 2010], [-3540, 2810], [-3450, 2900], [-3143, 2900]],
+    [[-2938, 2900], [-2840, 2900], [-2730, 2790], [-2730, 2342]],
+    [[-2730, 2137], [-2730, 1990], [-2730, 1750], [-2720, 1550], [-2720, 1360]],
   ];
   return runs.flatMap((points, run) => points.slice(1).flatMap(([endX, endY], edge) => {
     const [x, y] = points[edge];
@@ -63,17 +64,23 @@ registerBattlefield({
         'mud-practice-recovery-rig', 'mud-practice-wrecker', 'mud-practice-truck',
       ],
       alliedStructures: [
-        'field-guard-shack', 'field-guard-shack-south', 'field-post-workshop', 'field-post-stores',
+        'field-guard-shack', 'field-post-workshop', 'field-post-stores',
+        'field-guard-shack-east-road', 'field-guard-shack-depot',
         'field-post-medical', 'field-post-billets', 'field-post-mess', 'field-post-crew-tent',
+        'service-bay-large-tent', 'fuel-depot-large-tent', 'fuel-depot-large-tent-south',
       ],
     },
     checkpointGates: [
       { id: 'field-checkpoint-arm', x: -2659, y: 1199, length: 129 },
-      { id: 'field-motor-pool-arm', x: -3260, y: 2100, length: 205, angle: 0 },
+      { id: 'field-motor-pool-arm', x: -3143, y: 2900, length: 205, angle: 0 },
+      { id: 'field-east-road-arm', x: -2730, y: 2137, length: 205, angle: Math.PI / 2 },
     ],
     recoveryBay: { x: -3158, y: 2001, width: 152, length: 140 },
     spawns: [{ x: -2905, y: 1260, heading: Math.PI / 2, turret: 0 }],
-    mudRecoverySpawn: { x: -3460, y: 2770, heading: Math.PI / 2, turret: 0 },
+    mudRecoverySpawn: { x: -3460, y: 4380, heading: Math.PI / 2, turret: 0 },
+    fuelDepot: { bay: { x: -3040, y: 2550, width: 180, length: 180 },
+      bounds: [-3300, 2390, -2740, 2740], storage: { x: -3210, y: 2550 }, pump: { x: -3130, y: 2550 },
+      parking: { x: -2810, y: 2580 } },
     terrain: { seed: 31819, tintCount: 180, detailCount: 470, tintMargin: 900, baseSize: [2380, 1730] },
     waterway: {
       deepWidth: 102,
@@ -134,18 +141,20 @@ registerBattlefield({
       { x: 1504, y: -1640, width: 263, height: 94, angle: 0, material: 'masonry' }],
     vehicles: [
       { id: 'mud-practice-recovery-rig', name: 'Mud Recovery Rig', type: 'field-recovery-rig',
-        x: -3440, y: 2885, width: 72, angle: -2.12, footprint: { width: 67, length: 123 } },
+        x: -3440, y: 4485, width: 72, angle: -2.12, footprint: { width: 67, length: 123 } },
       { id: 'mud-practice-wrecker', name: 'Mud Practice Wrecker', type: 'field-wrecker',
-        x: -3450, y: 2625, width: 47, angle: -1.10, footprint: { width: 43, length: 107 } },
+        x: -3450, y: 4225, width: 47, angle: -1.10, footprint: { width: 43, length: 107 } },
       { id: 'mud-practice-truck', name: 'Mud Practice Truck', type: 'engineer-truck',
-        x: -3520, y: 2703, width: 47, angle: Math.PI / 2, footprint: { width: 43, length: 101 } },
-      // Short tow-bar gaps in an east-facing practice line off the south gate approach.
+        x: -3520, y: 4303, width: 47, angle: Math.PI / 2, footprint: { width: 43, length: 101 } },
+      { id: 'fuel-depot-truck', name: 'Depot Fuel Truck', type: 'fuel-truck',
+        x: -2810, y: 2580, width: 47, angle: Math.PI / 2, footprint: { width: 44, length: 102 } },
+      // Short tow-bar gaps in an east-facing practice line outside the southwest stretch of the south wall.
       { id: 'train-practice-rig-1', name: 'Practice Rig 1 (heavy)', type: 'field-recovery-rig',
-        x: -3268, y: 2415, width: 72, angle: Math.PI / 2, footprint: { width: 67, length: 123 } },
+        x: -3268, y: 3215, width: 72, angle: Math.PI / 2, footprint: { width: 67, length: 123 } },
       { id: 'train-practice-rig-2', name: 'Practice Rig 2 (light)', type: 'field-wrecker',
-        x: -3398, y: 2415, width: 47, angle: Math.PI / 2, footprint: { width: 43, length: 107 } },
+        x: -3398, y: 3215, width: 47, angle: Math.PI / 2, footprint: { width: 43, length: 107 } },
       { id: 'train-practice-rig-3', name: 'Practice Rig 3 (heavy)', type: 'field-recovery-rig',
-        x: -3528, y: 2415, width: 72, angle: Math.PI / 2, footprint: { width: 67, length: 123 } },
+        x: -3528, y: 3215, width: 72, angle: Math.PI / 2, footprint: { width: 67, length: 123 } },
       { id: 'field-engineer-truck', type: 'engineer-truck', x: -2915, y: 1348, width: 47, height: 107, angle: Math.PI / 2,
         footprint: { width: 43, length: 101 } },
       { id: 'field-engineer-truck-spare', type: 'engineer-truck', x: -3220, y: 1695, width: 47, height: 107, angle: Math.PI / 2,
@@ -170,7 +179,9 @@ registerBattlefield({
     objects: [
       ...fieldPostSandbags(),
       { id: 'field-guard-shack', type: 'field-guard-shack', x: -2673, y: 1153, width: 55, height: 42 },
-      { id: 'field-guard-shack-south', type: 'field-guard-shack', x: -3295, y: 2067, width: 55, height: 42 },
+      // Gate posts sit tight to the inside fence, just off each approach road.
+      { id: 'field-guard-shack-east-road', type: 'field-guard-shack', x: -2780, y: 2070, width: 55, height: 42 },
+      { id: 'field-guard-shack-depot', type: 'field-guard-shack', x: -3225, y: 2855, width: 55, height: 42 },
       { id: 'field-gate-north-return', type: 'field-sandbags', x: -2659, y: 1194, width: 58, height: 25,
         footprint: { width: 58, length: 21 } },
       { id: 'field-gate-south-return', type: 'field-sandbags', x: -2658, y: 1333, width: 58, height: 25,
@@ -203,6 +214,12 @@ registerBattlefield({
       ['field-tools', -3215, 1302, 47, .10], ['field-cargo', -3075, 1196, 36, -.13],
       ['field-cargo', -3183, 1480, 39, .37], ['field-cargo', -2984, 1530, 29, .27],
       { id: 'field-post-crew-tent', type: 'field-canvas-tent', x: -3270, y: 1550, width: 61, height: 86 },
+      // Keep the original large tent beside the service bay.
+      { id: 'service-bay-large-tent', type: 'field-large-tent', x: -3325, y: 2000, width: 110, height: 170 },
+      // Add a matching tent west of the depot tanks with its long axis east-west.
+      { id: 'fuel-depot-large-tent', type: 'field-large-tent', x: -3410, y: 2550, width: 110, height: 170, angle: Math.PI / 2 },
+      // A second tent is placed just south of the first, aligned the same way.
+      { id: 'fuel-depot-large-tent-south', type: 'field-large-tent', x: -3410, y: 2675, width: 110, height: 170, angle: Math.PI / 2 },
       // Motor pool. Leave a full-width aisle ahead of the parked vehicles and keep fuel at the far end.
       { id: 'field-post-pool-tank-1', type: 'light-tank', x: -3078, y: 1785, width: 58, height: 94, angle: -.06,
         footprint: { width: 53, length: 90 } },
@@ -213,6 +230,10 @@ registerBattlefield({
       { id: 'field-post-pool-fuel', type: 'fuel-truck', x: -3246, y: 1780, width: 47, height: 109, angle: .09,
         footprint: { width: 44, length: 102 } },
       ['field-fuel-drums', -3310, 1808, 28, .25],
+      ['field-fuel-drums', -3250, 2460, 28, 0],
+      ['field-fuel-pump', -3145, 2550, 65, 0],
+      ['field-bulk-fuel-tank', -3210, 2500, 115, 0],
+      ['field-bulk-fuel-tank', -3210, 2610, 115, 0],
       ['field-cargo', -3055, 1853, 29, -.17],
       // Starting farm and neighboring properties.
       ['house', 842, 652, 129],
@@ -304,12 +325,14 @@ registerBattlefield({
       [545, 329, 230, 36], [1050, 272, 193, 24], [338, 778, 176, 24], [1015, 1498, 113, 12],
       [1240, 1450, 152, 16], [1807, 1437, 184, 23], [443, 1484, 230, 26], [2290, 1540, 200, 24]],
     surfaces: [
-      { material: 'dirt', handling: 'mud', tint: '#463a2c91', bounds: [-3357, 2570, -2845, 2970],
+      { material: 'dirt', handling: 'mud', tint: '#463a2c91', relocatedY: 1600, bounds: [-3357, 2570, -2845, 2970],
         path: 'M -3341 2785 C -3339 2743 -3316 2720 -3295 2690 Q -3278 2624 -3212 2603 C -3158 2588 -3124 2619 -3078 2618 C -3002 2603 -2918 2621 -2880 2687 Q -2848 2745 -2871 2804 C -2887 2849 -2935 2854 -2963 2894 Q -2997 2941 -3055 2946 C -3115 2954 -3157 2923 -3194 2926 C -3269 2940 -3342 2872 -3341 2785 Z' },
-      { material: 'dirt', handling: 'deep-mud', tint: '#30291fc2', bounds: [-3289, 2635, -2910, 2919],
+      { material: 'dirt', handling: 'deep-mud', tint: '#30291fc2', relocatedY: 1600, bounds: [-3289, 2635, -2910, 2919],
         path: 'M -3277 2776 C -3275 2738 -3257 2690 -3221 2674 Q -3191 2646 -3135 2669 C -3090 2683 -3057 2665 -3013 2675 C -2958 2684 -2927 2723 -2929 2769 Q -2928 2823 -2983 2845 Q -3015 2861 -3034 2892 C -3082 2924 -3122 2883 -3165 2891 Q -3268 2897 -3277 2776 Z' },
-      { material: 'water', tint: '#443526bc', bounds: [-3241, 2665, -2911, 2907],
+      { material: 'water', tint: '#443526bc', relocatedY: 1600, bounds: [-3241, 2665, -2911, 2907],
         path: 'M -3225 2726 Q -3198 2710 -3178 2721 Q -3162 2733 -3169 2742 Q -3196 2744 -3218 2740 Q -3238 2735 -3225 2726 Z M -3150 2838 Q -3119 2819 -3097 2840 Q -3080 2862 -3109 2874 Q -3144 2884 -3164 2872 Q -3184 2853 -3150 2838 Z M -3014 2702 C -2983 2696 -2950 2721 -2948 2741 Q -2951 2757 -2972 2751 Q -2991 2734 -3013 2737 Q -3039 2723 -3014 2702 Z' },
+      { material: 'dirt', handling: 'firm', bounds: [-3300, 2390, -2740, 2740],
+        path: 'M -3290 2400 L -2750 2400 L -2750 2730 L -3290 2730 Z' },
       { material: 'dirt', handling: 'firm', bounds: [-3608, 2185, -3010, 2515],
         path: 'M -3598 2373 Q -3587 2336 -3510 2333 L -3230 2325 Q -3150 2300 -3100 2206 L -3022 2228 Q -3080 2290 -3086 2349 Q -3060 2410 -3114 2475 Q -3350 2511 -3550 2481 Q -3604 2464 -3598 2373 Z' },
       { material: 'dirt', handling: 'firm', bounds: [-2570, 530, -1880, 950],

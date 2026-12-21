@@ -114,7 +114,14 @@ function composeBattlefield(art, map, crossingAngle) {
   const laneClearance = new Path2D(lanes);
   for (const trail of trails) laneClearance.addPath(trail.centerline);
   const yard = new Path2D(map.yard?.path);
-  const surfaces = (map.surfaces ?? []).map(surface => ({ ...surface, outline: new Path2D(surface.path) }));
+  const surfaces = (map.surfaces ?? []).map(surface => {
+    const outline = new Path2D();
+    if (surface.relocatedY) outline.addPath(new Path2D(surface.path), new DOMMatrix().translate(0, surface.relocatedY));
+    else outline.addPath(new Path2D(surface.path));
+    return { ...surface, bounds: surface.relocatedY
+      ? [surface.bounds[0], surface.bounds[1] + surface.relocatedY, surface.bounds[2], surface.bounds[3] + surface.relocatedY]
+      : surface.bounds, outline };
+  });
   const g = document.createElement('canvas').getContext('2d');
   const driveRoutes = [[mainRoad, Math.max(73, roadWidth)], [laneClearance, 35]];
   const patterns = Object.fromEntries([
