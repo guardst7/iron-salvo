@@ -123,8 +123,15 @@ function createExploration(map, battlefield, fleet, pose, resetInput, structureS
     fog = localStorage.getItem(fogPreference) !== 'off';
     requireExploration = localStorage.getItem(explorationPreference) !== 'off';
   } catch { /* Storage may be unavailable. */ }
+  const mobileLayout = matchMedia('(pointer: coarse)').matches || matchMedia('(max-width: 700px)').matches;
+  if (mobileLayout) {
+    fog = false;
+    try { localStorage.setItem(fogPreference, 'off'); } catch { /* Keep the setting for this run. */ }
+  }
   fogInput.checked = fog;
   explorationInput.checked = requireExploration;
+  fogInput.disabled = mobileLayout;
+  if (mobileLayout) fogInput.title = 'Fog of War is disabled on mobile.';
 
   const vehicles = [...fleet.vehicles.values()];
   const allied = vehicle => vehicle.allied;

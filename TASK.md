@@ -1,6 +1,12 @@
 
 # Iron Salvo — Git Publish CLI
 
+## Owner-authorized follow-up — Disable Fog of War on mobile
+
+Automatically disable Fog of War for mobile layouts, save the off preference, and reflect the disabled state in Settings. Desktop keeps the existing user preference.
+
+**PARTIAL.** Browser startup and gameplay verification passed with the existing debug-menu harness. Mobile emulation for the Fog of War setting and desktop preference persistence remain unverified.
+
 ## Owner-authorized follow-up — Collapsible icon menu
 
 Implement the approved two-state mockup. Show Map (folded map and pin), Vehicles (side-view car), Settings (gear), and Fuel (pump with dropdown arrow) as ivory icons on dark olive controls. The right-edge chevron slides the row away and remains available to restore it. Verify both states and existing actions on desktop and emulated portrait and landscape mobile layouts. Visual approval remains with the owner.
