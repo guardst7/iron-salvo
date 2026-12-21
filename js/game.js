@@ -770,17 +770,25 @@ function update(dt) {
     recoveryDialog.close();
   }
   const { prop, mudTraction } = fleet.active;
-  const engineFuel = fleet.active.engineFuel;
   const engineCapacity = fleet.active.profile.fuelTankCapacityGallons;
+  // Older and partially configured vehicle states can lack the fuel fields.
+  // The frame loop must still run so steering and movement stay available.
+  if (!Number.isFinite(fleet.active.engineFuel) || fleet.active.engineFuel < 0) {
+    fleet.active.engineFuel = Math.max(0, engineCapacity || 0);
+  }
+  if (!Number.isFinite(fleet.active.auxiliaryFuel) || fleet.active.auxiliaryFuel < 0) fleet.active.auxiliaryFuel = 0;
+  const currentEngineFuel = fleet.active.engineFuel;
+  const currentEngineCapacity = Number.isFinite(engineCapacity) && engineCapacity > 0 ? engineCapacity : 0;
+  const engineFuel = currentEngineFuel;
   const activeVehicleName = fleet.active.profile.label ?? fleet.active.prop.type.id.replaceAll('-', ' ');
-  if (engineFuel <= 0) tank.speed = 0;
-  const fuelDescription = `${activeVehicleName} · Engine ${engineFuel.toFixed(1)} / ${engineCapacity} gal` +
+  if (currentEngineFuel <= 0) tank.speed = 0;
+  const fuelDescription = `${activeVehicleName} · Engine ${currentEngineFuel.toFixed(1)} / ${currentEngineCapacity} gal` +
     (fleet.active.profile.auxiliaryFuelCapacityGallons > 0 ? ` · Auxiliary ${fleet.active.auxiliaryFuel.toFixed(1)} / ${fleet.active.profile.auxiliaryFuelCapacityGallons} gal` : '');
   if (fuelStatus.textContent !== fuelDescription) fuelStatus.textContent = fuelDescription;
   const auxiliaryCapacity = fleet.active.profile.auxiliaryFuelCapacityGallons;
-  fuelStatus.classList.toggle('low', (engineCapacity > 0 && engineFuel / engineCapacity <= .2) ||
+  fuelStatus.classList.toggle('low', (currentEngineCapacity > 0 && currentEngineFuel / currentEngineCapacity <= .2) ||
     (auxiliaryCapacity > 0 && fleet.active.auxiliaryFuel / auxiliaryCapacity <= .2));
-  fuelStatus.classList.toggle('empty', engineFuel <= 0);
+  fuelStatus.classList.toggle('empty', currentEngineFuel <= 0);
   fuelSelfButton.disabled = auxiliaryCapacity <= 0 || fleet.active.auxiliaryFuel <= 0;
   const transferTargetId = fleet.nearestFuelTarget();
   const transferTarget = transferTargetId ? fleet.vehicles.get(transferTargetId) : null;
@@ -815,7 +823,7 @@ function update(dt) {
   groundHandling = battlefield.handling?.sample(tank, battlefield.water?.revision, prop.footprint, mudTraction) ?? firmHandling;
   if (!riverTraversal?.sunk && !fleet.switching && fleet.active.integrity && fleet.active.engineFuel > 0 && !vehicleRecovery?.winching) driveTank(dt);
   else updateCamera(dt);
-  updateEngineGauge(fleet.active.engineFuel, engineCapacity);
+  updateEngineGauge(fleet.active.engineFuel, currentEngineCapacity);
   updateAuxiliaryGauge(fleet.active.auxiliaryFuel, auxiliaryCapacity);
   fleet.sync();
   advanceShots(dt);

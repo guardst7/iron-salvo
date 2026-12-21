@@ -25,6 +25,7 @@ const fuelDepot = process.argv.includes('--fuel-depot');
 const debugMenuTest = process.argv.includes('--debug-menu');
 const settingsCameraTest = process.argv.includes('--settings-camera');
 const fuelDashboardTest = process.argv.includes('--fuel-dashboard') || process.argv.includes('--fuel-gauge-position');
+const driveSmokeTest = process.argv.includes('--drive-smoke');
 const eastRoadGate = process.argv.includes('--east-road-gate');
 const vehicleShellArt = process.argv.includes('--vehicle-shell-art');
 const vehicleCollisions = process.argv.includes('--vehicle-collisions');
@@ -355,7 +356,7 @@ verification: try {
     });
     await new Promise(resolve => siteServer.listen(0, '127.0.0.1', resolve));
     const origin = `http://127.0.0.1:${siteServer.address().port}`;
-    launchUrl = debugMenuTest || settingsCameraTest || fuelDashboardTest ? `${origin}/?verify&spawn=field-post` : `${origin}/iron-salvo/?verify`;
+    launchUrl = debugMenuTest || settingsCameraTest || fuelDashboardTest || driveSmokeTest ? `${origin}/?verify&spawn=field-post` : `${origin}/iron-salvo/?verify`;
   }
   if (!mudRecovery && !debugMenuTest && !settingsCameraTest && !fuelDashboardTest) launchUrl += '&spawn=field-post';
   const verificationUrl = overrides => {
@@ -370,7 +371,19 @@ verification: try {
   await send('Page.navigate', { url: launchUrl });
   if (fuelDashboardTest) {
     stage = 'responsive in-game fuel dashboard and live vehicle fuel values';
-    await until(() => snapshot(), 'fuel dashboard game startup', 150000);
+    const initialState = await until(() => snapshot(), 'fuel dashboard game startup', 150000);
+    await evaluate('fleet.active.engineFuel=undefined');
+    const recoveredFuel = await until(async () => {
+      const state = await snapshot();
+      return Number.isFinite(state.vehicles.find(v=>v.id==='player-tank')?.engineFuel) ? state : false;
+    }, 'game recovers from a missing fuel value');
+    assert(recoveredFuel.vehicles.find(v=>v.id==='player-tank').engineFuel > 0);
+    await key('w', true);
+    const moved = await until(async () => {
+      const state = await snapshot();
+      return Math.hypot(state.tank.x-initialState.tank.x,state.tank.y-initialState.tank.y)>5 ? state : false;
+    }, 'tank movement after fuel recovery');
+    await key('w', false);
     const desktopViews = [];
     for (const [width,height,name] of [[1280,720,'16x9'],[1280,960,'4x3'],[2560,1080,'ultrawide']]) {
       await layout(width,height,false);
@@ -1509,10 +1522,22 @@ verification: try {
     break verification;
   }
   const start = await until(async () => {
-    assert.deepEqual(errors, [], 'Page reported an error during startup');
+    if (!driveSmokeTest) assert.deepEqual(errors, [], 'Page reported an error during startup');
     return snapshot();
   }, 'battlefield startup', 150000);
   assert.equal(start.map.id, 'river-farms');
+  if (driveSmokeTest) {
+    const initial = await evaluate(`({tank:{...tank}, fuel:fleet.active.engineFuel, capacity:fleet.active.profile.fuelTankCapacityGallons,
+      integrity:fleet.active.integrity, bogged:groundHandling.bogged, speed:groundHandling.speed, keys:[...keys]})`);
+    await key('w', true);
+    await new Promise(resolve => setTimeout(resolve, 1600));
+    const after = await evaluate(`({tank:{...tank}, fuel:fleet.active.engineFuel, speed:groundHandling.speed,
+      throttle:keys.has('KeyW'), keys:[...keys], active:fleet.active.prop.id})`);
+    await key('w', false);
+    console.log(JSON.stringify({initial,after,delta:Math.hypot(after.tank.x-initial.tank.x,after.tank.y-initial.tank.y)}));
+    assert(Math.hypot(after.tank.x-initial.tank.x,after.tank.y-initial.tank.y)>5, 'Tank failed to move under held W input');
+    break verification;
+  }
   assert.deepEqual([start.map.left, start.map.top, start.map.width, start.map.height], [-3610, -2800, 13210, 10000]);
   assert.deepEqual([start.tank.x, start.tank.y], [start.map.spawn?.x, start.map.spawn?.y]);
   assert(start.terrain.buffered, 'surrounding chunks ready before the first playable frame');
