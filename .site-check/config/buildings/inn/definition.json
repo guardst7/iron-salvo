@@ -1,0 +1,38 @@
+{
+  "id": "inn",
+  "asset": "inn",
+  "building": true,
+  "rotates": false,
+  "footprints": [
+    [
+      0.04,
+      0.085,
+      0.745,
+      0.79
+    ],
+    [
+      0.745,
+      0.4,
+      0.97,
+      0.79
+    ],
+    [
+      0.2,
+      0.72,
+      0.55,
+      0.94
+    ]
+  ],
+  "damageProfile": "inn",
+  "damage": {
+    "id": "inn",
+    "art": {
+      "impact": "clay-roof-impact",
+      "shellImpact": "clay-roof-shell",
+      "ruin": "clay-roof-rubble-heavy",
+      "flame": "barn-flame",
+      "smoke": "barn-smoke"
+    },
+    "fitRuin": true
+  }
+}

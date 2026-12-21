@@ -1,0 +1,70 @@
+{
+  "sequence": [
+    "u",
+    "i",
+    "o"
+  ],
+  "options": [
+    {
+      "value": "",
+      "label": "Choose a spawn point"
+    },
+    {
+      "value": "field-post",
+      "label": "Field Repair Post"
+    },
+    {
+      "value": "fuel-depot",
+      "label": "Fuel Depot"
+    },
+    {
+      "value": "mud-recovery",
+      "label": "Mud Proving Ground"
+    }
+  ],
+  "selections": [
+    {
+      "id": "field-post",
+      "tank": {
+        "x": -2905,
+        "y": 1260
+      },
+      "url": {
+        "path": "/",
+        "spawn": "field-post"
+      }
+    },
+    {
+      "id": "fuel-depot",
+      "tank": {
+        "x": -3040,
+        "y": 2550
+      },
+      "url": {
+        "path": "/",
+        "spawn": "fuel-depot"
+      }
+    },
+    {
+      "id": "mud-recovery",
+      "tank": {
+        "x": -3460,
+        "y": 4380
+      },
+      "url": {
+        "path": "/",
+        "spawn": "mud-recovery"
+      }
+    }
+  ],
+  "packagedSelection": {
+    "tank": {
+      "x": -3040,
+      "y": 2550
+    },
+    "url": {
+      "path": "/iron-salvo/",
+      "spawn": "fuel-depot"
+    }
+  }
+}

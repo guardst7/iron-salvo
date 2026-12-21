@@ -1,0 +1,26 @@
+{
+  "id": "privy",
+  "asset": "privy",
+  "building": true,
+  "rotates": false,
+  "footprints": [
+    [
+      0.075,
+      0.095,
+      0.91,
+      0.85
+    ]
+  ],
+  "damageProfile": "privy",
+  "damage": {
+    "id": "privy",
+    "art": {
+      "impact": "wood-roof-impact",
+      "shellImpact": "wood-roof-shell",
+      "ruin": "wood-roof-rubble-light",
+      "flame": "barn-flame",
+      "smoke": "barn-smoke"
+    },
+    "fitRuin": true
+  }
+}

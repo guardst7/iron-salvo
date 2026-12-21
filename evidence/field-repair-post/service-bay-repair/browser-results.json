@@ -1,0 +1,46 @@
+{
+  "jeep": {
+    "damage": {
+      "id": "field-post-medical-jeep",
+      "integrity": 53,
+      "max": 65,
+      "marks": 1,
+      "glass": [],
+      "fire": null
+    },
+    "offer": {
+      "label": "Repair vehicle",
+      "key": "R",
+      "disabled": false,
+      "inside": true
+    },
+    "restored": {
+      "integrity": 65,
+      "max": 65,
+      "marks": 0,
+      "glass": []
+    }
+  },
+  "lightTank": {
+    "damage": {
+      "id": "field-post-service-tank",
+      "integrity": 114,
+      "max": 118,
+      "marks": 1,
+      "glass": [],
+      "fire": null
+    },
+    "interrupted": {
+      "integrity": 114,
+      "service": null,
+      "servicing": false
+    },
+    "restored": {
+      "integrity": 118,
+      "max": 118,
+      "marks": 0,
+      "glass": []
+    }
+  },
+  "runtimeErrors": []
+}

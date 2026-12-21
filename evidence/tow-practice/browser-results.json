@@ -15,21 +15,21 @@
     }
   ],
   "driveDistances": [
-    50.3907084425,
-    39.3907084425,
-    28.3907084425
+    47.85231562905119,
+    36.85231562905119,
+    25.85231562905119
   ],
   "approachesClear": true,
   "noVehicleRepositioning": true,
-  "winchCableUnits": 157.71233912000116,
+  "winchCableUnits": 147.89319980600112,
   "blockedTravel": [
-    33.43219999999701,
-    33.43219999999701
+    32.86440000000084,
+    32.86440000000084
   ],
   "rearBarSpanAtStop": 26,
   "winchTravel": [
-    131.71233912000116,
-    131.71233912000116
+    124.15759980600114,
+    124.15759980600114
   ],
   "winchingRigStayedParked": true,
   "autoAttached": true,

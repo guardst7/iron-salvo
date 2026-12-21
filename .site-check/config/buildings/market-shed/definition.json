@@ -1,0 +1,27 @@
+{
+  "id": "market-shed",
+  "asset": "market-shed",
+  "building": true,
+  "rotates": false,
+  "footprints": [
+    [
+      0.045,
+      0.105,
+      0.955,
+      0.88
+    ]
+  ],
+  "damageProfile": "market-shed",
+  "damage": {
+    "id": "market-shed",
+    "art": {
+      "impact": "clay-roof-impact",
+      "shellImpact": "clay-roof-shell",
+      "ruin": "clay-roof-rubble-light",
+      "flame": "barn-flame",
+      "smoke": "barn-smoke"
+    },
+    "tint": "saturate(.65) brightness(1.08)",
+    "fitRuin": true
+  }
+}

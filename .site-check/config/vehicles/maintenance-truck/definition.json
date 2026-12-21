@@ -1,0 +1,18 @@
+{
+  "id": "maintenance-truck",
+  "label": "Army maintenance truck",
+  "asset": "maintenance-truck",
+  "building": false,
+  "rotates": true,
+  "mudClass": "truck",
+  "track": false,
+  "armed": false,
+  "glass": [
+    [
+      0.48,
+      0.165,
+      0.43,
+      0.025
+    ]
+  ]
+}

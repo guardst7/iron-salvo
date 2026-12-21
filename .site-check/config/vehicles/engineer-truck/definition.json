@@ -1,0 +1,10 @@
+{
+  "id": "engineer-truck",
+  "label": "Army engineer truck",
+  "asset": "engineer-truck",
+  "building": false,
+  "rotates": true,
+  "mudClass": "truck",
+  "track": false,
+  "armed": false
+}

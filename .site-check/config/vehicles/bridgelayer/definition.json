@@ -1,0 +1,21 @@
+{
+  "id": "bridgelayer",
+  "label": "Scissors Bridgelayer",
+  "asset": "bridgelayer",
+  "emptyAsset": "bridgelayer-empty",
+  "building": false,
+  "rotates": true,
+  "mudClass": "tracked",
+  "track": true,
+  "armed": false,
+  "hullGeometry": {
+    "width": 64,
+    "height": 131,
+    "pivotX": 0.5,
+    "pivotY": 0.5
+  },
+  "collisionFootprint": {
+    "width": 62,
+    "length": 127
+  }
+}

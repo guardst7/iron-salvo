@@ -40,6 +40,7 @@ The renderer prepares the visible area and an off-screen buffer that covers came
 | [World simulation](docs/WORLD-SIMULATION.md) | Source-reviewed simulation and state architecture for world-first mechanics. |
 | [Map objects](docs/MAP-OBJECTS.md) | Shared object design and phases for River Farms visual parity, solid contact, and later damage. |
 | [Terrain and traversal](docs/TERRAIN.md) | Tank contact, roads, surface behavior, water and tracks/crops. |
+| [Fuel guide](docs/FUEL-GUIDE.md) | Which vehicle to control for self-refueling, field transfers, depot service, and quick tank draining. |
 | [Destruction](docs/DESTRUCTION.md) | Cause-specific damage states, collision changes and fire. |
 | [Proving ground](docs/PROVING-GROUND.md) | Proposed enemy-free interaction stations and evidence gates. |
 | [Gameplay and mechanics](docs/GAMEPLAY.md) | Established mechanics, candidate rules and design questions. |

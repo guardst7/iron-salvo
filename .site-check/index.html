@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="application-name" content="Iron Salvo">
+  <meta name="theme-color" content="#182018">
+  <meta name="iron-salvo-release" content="local-check">
+  <link rel="icon" href="assets/pwa/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/pwa/icon-180.png">
+  <link rel="manifest" href="assets/pwa/manifest.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
+  <title>Iron Salvo</title>
+</head>
+<body>
+  <canvas id="field" aria-label="Scrolling battlefield"></canvas>
+  <header class="hud">
+    <h1>Iron Salvo</h1>
+    <div class="hud-tools">
+      <div class="field-tools" hidden>
+        <button type="button" data-open-map>Map</button>
+        <button type="button" data-open-roster>Vehicles</button>
+        <button type="button" data-open-settings>Settings</button>
+        <details class="fuel-menu">
+          <summary>Fuel</summary>
+          <div class="fuel-menu-options" aria-label="Fuel actions">
+            <p class="fuel-menu-hint">Transfers draw from the current vehicle’s auxiliary tank.</p>
+            <p class="fuel-transfer-status" data-fuel-transfer-status aria-live="polite" hidden></p>
+            <progress class="fuel-transfer-progress" data-fuel-transfer-progress max="1" value="0" aria-label="Fuel transfer progress" hidden></progress>
+            <button type="button" data-fuel-self>Self refuel</button>
+            <button type="button" data-fuel-transfer>Transfer to engine tank</button>
+            <button type="button" data-fuel-transfer-aux>Transfer to auxiliary tank</button>
+            <button type="button" data-fuel-depot>Depot engine fuel</button>
+            <button type="button" data-fuel-depot-aux>Depot auxiliary fuel</button>
+            <button type="button" class="fuel-dump" data-fuel-dump>Dump engine fuel</button>
+            <button type="button" class="fuel-dump" data-fuel-dump-aux>Dump auxiliary fuel</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+  <aside class="app-panel" aria-label="App installation and updates" hidden>
+    <button type="button" data-install-app>Install help</button>
+    <button type="button" data-update-app hidden>Update and restart</button>
+    <span role="status" data-app-status></span>
+    <span role="status" data-install-help hidden></span>
+  </aside>
+  <div class="stick" id="drive" aria-label="Drive and steer" role="group"><span></span><small>Drive</small></div>
+  <div class="stick" id="aim" aria-label="Aim or tap center to fire" role="group"><span></span><small>Aim · tap to fire</small></div>
+  <footer class="controls">WASD / arrows to drive <span data-armament-keys>· Mouse to aim · Click to fire · G deploy / retrieve bridge</span></footer>
+  <div class="vehicle-action" hidden>
+    <button type="button" data-bridge-action hidden></button>
+    <button type="button" data-switch-vehicle></button>
+    <button type="button" data-repair-vehicle hidden></button>
+    <button type="button" data-cancel-transfer hidden>Cancel switch</button>
+    <span role="status" data-switch-status hidden></span>
+  </div>
+  <div class="tow-actions" aria-label="Vehicle recovery" hidden>
+    <button type="button" data-tow-coupling></button>
+    <button type="button" data-tow-service></button>
+    <p role="status" data-tow-status></p>
+  </div>
+  <p id="status" role="status">Loading battlefield…</p>
+  <p id="fuel-status" class="visually-hidden" aria-live="polite"></p>
+  <template id="fuel-dial">
+    <svg class="fuel-dial" viewBox="0 0 64 34" aria-hidden="true">
+      <path class="fuel-track" d="M6 30a26 26 0 0 1 52 0"/>
+      <path class="fuel-level" d="M6 30a26 26 0 0 1 52 0" pathLength="1" stroke-dasharray="1 1"/>
+      <path class="fuel-ticks" d="M11 30h4m2.15-14.85 2.83 2.83M32 9v5m14.85 1.15-2.83 2.83M53 30h-4"/>
+      <path data-fuel-needle d="M29.5 30 31 7h2l1.5 23Z"/>
+      <circle class="fuel-hub" cx="32" cy="30" r="3"/>
+    </svg>
+  </template>
+  <section id="fuel-dashboard" class="fuel-dashboard" aria-label="Vehicle fuel gauges">
+    <div class="fuel-gauge" data-fuel-gauge="engine" role="img" aria-label="Engine fuel">
+      <span class="fuel-gauge-label">ENG</span>
+    </div>
+    <div class="fuel-gauge" data-fuel-gauge="auxiliary" role="img" aria-label="Auxiliary fuel">
+      <svg class="fuel-absent" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 21h12M5 21V4h9v17M5 10h9m0 2h2c3 0 0 6 3 6 1 0 2-1 2-2V8l-4-4"/>
+        <path class="fuel-slash" d="M2 22 22 2"/>
+      </svg>
+      <span class="fuel-gauge-label">AUX</span>
+    </div>
+  </section>
+  <dialog class="field-dialog" id="field-map" aria-labelledby="field-map-title">
+    <header>
+      <h2 id="field-map-title">River Farms</h2>
+      <div class="field-dialog-actions">
+        <button type="button" data-map-scale>Full map</button>
+        <form method="dialog"><button data-map-close autofocus>Close</button></form>
+      </div>
+    </header>
+    <canvas id="tactical-map" aria-label="North-up tactical map of River Farms"></canvas>
+    <p class="map-vehicle" data-map-vehicle hidden></p>
+    <p class="map-key"><span class="map-current">You</span><span class="map-allied">Allied</span><span class="map-civilian">Civilian</span><span class="map-last">Last seen</span></p>
+    <button type="button" data-map-transfer hidden>View transfer</button>
+    <details class="map-contacts">
+      <summary>Vehicle contacts <span data-map-count></span></summary>
+      <ul data-map-contacts></ul>
+    </details>
+  </dialog>
+  <dialog class="field-dialog" id="vehicle-roster" aria-labelledby="vehicle-roster-title">
+    <header><h2 id="vehicle-roster-title">Switch Vehicle</h2><form method="dialog"><button autofocus>Close</button></form></header>
+    <div class="roster-layout">
+      <div class="roster-list" role="group" aria-label="Discovered Allied vehicles" data-roster-list></div>
+      <section class="roster-selection" aria-label="Selected vehicle">
+        <div class="roster-identity">
+          <div><h3 data-roster-name>Select a vehicle</h3><p data-roster-location></p></div>
+          <canvas role="img" data-roster-sprite hidden></canvas>
+        </div>
+        <button type="button" class="roster-preview" data-roster-preview hidden>
+          <canvas role="img" data-roster-map></canvas>
+          <span>Open full map</span>
+        </button>
+        <p data-roster-status></p>
+        <button type="button" data-confirm-transfer disabled>Switch vehicle</button>
+        <button type="button" data-roster-locate hidden>Show on battlefield</button>
+      </section>
+    </div>
+  </dialog>
+  <dialog class="field-dialog" id="field-settings" aria-labelledby="field-settings-title">
+    <header><h2 id="field-settings-title">Settings</h2><form method="dialog"><button autofocus>Close</button></form></header>
+    <div class="camera">
+      <label for="camera">Camera</label>
+      <select id="camera">
+        <option value="north">North-up</option>
+        <option value="hull">Hull-heading-up</option>
+      </select>
+    </div>
+    <label class="fog-option"><input type="checkbox" data-require-exploration checked> Require Exploration</label>
+    <p>Hide ground outside areas your Allied vehicles and structures have seen.</p>
+    <label class="fog-option"><input type="checkbox" data-fog checked> Fog of War</label>
+    <p>Outside Allied sight, show the world as it was last seen.</p>
+  </dialog>
+  <dialog class="field-dialog debug-menu" data-debug-menu aria-labelledby="debug-menu-title">
+    <header><h2 id="debug-menu-title">Developer Debug Menu</h2><button type="button" data-debug-close autofocus>Close</button></header>
+    <div class="debug-menu-items" data-debug-menu-items></div>
+    <p class="debug-menu-status" role="status" data-debug-status></p>
+  </dialog>
+  <dialog id="vehicle-recovery" aria-labelledby="vehicle-lost-title">
+    <h2 id="vehicle-lost-title">Vehicle sunk</h2>
+    <p data-recovery-message>Recover to the bank where you entered the river or start a new run.</p>
+    <div class="recovery-actions">
+      <button type="button" data-recover-vehicle autofocus>Recover vehicle</button>
+      <button type="button" data-open-roster-recovery hidden>Switch Vehicle</button>
+      <button type="button" data-restart-game>Restart game</button>
+    </div>
+  </dialog>
+  <script src="assets/pwa/app.js" defer></script>
+  <script src="js/configuration-loader.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="maps/catalog.js" defer></script>
+  <script src="maps/river-farms.js" defer></script>
+  <script src="js/map-objects.js" defer></script>
+  <script src="js/river-traversal.js" defer></script>
+  <script src="js/bridge-damage.js" defer></script>
+  <script src="js/terrain-handling.js" defer></script>
+  <script src="js/battlefield.js" defer></script>
+  <script src="js/terrain-chunks.js" defer></script>
+  <script src="js/solid-contact.js" defer></script>
+  <script src="js/vehicle-dynamics.js" defer></script>
+  <script src="js/object-damage.js" defer></script>
+  <script src="js/tractor-interaction.js" defer></script>
+  <script src="js/vehicle-fleet.js" defer></script>
+  <script src="js/vehicle-roster.js" defer></script>
+  <script src="js/vehicle-recovery.js" defer></script>
+  <script src="js/exploration.js" defer></script>
+  <script src="js/entity-configuration.js" defer></script>
+  <script src="js/game.js" defer></script>
+</body>
+</html>

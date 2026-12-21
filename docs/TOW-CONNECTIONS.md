@@ -4,7 +4,7 @@ A tow bar connects a recovery vehicle's rear hitch to a parked vehicle. Both end
 
 ## Trains and safety
 
-Three practice rigs are parked in a line on the dirt pad just outside the south gate in River Farms. In **Vehicles**, switch to **Practice Rig 2 (light)** and press **T** to attach Rig 3 behind it. Switch to **Practice Rig 1 (heavy)** and press **T** to attach Rig 2. Drive Rig 1 to move the entire train.
+Three practice rigs are parked in a line on the dirt pad outside the extended south wall, southwest of its gate in River Farms. In **Vehicles**, switch to **Practice Rig 2 (light)** and press **T** to attach Rig 3 behind it. Switch to **Practice Rig 1 (heavy)** and press **T** to attach Rig 2. Drive Rig 1 to move the entire train.
 
 - A recovery rig has one outgoing bar. Each load can have one incoming bar. A rig can have both, so one rig can pull another rig that already has a load. Approach the front of that rig so its rear bar stays connected. Reject loops and duplicate claims.
 - Press **T** in a stopped lead rig to detach its first link. Downstream links stay attached. You can then operate the new lead rig.

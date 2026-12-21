@@ -1,0 +1,47 @@
+{
+  "closed": {
+    "gate": "field-east-road-arm",
+    "crossings": [
+      "field-east-road-arm",
+      "field-east-road-arm",
+      "field-east-road-arm"
+    ],
+    "north": "field-wall-2-0-1",
+    "south": "field-wall-1-2-3",
+    "shacks": [
+      {
+        "id": "field-guard-shack-east-road",
+        "x": -2780,
+        "y": 2070
+      },
+      {
+        "id": "field-guard-shack-depot",
+        "x": -3225,
+        "y": 2855
+      }
+    ],
+    "checkpointGates": [
+      "field-checkpoint-arm",
+      "field-motor-pool-arm",
+      "field-east-road-arm"
+    ]
+  },
+  "exited": {
+    "x": -2483.80740869,
+    "y": 2240,
+    "heading": 1.5707963267948966,
+    "turret": 0,
+    "speed": 163.49999999999997
+  },
+  "raised": {
+    "height": 1,
+    "blocking": false
+  },
+  "returned": {
+    "x": -2784.1671592497346,
+    "y": 2240,
+    "heading": 1.5707963267948966,
+    "turret": 0,
+    "speed": -77.35
+  }
+}

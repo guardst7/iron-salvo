@@ -235,17 +235,31 @@ export async function verifyLoadedTow({ evaluate, snapshot, until, layout, send,
   await action('t');
   assert.equal((await snapshot()).vehicleRecovery.attached, null);
 
-  // Re-stage the same vehicles for the separate clearance measurement on the bay centerline.
+  // Cross the relocated outer wall at the clear fuel-depot approach, then stage for the service-bay check.
+  const gateX = -3040;
+  await evaluate(`fleet.moveParkedVehicle(fleet.vehicles.get('${tankId}'), { x:${gateX}, y:3115, heading:0 })`);
+  await relocateActive(gateX, 2995);
+  await attach(tankId, 'attach south of the relocated perimeter gate');
+  await key('w', true);
+  let crossing;
+  try {
+    crossing = await wait(data => data.tank.y < 2787 && load(data).y > 2900,
+      'rig crosses the new south wall while the load remains outside');
+    assert.equal(crossing.checkpointGates[gateId].blocking, false);
+    await screenshot('loaded-gate');
+    await wait(data => load(data).y < 2850, 'loaded tank clears the new south wall');
+  } finally { await key('w', false); }
+  await waitStopped();
+  await action('t');
+
+  // Re-stage the vehicles for a separate clearance measurement on the bay centerline.
   await evaluate(`fleet.moveParkedVehicle(fleet.vehicles.get('${tankId}'), { x:${bayX}, y:2390, heading:0 })`);
   await relocateActive(bayX, 2260);
   await attach(tankId, 'attach on the service centerline');
   await key('w', true);
-  let crossing;
+  let serviceApproach;
   try {
-    crossing = await wait(data => data.tank.y < 1987 && load(data).y > 2100, 'rig past the gate while the tank still occupies it');
-    assert.equal(crossing.checkpointGates[gateId].blocking, false);
-    assert(load(attached).y - load(crossing).y > 200);
-    await screenshot('loaded-gate');
+    serviceApproach = await wait(data => data.tank.y < 1987 && load(data).y > 2100, 'rig tows tank into the service bay');
     await wait(data => load(data).y <= 2007, 'tank enters the service bay');
   } finally { await key('w', false); }
   const atBay = await waitStopped();

@@ -326,12 +326,27 @@ function createVehicleRecovery({ fleet, pose, bay, contact, bounds }) {
       messageTime = 0;
       return true;
     }
+    if (canRepairActive()) {
+      service = { target: fleet.active, remaining: recoveryServiceSeconds, self: true };
+      fleet.active.inRecoveryService = true;
+      pose.speed = 0;
+      messageTime = 0;
+      return true;
+    }
     if (service && !service.remaining && service.target !== fleet.active && distance(pose, service.target.prop) <= serviceReach) {
       if (fleet.boardServiced(service.target)) return true;
       report('Move to a clear side of the repaired vehicle.');
     }
     return false;
   }
+
+  function activeRepairCandidate() {
+    const vehicle = fleet.active;
+    return Boolean(!winch && !activeTow() && !fleet.switching && !service?.remaining &&
+      vehicle?.integrity > 0 && vehicle.integrity < vehicle.profile.integrity && vehicle.fire === null && insideBay(vehicle));
+  }
+
+  function canRepairActive() { return activeRepairCandidate() && stopped(); }
 
   function update(dt) {
     messageTime = Math.max(0, messageTime - dt);
@@ -348,10 +363,22 @@ function createVehicleRecovery({ fleet, pose, bay, contact, bounds }) {
     }
     if (winch) updateWinch(dt);
     if (service?.remaining > 0) {
-      service.remaining = Math.max(0, service.remaining - dt);
-      if (!service.remaining) fleet.restoreRecoveredVehicle(service.target);
+      if (service.self && (!stopped() || !insideBay(service.target) || service.target.fire !== null)) {
+        service.target.inRecoveryService = false;
+        service = null;
+        report('Repair interrupted. Stay stopped inside the service bay.');
+      } else {
+        service.remaining = Math.max(0, service.remaining - dt);
+        if (!service.remaining) {
+          fleet.restoreRecoveredVehicle(service.target);
+          if (service.self) {
+            service = null;
+            report('Vehicle repaired.');
+          }
+        }
+      }
     }
-    if (service?.target === fleet.active) service = null;
+    if (service?.target === fleet.active && !service.self) service = null;
   }
 
   function updatePanel() {
@@ -360,18 +387,24 @@ function createVehicleRecovery({ fleet, pose, bay, contact, bounds }) {
     const nearby = rig && !tow && !winch ? nearbyVehicles() : [];
     const canBoard = !winch && service && !service.remaining && service.target !== fleet.active &&
       distance(pose, service.target.prop) <= serviceReach;
+    const repairCandidate = activeRepairCandidate();
+    const canRepair = canRepairActive();
     couplingButton.hidden = !rig || (!tow && !winch && !nearby?.length);
     couplingButton.disabled = !stopped();
     const coupling = tow ? 'Detach tow bar' : winch ? 'Release winch' :
       nearby?.some(target => nearEndDistance(rigRear(pose), target) <= towBarLength + .01) ? 'Attach tow bar' : 'Winch in';
     if (couplingButton.textContent !== coupling) couplingButton.textContent = coupling;
-    serviceButton.hidden = !tow && !canBoard;
-    serviceButton.disabled = !stopped() || Boolean(tow && (!insideBay(tow.target) || connections.outgoing(tow.target.prop.id))) || fleet.switching;
-    const action = tow ? 'Drop off for repair' : 'Board repaired vehicle';
+    serviceButton.hidden = !tow && !canBoard && !repairCandidate && !(service?.self && service.remaining);
+    serviceButton.disabled = !stopped() || Boolean(service?.self ||
+      (tow && (!insideBay(tow.target) || connections.outgoing(tow.target.prop.id)))) || fleet.switching;
+    const action = tow ? 'Drop off for repair' : repairCandidate || service?.self ? 'Repair vehicle' : 'Board repaired vehicle';
     if (serviceButton.textContent !== action) serviceButton.textContent = action;
+    serviceButton.dataset.key = repairCandidate || service?.self ? 'R' : 'Y';
     const text = winch ? 'Winching in. Press T or tap Release winch to stop.' : messageTime ? message : service?.remaining > 0 ?
       `Repairing vehicle · ${Math.ceil(service.remaining)}s` :
-      canBoard ? 'Vehicle repaired.' : tow ? `${activeChain().length > 1 ? 'Tow train' : 'Load'} to service bay · ${location(bay, tow.target.prop)}` : '';
+      canBoard ? 'Vehicle repaired.' : repairCandidate && !canRepair ? 'Stop inside the service bay to repair.' :
+      canRepair ? 'Stopped inside service bay · Repair vehicle' :
+      tow ? `${activeChain().length > 1 ? 'Tow train' : 'Load'} to service bay · ${location(bay, tow.target.prop)}` : '';
     status.hidden = !text;
     if (status.textContent !== text) status.textContent = text;
     panel.hidden = !text && couplingButton.hidden && serviceButton.hidden;
@@ -443,7 +476,7 @@ function createVehicleRecovery({ fleet, pose, bay, contact, bounds }) {
     return Math.max(Math.abs(wrap(pull - pose.heading)), Math.abs(wrap(pull - outward)));
   }
 
-  return { couplingAction, serviceAction, update, updatePanel, moveLoaded, steerLoaded, straightenLoaded, report, draw, drawTowLine, holdsGate,
+  return { couplingAction, serviceAction, canRepairActive, update, updatePanel, moveLoaded, steerLoaded, straightenLoaded, report, draw, drawTowLine, holdsGate,
     get load() { return activeTow()?.target; },
     get loads() {
       if (winch) return [winch.target.prop, ...connections.chain(winch.target.prop.id).map(link => link.target.prop)];

@@ -9,7 +9,7 @@ export async function verifyMudRecovery({ evaluate, snapshot, until, key, screen
     const state = await snapshot();
     return state && predicate(state) && state;
   }, label, 25000);
-  const initial = await wait(state => find(state, tankId).occupied && state.tank.x === -3460 && state.tank.y === 2770,
+  const initial = await wait(state => find(state, tankId).occupied && state.tank.x === -3460 && state.tank.y === 4380,
     'temporary spawn by the mud hole');
   const staged = await evaluate(`['player-tank', 'mud-practice-truck', 'mud-practice-recovery-rig', 'mud-practice-wrecker'].map(id => {
     const { prop, mudTraction } = fleet.vehicles.get(id);
@@ -26,7 +26,7 @@ export async function verifyMudRecovery({ evaluate, snapshot, until, key, screen
     'mud-practice-wrecker', 'field-post-duty-jeep', 'starting-farm-sedan', 'starting-farm-tractor',
   ].map(id => {
     const { prop, mudTraction, movement } = fleet.vehicles.get(id);
-    const deep = battlefield.handling.sample({ x:-3125, y:2770, heading:Math.PI/2 },
+    const deep = battlefield.handling.sample({ x:-3125, y:4370, heading:Math.PI/2 },
       battlefield.water.revision, prop.footprint, mudTraction);
     return [id, { deepSamples: deep.bogSamples, bogged: deep.bogged, bogAt: mudTraction.bogSamples ?? null,
       forwardSpeed: deep.bogged ? 0 : movement.forward * deep.speed }];

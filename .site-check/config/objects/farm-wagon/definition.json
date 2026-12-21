@@ -1,0 +1,21 @@
+{
+  "id": "farm-wagon",
+  "asset": "farm-wagon",
+  "building": false,
+  "rotates": true,
+  "baseWidth": 39,
+  "tipped": {
+    "width": 25,
+    "length": 50
+  },
+  "wreck": {
+    "width": 24,
+    "length": 44
+  },
+  "art": {
+    "tipped": "farm-wagon-tipped",
+    "wreck": "farm-wagon-wreck",
+    "flame": "barn-flame",
+    "smoke": "barn-smoke"
+  }
+}

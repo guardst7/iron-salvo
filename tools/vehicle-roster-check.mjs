@@ -333,17 +333,20 @@ export async function verifyVehicleRoster({ evaluate, snapshot, until, camera, l
     await until(async () => (await snapshot()).checkpointGates[id].height === 0, `${id} closes after boarding`);
     return { id, approaching: approaching.vehicleCrew, crossing: crossing.vehicleCrew };
   }
+  await evaluate(`fleet.moveParkedVehicle(fleet.vehicles.get('${spare}'), {x:-3040,y:2760,heading:0})`);
   const gates = [
     await verifyGate({ id: 'field-checkpoint-arm', destination: 'field-post-recovery-rig',
       source: { x: -2102, y: 1260, heading: -Math.PI / 2 }, axis: 'x', boundary: -2659, aperture: [1199, 1328], direction: -1 }),
     await verifyGate({ id: 'field-motor-pool-arm', destination: spare,
-      source: { x: -3158, y: 2240, heading: 0 }, axis: 'y', boundary: 2100, aperture: [-3260, -3055], direction: -1 }),
+      source: { x: -3040, y: 3040, heading: 0 }, axis: 'y', boundary: 2900, aperture: [-3143, -2938], direction: -1 }),
   ];
 
   await open(click);
   await choose(click, medicalJeep);
   await start(click);
   const inMedicalJeep = await waitForVehicle(medicalJeep);
+  const parkedSpare = vehicle(initial, spare);
+  await evaluate(`fleet.moveParkedVehicle(fleet.vehicles.get('${spare}'), {x:${parkedSpare.x},y:${parkedSpare.y},heading:${parkedSpare.heading}})`);
   samePose(vehicle(initial, medicalJeep), active(inMedicalJeep));
   let medicalJeepDriven;
   await key('w', true);

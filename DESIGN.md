@@ -91,6 +91,19 @@ Starting River Farms provides two independently driveable building-repair trucks
 
 The Field Repair Post has a temporary sandbag perimeter. The main entrance and the motor-pool exit in the south wall each have a guard shack and an automatic barrier that opens for vehicles and the driver on foot. Leave clear room within the wall for future expansion.
 
+**Owner-authorized map update:** The south perimeter was extended to enclose the fuel depot and its firm-ground approach. The automatic south gate now aligns with the depot bay access, while the practice recovery rigs remain outside the extended wall.
+
+**Owner-authorized map update:** An automatic east-road gate now opens the perimeter where the east-west dirt road crosses the east wall. The wall remains continuous on both sides of that road opening.
+
+**Owner-authorized map update:** Guard shacks sit close to the inside face of the east-road and south depot fences beside their gates, outside the vehicle lanes. The original north-gate shack remains unchanged.
+
+**Owner-authorized map update:** A large plain dark-olive canvas tent sits beside the recovery service bay. It uses the medical tent's fabric color and top-down style without the cross or medical markings, and leaves the service approach clear.
+
+**Owner-authorized map update:** Two matching large tents occupy the west side of the fuel depot, with their long axes east-west. Both retain open clearance from the perimeter fence, fuel tanks, and vehicle route.
+
+**Owner-authorized design clarification:** The requirement for true overhead artwork does not lock buildings to north-up placement. Valid top-down building sprites may be rotated on the map; remove validator restrictions that impose a fixed building orientation.
+
+
 Tow bars belong to the vehicles in the run. A parked tow stays connected when the player switches vehicles. Recovery rigs can form a train with one incoming and one outgoing bar per vehicle. The driver operates the lead rig, and the train cannot form a loop. Either recovery rig can winch the front of a parked train within cable reach and automatically attach its tow bar at close range. An obstruction stops the pull and preserves the existing links. [World-owned tow connections](docs/TOW-CONNECTIONS.md)
 
 ### On-foot crew and timed charges
@@ -100,6 +113,10 @@ The driver should be able to leave a vehicle voluntarily and plant a timed charg
 Leaving the vehicle should be a risky choice. A soldier on foot is highly vulnerable to shell impacts, small-arms fire, and being run over. Those risks also apply while walking between vehicles or leaving a wreck. Charge availability, fuse timing, and the consequences of losing the driver remain open design decisions. [Proposed implementation sequence](docs/ROADMAP.md#on-foot-crew-and-demolition)
 
 ## 3. Technical interpretation of established requirements
+
+### Physical distance and future vehicle speed direction
+
+The owner approved a shared standard of **6.2 world units per foot** for physical-distance calculations. Preserve existing world coordinates and physics; this does not verify or authorize correction of existing vehicle dimensions. New vehicle assets should start from documented real dimensions, convert using this standard, and distinguish artwork dimensions from collision footprints. Existing speed tuning remains unchanged. For future speed tuning, the current medical Jeep's actual configured gameplay speed is the reference; other vehicle top speeds may be scaled by historical relative top-speed references. This is future work and is not part of the authorized fuel/logistics assignment.
 
 ### Mobile bridgelayer decision
 

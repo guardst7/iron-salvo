@@ -1,0 +1,26 @@
+{
+  "id": "shed",
+  "asset": "shed",
+  "building": true,
+  "rotates": false,
+  "footprints": [
+    [
+      0.04,
+      0.035,
+      0.94,
+      0.96
+    ]
+  ],
+  "damageProfile": "shed",
+  "damage": {
+    "id": "shed",
+    "art": {
+      "impact": "clay-roof-impact",
+      "shellImpact": "clay-roof-shell",
+      "ruin": "clay-roof-rubble-light",
+      "flame": "barn-flame",
+      "smoke": "barn-smoke"
+    },
+    "fitRuin": true
+  }
+}

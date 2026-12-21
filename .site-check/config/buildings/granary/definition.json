@@ -1,0 +1,26 @@
+{
+  "id": "granary",
+  "asset": "granary",
+  "building": true,
+  "rotates": false,
+  "footprints": [
+    [
+      0.065,
+      0.105,
+      0.94,
+      0.89
+    ]
+  ],
+  "damageProfile": "granary",
+  "damage": {
+    "id": "granary",
+    "art": {
+      "impact": "slate-roof-impact",
+      "shellImpact": "slate-roof-shell",
+      "ruin": "slate-roof-rubble-light",
+      "flame": "barn-flame",
+      "smoke": "barn-smoke"
+    },
+    "fitRuin": true
+  }
+}

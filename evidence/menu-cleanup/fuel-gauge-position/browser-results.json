@@ -1,0 +1,17 @@
+{
+  "desktopGauge": {
+    "text": "Medium tank · Engine 90.0 / 90 gal",
+    "right": 12,
+    "bottom": 12,
+    "touch": false
+  },
+  "mobileGauge": {
+    "display": "none",
+    "touch": true,
+    "aimBottom": 817,
+    "actionBottom": 700
+  },
+  "narrowMobileGauge": "none",
+  "landscapeGauge": "none",
+  "runtimeErrors": []
+}

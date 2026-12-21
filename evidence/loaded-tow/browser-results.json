@@ -5,14 +5,14 @@
   "attachedGap": 18.5,
   "diagonalHookup": true,
   "bend": {
-    "rigHeading": 0.2798897311198836,
-    "tankHeading": 0.16941890135206883
+    "rigHeading": 0.2781220825195341,
+    "tankHeading": 0.17158899786777226
   },
   "gateOpenWithTrailingTank": true,
-  "loadedDistance": 394.7845591171756,
+  "loadedDistance": 395.05340562344895,
   "dropOff": [
     -3158,
-    1995.2154408828244,
+    1994.946594376551,
     0
   ],
   "repairSeconds": 7.95,
@@ -29,21 +29,21 @@
   "stationaryWinchAndObstruction": true,
   "lightWreckerWinch": true,
   "automaticBarAfterWinching": true,
-  "longCableUnitsObserved": 359.2321999999999,
-  "heavyReverseDistance": 22.36564696320056,
+  "longCableUnitsObserved": 359.2322000000004,
+  "heavyReverseDistance": 22.688625000003867,
   "reverseBarSpan": 18.5,
   "reverseObstacleStop": true,
   "lightWreckerReversesWithCar": true,
   "heavyReverseTurn": {
-    "distance": 44.12756893441431,
-    "foldedDistance": 26.88480218895287,
-    "maximumArticulation": 1.0959590077600048,
+    "distance": 43.94511791507179,
+    "foldedDistance": 28.36901789517524,
+    "maximumArticulation": 1.0667530782460162,
     "minimumSpeed": 11.129999999999999
   },
   "lightReverseTurn": {
-    "distance": 49.43404182372871,
-    "foldedDistance": 32.0513190492432,
-    "maximumArticulation": 1.5046420202149662,
+    "distance": 48.05153156459494,
+    "foldedDistance": 31.029230358893184,
+    "maximumArticulation": 1.4965181033767623,
     "minimumSpeed": 12.18
   },
   "sustainedTurnMinSpeed": 56.84,

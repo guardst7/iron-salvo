@@ -1,0 +1,31 @@
+{
+  "car": {
+    "shallow": 0.26,
+    "deep": 0.09,
+    "bogSamples": 3
+  },
+  "truck": {
+    "shallow": 0.35,
+    "deep": 0.15,
+    "bogSamples": 4
+  },
+  "wrecker": {
+    "shallow": 0.42,
+    "deep": 0.19,
+    "bogSamples": 5
+  },
+  "jeep": {
+    "shallow": 0.51,
+    "deep": 0.24,
+    "bogSamples": 6
+  },
+  "tractor": {
+    "shallow": 0.47,
+    "deep": 0.21,
+    "bogSamples": 6
+  },
+  "tracked": {
+    "shallow": 0.55,
+    "deep": 0.18
+  }
+}

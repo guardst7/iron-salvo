@@ -1,0 +1,22 @@
+{
+  "massLb": 24000,
+  "horsepower": 100,
+  "integrity": 82,
+  "ignition": 0.7,
+  "movement": {
+    "forward": 141,
+    "reverse": 56,
+    "acceleration": 169,
+    "braking": 290,
+    "turn": 1.92
+  },
+  "wadingDepth": 0.54,
+  "fuelTankCapacityGallons": 120,
+  "pavedRoadMPG": 4,
+  "unpavedRoadMPG": 2.8,
+  "offRoadMPG": 1.8,
+  "auxiliaryFuelCapacityGallons": 800,
+  "allowAuxiliaryRefillFromVehicles": false,
+  "fuelTransferRateGPM": 140,
+  "fuelTransferReachFeet": 10
+}

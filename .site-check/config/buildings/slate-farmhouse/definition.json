@@ -1,0 +1,32 @@
+{
+  "id": "slate-farmhouse",
+  "asset": "slate-farmhouse",
+  "building": true,
+  "rotates": false,
+  "footprints": [
+    [
+      0.055,
+      0.1,
+      0.94,
+      0.62
+    ],
+    [
+      0.055,
+      0.6,
+      0.44,
+      0.96
+    ]
+  ],
+  "damageProfile": "slate-farmhouse",
+  "damage": {
+    "id": "slate-farmhouse",
+    "art": {
+      "impact": "slate-roof-impact",
+      "shellImpact": "slate-roof-shell",
+      "ruin": "slate-roof-rubble-heavy",
+      "flame": "barn-flame",
+      "smoke": "barn-smoke"
+    },
+    "fitRuin": true
+  }
+}

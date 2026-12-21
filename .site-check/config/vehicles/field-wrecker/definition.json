@@ -1,0 +1,10 @@
+{
+  "id": "field-wrecker",
+  "label": "Light wrecker",
+  "asset": "field-wrecker",
+  "building": false,
+  "rotates": true,
+  "mudClass": "wrecker",
+  "track": false,
+  "armed": false
+}

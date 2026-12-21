@@ -1,0 +1,26 @@
+{
+  "id": "store",
+  "asset": "store",
+  "building": true,
+  "rotates": false,
+  "footprints": [
+    [
+      0.045,
+      0.035,
+      0.95,
+      0.88
+    ]
+  ],
+  "damageProfile": "store",
+  "damage": {
+    "id": "store",
+    "art": {
+      "impact": "slate-roof-impact",
+      "shellImpact": "slate-roof-shell",
+      "ruin": "slate-roof-rubble-heavy",
+      "flame": "barn-flame",
+      "smoke": "barn-smoke"
+    },
+    "fitRuin": true
+  }
+}

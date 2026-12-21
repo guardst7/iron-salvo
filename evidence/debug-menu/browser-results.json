@@ -1,0 +1,804 @@
+{
+  "sequence": [
+    "u",
+    "i",
+    "o"
+  ],
+  "menuItems": [
+    {
+      "id": "teleport-location",
+      "label": "Teleport location"
+    },
+    {
+      "id": "change-vehicle",
+      "label": "Change vehicle"
+    },
+    {
+      "id": "swap-vehicle",
+      "label": "Swap vehicle"
+    }
+  ],
+  "locationOptions": [
+    {
+      "value": "field-post-1",
+      "label": "Field Repair Post"
+    },
+    {
+      "value": "service-bay",
+      "label": "Service Bay"
+    },
+    {
+      "value": "fuel-depot",
+      "label": "Fuel Depot"
+    },
+    {
+      "value": "mud-proving-ground",
+      "label": "Mud Proving Ground"
+    },
+    {
+      "value": "north-meadow-ford",
+      "label": "North Meadow Ford"
+    },
+    {
+      "value": "south-meadow-ford",
+      "label": "South Meadow Ford"
+    },
+    {
+      "value": "lower-river-ford",
+      "label": "Lower River Ford"
+    },
+    {
+      "value": "wood-bridge-1",
+      "label": "Wood Bridge"
+    },
+    {
+      "value": "steel-bridge-1",
+      "label": "Steel Bridge"
+    },
+    {
+      "value": "masonry-bridge-1",
+      "label": "Masonry Bridge"
+    }
+  ],
+  "beforeTeleport": {
+    "id": "player-tank",
+    "integrity": 150,
+    "fuel": 85,
+    "marks": 0,
+    "url": "http://127.0.0.1:54198/?verify&spawn=field-post"
+  },
+  "afterTeleport": {
+    "id": "player-tank",
+    "integrity": 150,
+    "fuel": 85,
+    "marks": 0,
+    "url": "http://127.0.0.1:54198/?verify&spawn=field-post",
+    "status": "Teleported Medium tank to Fuel Depot."
+  },
+  "targetBefore": {
+    "id": "starting-farm-tractor",
+    "x": 1112,
+    "y": 774,
+    "integrity": 42,
+    "fuel": 15,
+    "allied": false,
+    "disabled": false
+  },
+  "targetAfter": {
+    "id": "starting-farm-tractor",
+    "x": 1112,
+    "y": 774,
+    "integrity": 42,
+    "fuel": 15,
+    "allied": true,
+    "commandeered": true,
+    "previous": {
+      "id": "player-tank",
+      "type": {
+        "id": "player-tank"
+      },
+      "image": {},
+      "x": -3040,
+      "y": 2550,
+      "angle": 1.5707963267948966,
+      "footprint": {
+        "width": 61,
+        "length": 100
+      },
+      "width": 62.5,
+      "height": 104,
+      "anchor": 0.502,
+      "driven": false
+    }
+  },
+  "beforeSwap": {
+    "id": "starting-farm-tractor",
+    "type": "red-tractor",
+    "x": -3158,
+    "y": 2001,
+    "heading": 0.620000000000001,
+    "otherVehicles": [
+      {
+        "id": "player-tank",
+        "type": "player-tank",
+        "x": -3040,
+        "y": 2550,
+        "heading": 1.5707963267948966,
+        "integrity": 150,
+        "engineFuel": 85
+      },
+      {
+        "id": "field-post-duty-jeep",
+        "type": "field-jeep",
+        "x": -2885,
+        "y": 1398,
+        "heading": 1.5,
+        "integrity": 65,
+        "engineFuel": 15
+      },
+      {
+        "id": "field-post-medical-jeep",
+        "type": "field-jeep",
+        "x": -3136,
+        "y": 1552,
+        "heading": -1.5,
+        "integrity": 65,
+        "engineFuel": 15
+      },
+      {
+        "id": "field-post-wrecker",
+        "type": "field-wrecker",
+        "x": -2920,
+        "y": 1495,
+        "heading": 1.35,
+        "integrity": 92,
+        "engineFuel": 40
+      },
+      {
+        "id": "field-post-recovery-rig",
+        "type": "field-recovery-rig",
+        "x": -2910,
+        "y": 1164,
+        "heading": 1.55,
+        "integrity": 145,
+        "engineFuel": 300
+      },
+      {
+        "id": "field-post-service-tank",
+        "type": "light-tank",
+        "x": -3158,
+        "y": 1295,
+        "heading": 1.5707963267948966,
+        "integrity": 118,
+        "engineFuel": 150
+      },
+      {
+        "id": "field-post-bridgelayer",
+        "type": "bridgelayer",
+        "x": -2790,
+        "y": 1260,
+        "heading": 0,
+        "integrity": 170,
+        "engineFuel": 300
+      },
+      {
+        "id": "field-post-maintenance",
+        "type": "maintenance-truck",
+        "x": -3010,
+        "y": 1204,
+        "heading": 0.12,
+        "integrity": 88,
+        "engineFuel": 60
+      },
+      {
+        "id": "field-post-pool-tank-1",
+        "type": "light-tank",
+        "x": -3078,
+        "y": 1785,
+        "heading": -0.06,
+        "integrity": 118,
+        "engineFuel": 150
+      },
+      {
+        "id": "field-post-pool-tank-2",
+        "type": "light-tank",
+        "x": -3005,
+        "y": 1787,
+        "heading": 0.04,
+        "integrity": 118,
+        "engineFuel": 150
+      },
+      {
+        "id": "field-post-pool-tank-3",
+        "type": "light-tank",
+        "x": -2915,
+        "y": 1782,
+        "heading": -0.1,
+        "integrity": 118,
+        "engineFuel": 150
+      },
+      {
+        "id": "field-post-pool-fuel",
+        "type": "fuel-truck",
+        "x": -3246,
+        "y": 1780,
+        "heading": 0.09,
+        "integrity": 82,
+        "engineFuel": 120
+      },
+      {
+        "id": "lower-farm-green-tractor",
+        "type": "green-tractor",
+        "x": 3440,
+        "y": 4350,
+        "heading": 1.35,
+        "integrity": 46,
+        "engineFuel": 18
+      },
+      {
+        "id": "west-farm-green-tractor",
+        "type": "green-tractor",
+        "x": -2115,
+        "y": 832,
+        "heading": -0.84,
+        "integrity": 46,
+        "engineFuel": 18
+      },
+      {
+        "id": "west-farm-red-tractor",
+        "type": "red-tractor",
+        "x": -2445,
+        "y": 550,
+        "heading": 1.2,
+        "integrity": 42,
+        "engineFuel": 15
+      },
+      {
+        "id": "east-farm-green-tractor",
+        "type": "green-tractor",
+        "x": 2360,
+        "y": -1360,
+        "heading": 1.3,
+        "integrity": 46,
+        "engineFuel": 18
+      },
+      {
+        "id": "mud-practice-recovery-rig",
+        "type": "field-recovery-rig",
+        "x": -3440,
+        "y": 4485,
+        "heading": -2.12,
+        "integrity": 145,
+        "engineFuel": 300
+      },
+      {
+        "id": "mud-practice-wrecker",
+        "type": "field-wrecker",
+        "x": -3450,
+        "y": 4225,
+        "heading": -1.1,
+        "integrity": 92,
+        "engineFuel": 40
+      },
+      {
+        "id": "mud-practice-truck",
+        "type": "engineer-truck",
+        "x": -3520,
+        "y": 4303,
+        "heading": 1.5707963267948966,
+        "integrity": 84,
+        "engineFuel": 60
+      },
+      {
+        "id": "fuel-depot-truck",
+        "type": "fuel-truck",
+        "x": -2810,
+        "y": 2580,
+        "heading": 1.5707963267948966,
+        "integrity": 82,
+        "engineFuel": 120
+      },
+      {
+        "id": "train-practice-rig-1",
+        "type": "field-recovery-rig",
+        "x": -3268,
+        "y": 3215,
+        "heading": 1.5707963267948966,
+        "integrity": 145,
+        "engineFuel": 300
+      },
+      {
+        "id": "train-practice-rig-2",
+        "type": "field-wrecker",
+        "x": -3398,
+        "y": 3215,
+        "heading": 1.5707963267948966,
+        "integrity": 92,
+        "engineFuel": 40
+      },
+      {
+        "id": "train-practice-rig-3",
+        "type": "field-recovery-rig",
+        "x": -3528,
+        "y": 3215,
+        "heading": 1.5707963267948966,
+        "integrity": 145,
+        "engineFuel": 300
+      },
+      {
+        "id": "field-engineer-truck",
+        "type": "engineer-truck",
+        "x": -2915,
+        "y": 1348,
+        "heading": 1.5707963267948966,
+        "integrity": 84,
+        "engineFuel": 60
+      },
+      {
+        "id": "field-engineer-truck-spare",
+        "type": "engineer-truck",
+        "x": -3220,
+        "y": 1695,
+        "heading": 1.5707963267948966,
+        "integrity": 84,
+        "engineFuel": 60
+      },
+      {
+        "id": "starting-farm-sedan",
+        "type": "civilian-sedan",
+        "x": 1211,
+        "y": 634,
+        "heading": 0.64,
+        "integrity": 54,
+        "engineFuel": 12
+      },
+      {
+        "id": "starting-field-lorry",
+        "type": "civilian-lorry",
+        "x": 715,
+        "y": 1125,
+        "heading": -1.33,
+        "integrity": 71,
+        "engineFuel": 30
+      },
+      {
+        "id": "east-bridge-fuel-truck",
+        "type": "fuel-truck",
+        "x": 1695,
+        "y": 1045,
+        "heading": 1.1,
+        "integrity": 82,
+        "engineFuel": 120
+      },
+      {
+        "id": "east-bridge-light-tank",
+        "type": "light-tank",
+        "x": 1850,
+        "y": 1060,
+        "heading": 0.8,
+        "integrity": 118,
+        "engineFuel": 150
+      },
+      {
+        "id": "east-bridge-maintenance",
+        "type": "maintenance-truck",
+        "x": 2055,
+        "y": 1033,
+        "heading": 1.27,
+        "integrity": 88,
+        "engineFuel": 60
+      },
+      {
+        "id": "east-hamlet-saloon",
+        "type": "civilian-saloon",
+        "x": 3650,
+        "y": 1055,
+        "heading": -1.21,
+        "integrity": 58,
+        "engineFuel": 12
+      },
+      {
+        "id": "west-farm-saloon",
+        "type": "civilian-saloon",
+        "x": -1870,
+        "y": 817,
+        "heading": 0.67,
+        "integrity": 58,
+        "engineFuel": 12
+      },
+      {
+        "id": "south-farm-lorry",
+        "type": "civilian-lorry",
+        "x": 3650,
+        "y": 4325,
+        "heading": 1.44,
+        "integrity": 71,
+        "engineFuel": 30
+      }
+    ]
+  },
+  "afterSwap": {
+    "id": "starting-farm-tractor",
+    "type": "field-jeep",
+    "x": -3158,
+    "y": 2001,
+    "heading": 0.620000000000001,
+    "integrity": 65,
+    "integrityCapacity": 65,
+    "engineFuel": 15,
+    "engineFuelCapacity": 15,
+    "auxiliaryFuel": 5,
+    "auxiliaryFuelCapacity": 5,
+    "otherVehicles": [
+      {
+        "id": "player-tank",
+        "type": "player-tank",
+        "x": -3040,
+        "y": 2550,
+        "heading": 1.5707963267948966,
+        "integrity": 150,
+        "engineFuel": 85
+      },
+      {
+        "id": "field-post-duty-jeep",
+        "type": "field-jeep",
+        "x": -2885,
+        "y": 1398,
+        "heading": 1.5,
+        "integrity": 65,
+        "engineFuel": 15
+      },
+      {
+        "id": "field-post-medical-jeep",
+        "type": "field-jeep",
+        "x": -3136,
+        "y": 1552,
+        "heading": -1.5,
+        "integrity": 65,
+        "engineFuel": 15
+      },
+      {
+        "id": "field-post-wrecker",
+        "type": "field-wrecker",
+        "x": -2920,
+        "y": 1495,
+        "heading": 1.35,
+        "integrity": 92,
+        "engineFuel": 40
+      },
+      {
+        "id": "field-post-recovery-rig",
+        "type": "field-recovery-rig",
+        "x": -2910,
+        "y": 1164,
+        "heading": 1.55,
+        "integrity": 145,
+        "engineFuel": 300
+      },
+      {
+        "id": "field-post-service-tank",
+        "type": "light-tank",
+        "x": -3158,
+        "y": 1295,
+        "heading": 1.5707963267948966,
+        "integrity": 118,
+        "engineFuel": 150
+      },
+      {
+        "id": "field-post-bridgelayer",
+        "type": "bridgelayer",
+        "x": -2790,
+        "y": 1260,
+        "heading": 0,
+        "integrity": 170,
+        "engineFuel": 300
+      },
+      {
+        "id": "field-post-maintenance",
+        "type": "maintenance-truck",
+        "x": -3010,
+        "y": 1204,
+        "heading": 0.12,
+        "integrity": 88,
+        "engineFuel": 60
+      },
+      {
+        "id": "field-post-pool-tank-1",
+        "type": "light-tank",
+        "x": -3078,
+        "y": 1785,
+        "heading": -0.06,
+        "integrity": 118,
+        "engineFuel": 150
+      },
+      {
+        "id": "field-post-pool-tank-2",
+        "type": "light-tank",
+        "x": -3005,
+        "y": 1787,
+        "heading": 0.04,
+        "integrity": 118,
+        "engineFuel": 150
+      },
+      {
+        "id": "field-post-pool-tank-3",
+        "type": "light-tank",
+        "x": -2915,
+        "y": 1782,
+        "heading": -0.1,
+        "integrity": 118,
+        "engineFuel": 150
+      },
+      {
+        "id": "field-post-pool-fuel",
+        "type": "fuel-truck",
+        "x": -3246,
+        "y": 1780,
+        "heading": 0.09,
+        "integrity": 82,
+        "engineFuel": 120
+      },
+      {
+        "id": "lower-farm-green-tractor",
+        "type": "green-tractor",
+        "x": 3440,
+        "y": 4350,
+        "heading": 1.35,
+        "integrity": 46,
+        "engineFuel": 18
+      },
+      {
+        "id": "west-farm-green-tractor",
+        "type": "green-tractor",
+        "x": -2115,
+        "y": 832,
+        "heading": -0.84,
+        "integrity": 46,
+        "engineFuel": 18
+      },
+      {
+        "id": "west-farm-red-tractor",
+        "type": "red-tractor",
+        "x": -2445,
+        "y": 550,
+        "heading": 1.2,
+        "integrity": 42,
+        "engineFuel": 15
+      },
+      {
+        "id": "east-farm-green-tractor",
+        "type": "green-tractor",
+        "x": 2360,
+        "y": -1360,
+        "heading": 1.3,
+        "integrity": 46,
+        "engineFuel": 18
+      },
+      {
+        "id": "mud-practice-recovery-rig",
+        "type": "field-recovery-rig",
+        "x": -3440,
+        "y": 4485,
+        "heading": -2.12,
+        "integrity": 145,
+        "engineFuel": 300
+      },
+      {
+        "id": "mud-practice-wrecker",
+        "type": "field-wrecker",
+        "x": -3450,
+        "y": 4225,
+        "heading": -1.1,
+        "integrity": 92,
+        "engineFuel": 40
+      },
+      {
+        "id": "mud-practice-truck",
+        "type": "engineer-truck",
+        "x": -3520,
+        "y": 4303,
+        "heading": 1.5707963267948966,
+        "integrity": 84,
+        "engineFuel": 60
+      },
+      {
+        "id": "fuel-depot-truck",
+        "type": "fuel-truck",
+        "x": -2810,
+        "y": 2580,
+        "heading": 1.5707963267948966,
+        "integrity": 82,
+        "engineFuel": 120
+      },
+      {
+        "id": "train-practice-rig-1",
+        "type": "field-recovery-rig",
+        "x": -3268,
+        "y": 3215,
+        "heading": 1.5707963267948966,
+        "integrity": 145,
+        "engineFuel": 300
+      },
+      {
+        "id": "train-practice-rig-2",
+        "type": "field-wrecker",
+        "x": -3398,
+        "y": 3215,
+        "heading": 1.5707963267948966,
+        "integrity": 92,
+        "engineFuel": 40
+      },
+      {
+        "id": "train-practice-rig-3",
+        "type": "field-recovery-rig",
+        "x": -3528,
+        "y": 3215,
+        "heading": 1.5707963267948966,
+        "integrity": 145,
+        "engineFuel": 300
+      },
+      {
+        "id": "field-engineer-truck",
+        "type": "engineer-truck",
+        "x": -2915,
+        "y": 1348,
+        "heading": 1.5707963267948966,
+        "integrity": 84,
+        "engineFuel": 60
+      },
+      {
+        "id": "field-engineer-truck-spare",
+        "type": "engineer-truck",
+        "x": -3220,
+        "y": 1695,
+        "heading": 1.5707963267948966,
+        "integrity": 84,
+        "engineFuel": 60
+      },
+      {
+        "id": "starting-farm-sedan",
+        "type": "civilian-sedan",
+        "x": 1211,
+        "y": 634,
+        "heading": 0.64,
+        "integrity": 54,
+        "engineFuel": 12
+      },
+      {
+        "id": "starting-field-lorry",
+        "type": "civilian-lorry",
+        "x": 715,
+        "y": 1125,
+        "heading": -1.33,
+        "integrity": 71,
+        "engineFuel": 30
+      },
+      {
+        "id": "east-bridge-fuel-truck",
+        "type": "fuel-truck",
+        "x": 1695,
+        "y": 1045,
+        "heading": 1.1,
+        "integrity": 82,
+        "engineFuel": 120
+      },
+      {
+        "id": "east-bridge-light-tank",
+        "type": "light-tank",
+        "x": 1850,
+        "y": 1060,
+        "heading": 0.8,
+        "integrity": 118,
+        "engineFuel": 150
+      },
+      {
+        "id": "east-bridge-maintenance",
+        "type": "maintenance-truck",
+        "x": 2055,
+        "y": 1033,
+        "heading": 1.27,
+        "integrity": 88,
+        "engineFuel": 60
+      },
+      {
+        "id": "east-hamlet-saloon",
+        "type": "civilian-saloon",
+        "x": 3650,
+        "y": 1055,
+        "heading": -1.21,
+        "integrity": 58,
+        "engineFuel": 12
+      },
+      {
+        "id": "west-farm-saloon",
+        "type": "civilian-saloon",
+        "x": -1870,
+        "y": 817,
+        "heading": 0.67,
+        "integrity": 58,
+        "engineFuel": 12
+      },
+      {
+        "id": "south-farm-lorry",
+        "type": "civilian-lorry",
+        "x": 3650,
+        "y": 4325,
+        "heading": 1.44,
+        "integrity": 71,
+        "engineFuel": 30
+      }
+    ],
+    "status": "Swapped vehicle to Army Jeep at the current location."
+  },
+  "swapOptions": [
+    {
+      "value": "player-tank",
+      "label": "Medium tank · player-tank"
+    },
+    {
+      "value": "light-tank",
+      "label": "Light tank · light-tank"
+    },
+    {
+      "value": "field-jeep",
+      "label": "Army Jeep · field-jeep"
+    },
+    {
+      "value": "field-wrecker",
+      "label": "Light wrecker · field-wrecker"
+    },
+    {
+      "value": "field-recovery-rig",
+      "label": "Heavy recovery rig · field-recovery-rig"
+    },
+    {
+      "value": "engineer-truck",
+      "label": "Army engineer truck · engineer-truck"
+    },
+    {
+      "value": "red-tractor",
+      "label": "Red farm tractor · red-tractor (current)"
+    },
+    {
+      "value": "green-tractor",
+      "label": "Green farm tractor · green-tractor"
+    },
+    {
+      "value": "civilian-sedan",
+      "label": "Maroon civilian sedan · civilian-sedan"
+    },
+    {
+      "value": "civilian-saloon",
+      "label": "Blue civilian saloon · civilian-saloon"
+    },
+    {
+      "value": "civilian-lorry",
+      "label": "Civilian cargo truck · civilian-lorry"
+    },
+    {
+      "value": "fuel-truck",
+      "label": "Army fuel truck · fuel-truck"
+    },
+    {
+      "value": "maintenance-truck",
+      "label": "Army maintenance truck · maintenance-truck"
+    },
+    {
+      "value": "bridgelayer",
+      "label": "Scissors Bridgelayer · bridgelayer"
+    }
+  ],
+  "packagedMenu": {
+    "path": "/iron-salvo/",
+    "items": [
+      "teleport-location",
+      "change-vehicle",
+      "swap-vehicle"
+    ]
+  },
+  "touchTeleport": {
+    "x": -3158,
+    "y": 2001
+  },
+  "runtimeErrors": []
+}

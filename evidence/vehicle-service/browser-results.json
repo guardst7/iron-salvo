@@ -1,16 +1,16 @@
 {
-  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.0.0 Safari/537.36",
   "start": {
     "tank": {
-      "x": 1100,
-      "y": 930,
-      "heading": -0.35999999999999943,
-      "turret": 0.68,
+      "x": -2905,
+      "y": 1260,
+      "heading": 1.5707963267948966,
+      "turret": 0,
       "speed": 0
     },
     "camera": {
-      "x": 1100,
-      "y": 930,
+      "x": -2905,
+      "y": 1260,
       "angle": 0,
       "cos": 1,
       "sin": 0,
@@ -22,7 +22,7 @@
       "dpr": 1,
       "zoom": 1
     },
-    "startupMs": 4728.0999999940395,
+    "startupMs": 4806.199999988079,
     "shotCount": 0,
     "lastShot": null,
     "canvas": {
@@ -34,19 +34,23 @@
       "y": 400
     },
     "hullTip": {
-      "x": 622.3862883362456,
-      "y": 353.2051588161032
+      "x": 690,
+      "y": 400
     },
     "fixedWorldPoint": {
-      "x": 480,
-      "y": 170
+      "x": 4485,
+      "y": -160
     },
     "map": {
       "id": "river-farms",
-      "width": 13000,
+      "width": 13210,
       "height": 10000,
-      "left": -3400,
-      "top": -2800
+      "left": -3610,
+      "top": -2800,
+      "spawn": {
+        "x": -2905,
+        "y": 1260
+      }
     },
     "terrain": {
       "initialChunks": 49,
@@ -55,19 +59,32 @@
       "resizeBuilds": 0,
       "evictions": 0,
       "peakChunks": 49,
-      "maxBakeMs": 58.1000000089407,
+      "maxBakeMs": 109.80000001192093,
       "cachedChunks": 49,
       "targetChunks": 49,
       "buffered": true,
-      "rasterBytes": 36900864
+      "rasterBytes": 38670336
+    },
+    "rememberedTerrain": {
+      "initialChunks": 49,
+      "backgroundBuilds": 0,
+      "visibleMisses": 0,
+      "resizeBuilds": 0,
+      "evictions": 0,
+      "peakChunks": 49,
+      "maxBakeMs": 24.600000023841858,
+      "cachedChunks": 49,
+      "targetChunks": 49,
+      "buffered": true,
+      "rasterBytes": 38670336
     },
     "groundHandling": {
-      "firmSamples": 2,
-      "roadSamples": 2,
-      "speed": 0.8188679245283019,
-      "acceleration": 0.7466666666666667,
-      "braking": 0.9333333333333333,
-      "turn": 0.9
+      "firmSamples": 6,
+      "roadSamples": 0,
+      "speed": 1,
+      "acceleration": 1,
+      "braking": 1,
+      "turn": 1
     },
     "river": {
       "condition": "dry",
@@ -75,15 +92,161 @@
       "deepTracks": 0,
       "wetTracks": 0,
       "anchor": {
-        "x": 1100,
-        "y": 930,
-        "heading": -0.35999999999999943,
+        "x": -2905,
+        "y": 1260,
+        "heading": 1.5707963267948966,
         "bank": -1
       }
     },
-    "simulationTime": 0.03331999999999971,
+    "simulationTime": 0,
     "contactFixture": null,
+    "checkpointGates": {
+      "field-checkpoint-arm": {
+        "height": 0,
+        "blocking": true
+      },
+      "field-motor-pool-arm": {
+        "height": 0,
+        "blocking": true
+      },
+      "field-east-road-arm": {
+        "height": 0,
+        "blocking": true
+      }
+    },
     "damage": [
+      {
+        "id": "field-guard-shack",
+        "integrity": 47,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "field-guard-shack-east-road",
+        "integrity": 47,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "field-guard-shack-depot",
+        "integrity": 47,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "field-post-workshop",
+        "integrity": 32,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "field-post-stores",
+        "integrity": 32,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "field-post-medical",
+        "integrity": 32,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "field-post-billets",
+        "integrity": 32,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "field-post-mess",
+        "integrity": 32,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "field-post-crew-tent",
+        "integrity": 32,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "service-bay-large-tent",
+        "integrity": 32,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "fuel-depot-large-tent",
+        "integrity": 32,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
+      {
+        "id": "fuel-depot-large-tent-south",
+        "integrity": 32,
+        "stage": "intact",
+        "bumped": false,
+        "shelled": false,
+        "fire": null,
+        "lastImpact": null,
+        "impacts": 0,
+        "marks": []
+      },
       {
         "id": "house:842:652:0",
         "integrity": 125,
@@ -774,17 +937,302 @@
       {
         "id": "player-tank",
         "type": "player-tank",
-        "x": 1100,
-        "y": 930,
-        "heading": -0.35999999999999943,
+        "x": -2905,
+        "y": 1260,
+        "heading": 1.5707963267948966,
         "integrity": 150,
+        "massLb": 66140,
+        "horsepower": 1500,
+        "collisionVelocity": null,
         "stage": "intact",
         "marks": 0,
         "impacts": [],
         "glass": [],
         "fire": null,
         "burst": 0,
-        "occupied": true
+        "occupied": true,
+        "engineFuel": 90,
+        "engineFuelCapacity": 90,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "field-post-duty-jeep",
+        "type": "field-jeep",
+        "x": -2885,
+        "y": 1398,
+        "heading": 1.5,
+        "integrity": 65,
+        "massLb": 2500,
+        "horsepower": 60,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 15,
+        "engineFuelCapacity": 15,
+        "auxiliaryFuel": 5,
+        "auxiliaryFuelCapacity": 5,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "field-post-medical-jeep",
+        "type": "field-jeep",
+        "x": -3136,
+        "y": 1552,
+        "heading": -1.5,
+        "integrity": 65,
+        "massLb": 2500,
+        "horsepower": 60,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 15,
+        "engineFuelCapacity": 15,
+        "auxiliaryFuel": 5,
+        "auxiliaryFuelCapacity": 5,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "field-post-wrecker",
+        "type": "field-wrecker",
+        "x": -2920,
+        "y": 1495,
+        "heading": 1.35,
+        "integrity": 92,
+        "massLb": 12350,
+        "horsepower": 120,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 40,
+        "engineFuelCapacity": 40,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "field-post-recovery-rig",
+        "type": "field-recovery-rig",
+        "x": -2910,
+        "y": 1164,
+        "heading": 1.55,
+        "integrity": 145,
+        "massLb": 100000,
+        "horsepower": 1500,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 300,
+        "engineFuelCapacity": 300,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "field-post-service-tank",
+        "type": "light-tank",
+        "x": -3158,
+        "y": 1295,
+        "heading": 1.5707963267948966,
+        "integrity": 118,
+        "massLb": 32000,
+        "horsepower": 500,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 150,
+        "engineFuelCapacity": 150,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "field-post-bridgelayer",
+        "type": "bridgelayer",
+        "x": -2790,
+        "y": 1260,
+        "heading": 0,
+        "integrity": 170,
+        "massLb": 72000,
+        "horsepower": 600,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 300,
+        "engineFuelCapacity": 300,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "field-post-maintenance",
+        "type": "maintenance-truck",
+        "x": -3010,
+        "y": 1204,
+        "heading": 0.12,
+        "integrity": 88,
+        "massLb": 20000,
+        "horsepower": 110,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 60,
+        "engineFuelCapacity": 60,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "field-post-pool-tank-1",
+        "type": "light-tank",
+        "x": -3078,
+        "y": 1785,
+        "heading": -0.06,
+        "integrity": 118,
+        "massLb": 32000,
+        "horsepower": 500,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 150,
+        "engineFuelCapacity": 150,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "field-post-pool-tank-2",
+        "type": "light-tank",
+        "x": -3005,
+        "y": 1787,
+        "heading": 0.04,
+        "integrity": 118,
+        "massLb": 32000,
+        "horsepower": 500,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 150,
+        "engineFuelCapacity": 150,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "field-post-pool-tank-3",
+        "type": "light-tank",
+        "x": -2915,
+        "y": 1782,
+        "heading": -0.1,
+        "integrity": 118,
+        "massLb": 32000,
+        "horsepower": 500,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 150,
+        "engineFuelCapacity": 150,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "field-post-pool-fuel",
+        "type": "fuel-truck",
+        "x": -3246,
+        "y": 1780,
+        "heading": 0.09,
+        "integrity": 82,
+        "massLb": 24000,
+        "horsepower": 100,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 120,
+        "engineFuelCapacity": 120,
+        "auxiliaryFuel": 800,
+        "auxiliaryFuelCapacity": 800,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
       },
       {
         "id": "starting-farm-tractor",
@@ -793,13 +1241,23 @@
         "y": 774,
         "heading": 0.62,
         "integrity": 42,
+        "massLb": 5730,
+        "horsepower": 35,
+        "collisionVelocity": null,
         "stage": "intact",
         "marks": 0,
         "impacts": [],
         "glass": [],
         "fire": null,
         "burst": 0,
-        "occupied": false
+        "occupied": false,
+        "engineFuel": 15,
+        "engineFuelCapacity": 15,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": false,
+        "commandeered": false,
+        "submerged": false
       },
       {
         "id": "lower-farm-green-tractor",
@@ -808,13 +1266,23 @@
         "y": 4350,
         "heading": 1.35,
         "integrity": 46,
+        "massLb": 7050,
+        "horsepower": 40,
+        "collisionVelocity": null,
         "stage": "intact",
         "marks": 0,
         "impacts": [],
         "glass": [],
         "fire": null,
         "burst": 0,
-        "occupied": false
+        "occupied": false,
+        "engineFuel": 18,
+        "engineFuelCapacity": 18,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": false,
+        "commandeered": false,
+        "submerged": false
       },
       {
         "id": "west-farm-green-tractor",
@@ -823,13 +1291,23 @@
         "y": 832,
         "heading": -0.84,
         "integrity": 46,
+        "massLb": 7050,
+        "horsepower": 40,
+        "collisionVelocity": null,
         "stage": "intact",
         "marks": 0,
         "impacts": [],
         "glass": [],
         "fire": null,
         "burst": 0,
-        "occupied": false
+        "occupied": false,
+        "engineFuel": 18,
+        "engineFuelCapacity": 18,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": false,
+        "commandeered": false,
+        "submerged": false
       },
       {
         "id": "west-farm-red-tractor",
@@ -838,13 +1316,23 @@
         "y": 550,
         "heading": 1.2,
         "integrity": 42,
+        "massLb": 5730,
+        "horsepower": 35,
+        "collisionVelocity": null,
         "stage": "intact",
         "marks": 0,
         "impacts": [],
         "glass": [],
         "fire": null,
         "burst": 0,
-        "occupied": false
+        "occupied": false,
+        "engineFuel": 15,
+        "engineFuelCapacity": 15,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": false,
+        "commandeered": false,
+        "submerged": false
       },
       {
         "id": "east-farm-green-tractor",
@@ -853,13 +1341,248 @@
         "y": -1360,
         "heading": 1.3,
         "integrity": 46,
+        "massLb": 7050,
+        "horsepower": 40,
+        "collisionVelocity": null,
         "stage": "intact",
         "marks": 0,
         "impacts": [],
         "glass": [],
         "fire": null,
         "burst": 0,
-        "occupied": false
+        "occupied": false,
+        "engineFuel": 18,
+        "engineFuelCapacity": 18,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": false,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "mud-practice-recovery-rig",
+        "type": "field-recovery-rig",
+        "x": -3440,
+        "y": 4485,
+        "heading": -2.12,
+        "integrity": 145,
+        "massLb": 100000,
+        "horsepower": 1500,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 300,
+        "engineFuelCapacity": 300,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "mud-practice-wrecker",
+        "type": "field-wrecker",
+        "x": -3450,
+        "y": 4225,
+        "heading": -1.1,
+        "integrity": 92,
+        "massLb": 12350,
+        "horsepower": 120,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 40,
+        "engineFuelCapacity": 40,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "mud-practice-truck",
+        "type": "engineer-truck",
+        "x": -3520,
+        "y": 4303,
+        "heading": 1.5707963267948966,
+        "integrity": 84,
+        "massLb": 16000,
+        "horsepower": 90,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 60,
+        "engineFuelCapacity": 60,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "fuel-depot-truck",
+        "type": "fuel-truck",
+        "x": -2810,
+        "y": 2580,
+        "heading": 1.5707963267948966,
+        "integrity": 82,
+        "massLb": 24000,
+        "horsepower": 100,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 120,
+        "engineFuelCapacity": 120,
+        "auxiliaryFuel": 800,
+        "auxiliaryFuelCapacity": 800,
+        "allied": false,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "train-practice-rig-1",
+        "type": "field-recovery-rig",
+        "x": -3268,
+        "y": 3215,
+        "heading": 1.5707963267948966,
+        "integrity": 145,
+        "massLb": 100000,
+        "horsepower": 1500,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 300,
+        "engineFuelCapacity": 300,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "train-practice-rig-2",
+        "type": "field-wrecker",
+        "x": -3398,
+        "y": 3215,
+        "heading": 1.5707963267948966,
+        "integrity": 92,
+        "massLb": 12350,
+        "horsepower": 120,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 40,
+        "engineFuelCapacity": 40,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "train-practice-rig-3",
+        "type": "field-recovery-rig",
+        "x": -3528,
+        "y": 3215,
+        "heading": 1.5707963267948966,
+        "integrity": 145,
+        "massLb": 100000,
+        "horsepower": 1500,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 300,
+        "engineFuelCapacity": 300,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "field-engineer-truck",
+        "type": "engineer-truck",
+        "x": -2915,
+        "y": 1348,
+        "heading": 1.5707963267948966,
+        "integrity": 84,
+        "massLb": 16000,
+        "horsepower": 90,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 60,
+        "engineFuelCapacity": 60,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "field-engineer-truck-spare",
+        "type": "engineer-truck",
+        "x": -3220,
+        "y": 1695,
+        "heading": 1.5707963267948966,
+        "integrity": 84,
+        "massLb": 16000,
+        "horsepower": 90,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 60,
+        "engineFuelCapacity": 60,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
       },
       {
         "id": "starting-farm-sedan",
@@ -868,13 +1591,23 @@
         "y": 634,
         "heading": 0.64,
         "integrity": 54,
+        "massLb": 3100,
+        "horsepower": 85,
+        "collisionVelocity": null,
         "stage": "intact",
         "marks": 0,
         "impacts": [],
         "glass": [],
         "fire": null,
         "burst": 0,
-        "occupied": false
+        "occupied": false,
+        "engineFuel": 12,
+        "engineFuelCapacity": 12,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": false,
+        "commandeered": false,
+        "submerged": false
       },
       {
         "id": "starting-field-lorry",
@@ -883,13 +1616,23 @@
         "y": 1125,
         "heading": -1.33,
         "integrity": 71,
+        "massLb": 5500,
+        "horsepower": 120,
+        "collisionVelocity": null,
         "stage": "intact",
         "marks": 0,
         "impacts": [],
         "glass": [],
         "fire": null,
         "burst": 0,
-        "occupied": false
+        "occupied": false,
+        "engineFuel": 30,
+        "engineFuelCapacity": 30,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": false,
+        "commandeered": false,
+        "submerged": false
       },
       {
         "id": "east-bridge-fuel-truck",
@@ -898,13 +1641,23 @@
         "y": 1045,
         "heading": 1.1,
         "integrity": 82,
+        "massLb": 24000,
+        "horsepower": 100,
+        "collisionVelocity": null,
         "stage": "intact",
         "marks": 0,
         "impacts": [],
         "glass": [],
         "fire": null,
         "burst": 0,
-        "occupied": false
+        "occupied": false,
+        "engineFuel": 120,
+        "engineFuelCapacity": 120,
+        "auxiliaryFuel": 800,
+        "auxiliaryFuelCapacity": 800,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
       },
       {
         "id": "east-bridge-light-tank",
@@ -913,13 +1666,23 @@
         "y": 1060,
         "heading": 0.8,
         "integrity": 118,
+        "massLb": 32000,
+        "horsepower": 500,
+        "collisionVelocity": null,
         "stage": "intact",
         "marks": 0,
         "impacts": [],
         "glass": [],
         "fire": null,
         "burst": 0,
-        "occupied": false
+        "occupied": false,
+        "engineFuel": 150,
+        "engineFuelCapacity": 150,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
       },
       {
         "id": "east-bridge-maintenance",
@@ -928,13 +1691,23 @@
         "y": 1033,
         "heading": 1.27,
         "integrity": 88,
+        "massLb": 20000,
+        "horsepower": 110,
+        "collisionVelocity": null,
         "stage": "intact",
         "marks": 0,
         "impacts": [],
         "glass": [],
         "fire": null,
         "burst": 0,
-        "occupied": false
+        "occupied": false,
+        "engineFuel": 60,
+        "engineFuelCapacity": 60,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
       },
       {
         "id": "east-hamlet-saloon",
@@ -943,13 +1716,23 @@
         "y": 1055,
         "heading": -1.21,
         "integrity": 58,
+        "massLb": 3400,
+        "horsepower": 95,
+        "collisionVelocity": null,
         "stage": "intact",
         "marks": 0,
         "impacts": [],
         "glass": [],
         "fire": null,
         "burst": 0,
-        "occupied": false
+        "occupied": false,
+        "engineFuel": 12,
+        "engineFuelCapacity": 12,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": false,
+        "commandeered": false,
+        "submerged": false
       },
       {
         "id": "west-farm-saloon",
@@ -958,13 +1741,23 @@
         "y": 817,
         "heading": 0.67,
         "integrity": 58,
+        "massLb": 3400,
+        "horsepower": 95,
+        "collisionVelocity": null,
         "stage": "intact",
         "marks": 0,
         "impacts": [],
         "glass": [],
         "fire": null,
         "burst": 0,
-        "occupied": false
+        "occupied": false,
+        "engineFuel": 12,
+        "engineFuelCapacity": 12,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": false,
+        "commandeered": false,
+        "submerged": false
       },
       {
         "id": "south-farm-lorry",
@@ -973,17 +1766,1107 @@
         "y": 4325,
         "heading": 1.44,
         "integrity": 71,
+        "massLb": 5500,
+        "horsepower": 120,
+        "collisionVelocity": null,
         "stage": "intact",
         "marks": 0,
         "impacts": [],
         "glass": [],
         "fire": null,
         "burst": 0,
-        "occupied": false
+        "occupied": false,
+        "engineFuel": 30,
+        "engineFuelCapacity": 30,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": false,
+        "commandeered": false,
+        "submerged": false
       }
     ],
     "vehicleTransfer": "",
     "vehicleRepair": "",
+    "vehicleCrew": null,
+    "vehicleRecovery": {
+      "attached": null,
+      "gap": null,
+      "lineLength": null,
+      "message": "",
+      "links": [],
+      "folded": false,
+      "articulation": null,
+      "barSpan": null,
+      "winching": null,
+      "winchCableLength": null
+    },
+    "exploration": {
+      "fog": true,
+      "requireExploration": true,
+      "exploredCount": 22249,
+      "contacts": [
+        {
+          "id": "player-tank",
+          "x": -2905,
+          "y": 1260,
+          "label": "Medium tank",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": true
+        },
+        {
+          "id": "field-post-duty-jeep",
+          "x": -2885,
+          "y": 1398,
+          "label": "Army Jeep",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "field-post-medical-jeep",
+          "x": -3136,
+          "y": 1552,
+          "label": "Army Jeep",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "field-post-wrecker",
+          "x": -2920,
+          "y": 1495,
+          "label": "Light wrecker",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "field-post-recovery-rig",
+          "x": -2910,
+          "y": 1164,
+          "label": "Heavy recovery rig",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "field-post-service-tank",
+          "x": -3158,
+          "y": 1295,
+          "label": "Light tank",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "field-post-bridgelayer",
+          "x": -2790,
+          "y": 1260,
+          "label": "Scissors Bridgelayer",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "field-post-maintenance",
+          "x": -3010,
+          "y": 1204,
+          "label": "Army maintenance truck",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "field-post-pool-tank-1",
+          "x": -3078,
+          "y": 1785,
+          "label": "Light tank",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "field-post-pool-tank-2",
+          "x": -3005,
+          "y": 1787,
+          "label": "Light tank",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "field-post-pool-tank-3",
+          "x": -2915,
+          "y": 1782,
+          "label": "Light tank",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "field-post-pool-fuel",
+          "x": -3246,
+          "y": 1780,
+          "label": "Army fuel truck",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "mud-practice-recovery-rig",
+          "x": -3440,
+          "y": 4485,
+          "label": "Mud Recovery Rig",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "mud-practice-wrecker",
+          "x": -3450,
+          "y": 4225,
+          "label": "Mud Practice Wrecker",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "mud-practice-truck",
+          "x": -3520,
+          "y": 4303,
+          "label": "Mud Practice Truck",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "fuel-depot-truck",
+          "x": -2810,
+          "y": 2580,
+          "label": "Depot Fuel Truck",
+          "allied": false,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "train-practice-rig-1",
+          "x": -3268,
+          "y": 3215,
+          "label": "Practice Rig 1 (heavy)",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "train-practice-rig-2",
+          "x": -3398,
+          "y": 3215,
+          "label": "Practice Rig 2 (light)",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "train-practice-rig-3",
+          "x": -3528,
+          "y": 3215,
+          "label": "Practice Rig 3 (heavy)",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "field-engineer-truck",
+          "x": -2915,
+          "y": 1348,
+          "label": "Army engineer truck",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "field-engineer-truck-spare",
+          "x": -3220,
+          "y": 1695,
+          "label": "Army engineer truck",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "east-bridge-fuel-truck",
+          "x": 1695,
+          "y": 1045,
+          "label": "Army fuel truck",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "east-bridge-light-tank",
+          "x": 1850,
+          "y": 1060,
+          "label": "Light tank",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "east-bridge-maintenance",
+          "x": 2055,
+          "y": 1033,
+          "label": "Army maintenance truck",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        }
+      ],
+      "sources": [
+        {
+          "id": "player-tank",
+          "x": -2905,
+          "y": 1260,
+          "radius": 570
+        },
+        {
+          "id": "field-post-duty-jeep",
+          "x": -2885,
+          "y": 1398,
+          "radius": 570
+        },
+        {
+          "id": "field-post-medical-jeep",
+          "x": -3136,
+          "y": 1552,
+          "radius": 570
+        },
+        {
+          "id": "field-post-wrecker",
+          "x": -2920,
+          "y": 1495,
+          "radius": 570
+        },
+        {
+          "id": "field-post-recovery-rig",
+          "x": -2910,
+          "y": 1164,
+          "radius": 570
+        },
+        {
+          "id": "field-post-service-tank",
+          "x": -3158,
+          "y": 1295,
+          "radius": 570
+        },
+        {
+          "id": "field-post-bridgelayer",
+          "x": -2790,
+          "y": 1260,
+          "radius": 570
+        },
+        {
+          "id": "field-post-maintenance",
+          "x": -3010,
+          "y": 1204,
+          "radius": 570
+        },
+        {
+          "id": "field-post-pool-tank-1",
+          "x": -3078,
+          "y": 1785,
+          "radius": 570
+        },
+        {
+          "id": "field-post-pool-tank-2",
+          "x": -3005,
+          "y": 1787,
+          "radius": 570
+        },
+        {
+          "id": "field-post-pool-tank-3",
+          "x": -2915,
+          "y": 1782,
+          "radius": 570
+        },
+        {
+          "id": "field-post-pool-fuel",
+          "x": -3246,
+          "y": 1780,
+          "radius": 570
+        },
+        {
+          "id": "mud-practice-recovery-rig",
+          "x": -3440,
+          "y": 4485,
+          "radius": 570
+        },
+        {
+          "id": "mud-practice-wrecker",
+          "x": -3450,
+          "y": 4225,
+          "radius": 570
+        },
+        {
+          "id": "mud-practice-truck",
+          "x": -3520,
+          "y": 4303,
+          "radius": 570
+        },
+        {
+          "id": "train-practice-rig-1",
+          "x": -3268,
+          "y": 3215,
+          "radius": 570
+        },
+        {
+          "id": "train-practice-rig-2",
+          "x": -3398,
+          "y": 3215,
+          "radius": 570
+        },
+        {
+          "id": "train-practice-rig-3",
+          "x": -3528,
+          "y": 3215,
+          "radius": 570
+        },
+        {
+          "id": "field-engineer-truck",
+          "x": -2915,
+          "y": 1348,
+          "radius": 570
+        },
+        {
+          "id": "field-engineer-truck-spare",
+          "x": -3220,
+          "y": 1695,
+          "radius": 570
+        },
+        {
+          "id": "east-bridge-fuel-truck",
+          "x": 1695,
+          "y": 1045,
+          "radius": 570
+        },
+        {
+          "id": "east-bridge-light-tank",
+          "x": 1850,
+          "y": 1060,
+          "radius": 570
+        },
+        {
+          "id": "east-bridge-maintenance",
+          "x": 2055,
+          "y": 1033,
+          "radius": 570
+        },
+        {
+          "id": "field-guard-shack",
+          "x": -2673,
+          "y": 1153,
+          "radius": 410
+        },
+        {
+          "id": "field-guard-shack-east-road",
+          "x": -2780,
+          "y": 2070,
+          "radius": 410
+        },
+        {
+          "id": "field-guard-shack-depot",
+          "x": -3225,
+          "y": 2855,
+          "radius": 410
+        },
+        {
+          "id": "field-post-workshop",
+          "x": -3180,
+          "y": 1165,
+          "radius": 410
+        },
+        {
+          "id": "field-post-stores",
+          "x": -3057,
+          "y": 1125,
+          "radius": 410
+        },
+        {
+          "id": "field-post-medical",
+          "x": -3225,
+          "y": 1418,
+          "radius": 410
+        },
+        {
+          "id": "field-post-billets",
+          "x": -3060,
+          "y": 1400,
+          "radius": 410
+        },
+        {
+          "id": "field-post-mess",
+          "x": -3055,
+          "y": 1550,
+          "radius": 410
+        },
+        {
+          "id": "field-post-crew-tent",
+          "x": -3270,
+          "y": 1550,
+          "radius": 410
+        },
+        {
+          "id": "service-bay-large-tent",
+          "x": -3325,
+          "y": 2000,
+          "radius": 410
+        },
+        {
+          "id": "fuel-depot-large-tent",
+          "x": -3410,
+          "y": 2550,
+          "radius": 410
+        },
+        {
+          "id": "fuel-depot-large-tent-south",
+          "x": -3410,
+          "y": 2675,
+          "radius": 410
+        },
+        {
+          "id": "field-wall-0-0-0",
+          "x": -2690,
+          "y": 1115,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-0-1",
+          "x": -2690,
+          "y": 1045,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-1-0",
+          "x": -2715,
+          "y": 985,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-1-1",
+          "x": -2765,
+          "y": 935,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-2-0",
+          "x": -2837.1428571428573,
+          "y": 910,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-2-1",
+          "x": -2931.4285714285716,
+          "y": 910,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-2-2",
+          "x": -3025.714285714286,
+          "y": 910,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-2-3",
+          "x": -3120,
+          "y": 910,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-2-4",
+          "x": -3214.285714285714,
+          "y": 910,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-2-5",
+          "x": -3308.5714285714284,
+          "y": 910,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-2-6",
+          "x": -3402.857142857143,
+          "y": 910,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-3-0",
+          "x": -3472.5,
+          "y": 932.5,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-3-1",
+          "x": -3517.5,
+          "y": 977.5,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-4-0",
+          "x": -3540,
+          "y": 1050.5,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-4-1",
+          "x": -3540,
+          "y": 1151.5,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-4-2",
+          "x": -3540,
+          "y": 1252.5,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-4-3",
+          "x": -3540,
+          "y": 1353.5,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-4-4",
+          "x": -3540,
+          "y": 1454.5,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-4-5",
+          "x": -3540,
+          "y": 1555.5,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-4-6",
+          "x": -3540,
+          "y": 1656.5,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-4-7",
+          "x": -3540,
+          "y": 1757.5,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-4-8",
+          "x": -3540,
+          "y": 1858.5,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-4-9",
+          "x": -3540,
+          "y": 1959.5,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-5-0",
+          "x": -3540,
+          "y": 2060,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-5-1",
+          "x": -3540,
+          "y": 2160,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-5-2",
+          "x": -3540,
+          "y": 2260,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-5-3",
+          "x": -3540,
+          "y": 2360,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-5-4",
+          "x": -3540,
+          "y": 2460,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-5-5",
+          "x": -3540,
+          "y": 2560,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-5-6",
+          "x": -3540,
+          "y": 2660,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-5-7",
+          "x": -3540,
+          "y": 2760,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-6-0",
+          "x": -3517.5,
+          "y": 2832.5,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-6-1",
+          "x": -3472.5,
+          "y": 2877.5,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-7-0",
+          "x": -3398.8333333333335,
+          "y": 2900,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-7-1",
+          "x": -3296.5,
+          "y": 2900,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-0-7-2",
+          "x": -3194.1666666666665,
+          "y": 2900,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-1-0-0",
+          "x": -2889,
+          "y": 2900,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-1-1-0",
+          "x": -2812.5,
+          "y": 2872.5,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-1-1-1",
+          "x": -2757.5,
+          "y": 2817.5,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-1-2-0",
+          "x": -2730,
+          "y": 2745.2,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-1-2-1",
+          "x": -2730,
+          "y": 2655.6,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-1-2-2",
+          "x": -2730,
+          "y": 2566,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-1-2-3",
+          "x": -2730,
+          "y": 2476.4,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-1-2-4",
+          "x": -2730,
+          "y": 2386.8,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-2-0-0",
+          "x": -2730,
+          "y": 2100.25,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-2-0-1",
+          "x": -2730,
+          "y": 2026.75,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-2-1-0",
+          "x": -2730,
+          "y": 1950,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-2-1-1",
+          "x": -2730,
+          "y": 1870,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-2-1-2",
+          "x": -2730,
+          "y": 1790,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-2-2-0",
+          "x": -2727.5,
+          "y": 1700,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-2-2-1",
+          "x": -2722.5,
+          "y": 1600,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-2-3-0",
+          "x": -2720,
+          "y": 1502.5,
+          "radius": 160
+        },
+        {
+          "id": "field-wall-2-3-1",
+          "x": -2720,
+          "y": 1407.5,
+          "radius": 160
+        },
+        {
+          "id": "field-gate-north-return",
+          "x": -2659,
+          "y": 1194,
+          "radius": 160
+        },
+        {
+          "id": "field-gate-south-return",
+          "x": -2658,
+          "y": 1333,
+          "radius": 160
+        },
+        {
+          "id": "field-gate-south-corner",
+          "x": -2704,
+          "y": 1347,
+          "radius": 160
+        },
+        {
+          "id": "field-checkpoint-arm",
+          "x": -2659,
+          "y": 1263.5,
+          "radius": 160
+        },
+        {
+          "id": "field-motor-pool-arm",
+          "x": -3040.5,
+          "y": 2900,
+          "radius": 160
+        },
+        {
+          "id": "field-east-road-arm",
+          "x": -2730,
+          "y": 2239.5,
+          "radius": 160
+        }
+      ],
+      "discovered": [
+        {
+          "id": "player-tank",
+          "x": -2905,
+          "y": 1260,
+          "allied": true,
+          "label": "Medium tank",
+          "disabled": false
+        },
+        {
+          "id": "field-post-duty-jeep",
+          "x": -2885,
+          "y": 1398,
+          "allied": true,
+          "label": "Army Jeep",
+          "disabled": false
+        },
+        {
+          "id": "field-post-medical-jeep",
+          "x": -3136,
+          "y": 1552,
+          "allied": true,
+          "label": "Army Jeep",
+          "disabled": false
+        },
+        {
+          "id": "field-post-wrecker",
+          "x": -2920,
+          "y": 1495,
+          "allied": true,
+          "label": "Light wrecker",
+          "disabled": false
+        },
+        {
+          "id": "field-post-recovery-rig",
+          "x": -2910,
+          "y": 1164,
+          "allied": true,
+          "label": "Heavy recovery rig",
+          "disabled": false
+        },
+        {
+          "id": "field-post-service-tank",
+          "x": -3158,
+          "y": 1295,
+          "allied": true,
+          "label": "Light tank",
+          "disabled": false
+        },
+        {
+          "id": "field-post-bridgelayer",
+          "x": -2790,
+          "y": 1260,
+          "allied": true,
+          "label": "Scissors Bridgelayer",
+          "disabled": false
+        },
+        {
+          "id": "field-post-maintenance",
+          "x": -3010,
+          "y": 1204,
+          "allied": true,
+          "label": "Army maintenance truck",
+          "disabled": false
+        },
+        {
+          "id": "field-post-pool-tank-1",
+          "x": -3078,
+          "y": 1785,
+          "allied": true,
+          "label": "Light tank",
+          "disabled": false
+        },
+        {
+          "id": "field-post-pool-tank-2",
+          "x": -3005,
+          "y": 1787,
+          "allied": true,
+          "label": "Light tank",
+          "disabled": false
+        },
+        {
+          "id": "field-post-pool-tank-3",
+          "x": -2915,
+          "y": 1782,
+          "allied": true,
+          "label": "Light tank",
+          "disabled": false
+        },
+        {
+          "id": "field-post-pool-fuel",
+          "x": -3246,
+          "y": 1780,
+          "allied": true,
+          "label": "Army fuel truck",
+          "disabled": false
+        },
+        {
+          "id": "mud-practice-recovery-rig",
+          "x": -3440,
+          "y": 4485,
+          "allied": true,
+          "label": "Mud Recovery Rig",
+          "disabled": false
+        },
+        {
+          "id": "mud-practice-wrecker",
+          "x": -3450,
+          "y": 4225,
+          "allied": true,
+          "label": "Mud Practice Wrecker",
+          "disabled": false
+        },
+        {
+          "id": "mud-practice-truck",
+          "x": -3520,
+          "y": 4303,
+          "allied": true,
+          "label": "Mud Practice Truck",
+          "disabled": false
+        },
+        {
+          "id": "fuel-depot-truck",
+          "x": -2810,
+          "y": 2580,
+          "allied": false,
+          "label": "Depot Fuel Truck",
+          "disabled": false
+        },
+        {
+          "id": "train-practice-rig-1",
+          "x": -3268,
+          "y": 3215,
+          "allied": true,
+          "label": "Practice Rig 1 (heavy)",
+          "disabled": false
+        },
+        {
+          "id": "train-practice-rig-2",
+          "x": -3398,
+          "y": 3215,
+          "allied": true,
+          "label": "Practice Rig 2 (light)",
+          "disabled": false
+        },
+        {
+          "id": "train-practice-rig-3",
+          "x": -3528,
+          "y": 3215,
+          "allied": true,
+          "label": "Practice Rig 3 (heavy)",
+          "disabled": false
+        },
+        {
+          "id": "field-engineer-truck",
+          "x": -2915,
+          "y": 1348,
+          "allied": true,
+          "label": "Army engineer truck",
+          "disabled": false
+        },
+        {
+          "id": "field-engineer-truck-spare",
+          "x": -3220,
+          "y": 1695,
+          "allied": true,
+          "label": "Army engineer truck",
+          "disabled": false
+        },
+        {
+          "id": "east-bridge-fuel-truck",
+          "x": 1695,
+          "y": 1045,
+          "allied": true,
+          "label": "Army fuel truck",
+          "disabled": false
+        },
+        {
+          "id": "east-bridge-light-tank",
+          "x": 1850,
+          "y": 1060,
+          "allied": true,
+          "label": "Light tank",
+          "disabled": false
+        },
+        {
+          "id": "east-bridge-maintenance",
+          "x": 2055,
+          "y": 1033,
+          "allied": true,
+          "label": "Army maintenance truck",
+          "disabled": false
+        }
+      ],
+      "sample": {
+        "player-tank": "live",
+        "field-post-duty-jeep": "live",
+        "field-post-medical-jeep": "live",
+        "field-post-wrecker": "live",
+        "field-post-recovery-rig": "live",
+        "field-post-service-tank": "live",
+        "field-post-bridgelayer": "live",
+        "field-post-maintenance": "live",
+        "field-post-pool-tank-1": "live",
+        "field-post-pool-tank-2": "live",
+        "field-post-pool-tank-3": "live",
+        "field-post-pool-fuel": "live",
+        "starting-farm-tractor": "hidden",
+        "lower-farm-green-tractor": "hidden",
+        "west-farm-green-tractor": "hidden",
+        "west-farm-red-tractor": "hidden",
+        "east-farm-green-tractor": "hidden",
+        "mud-practice-recovery-rig": "live",
+        "mud-practice-wrecker": "live",
+        "mud-practice-truck": "live",
+        "fuel-depot-truck": "live",
+        "train-practice-rig-1": "live",
+        "train-practice-rig-2": "live",
+        "train-practice-rig-3": "live",
+        "field-engineer-truck": "live",
+        "field-engineer-truck-spare": "live",
+        "starting-farm-sedan": "hidden",
+        "starting-field-lorry": "hidden",
+        "east-bridge-fuel-truck": "live",
+        "east-bridge-light-tank": "live",
+        "east-bridge-maintenance": "live",
+        "east-hamlet-saloon": "hidden",
+        "west-farm-saloon": "hidden",
+        "south-farm-lorry": "hidden"
+      }
+    },
     "tractors": [
       {
         "id": "starting-farm-tractor",
@@ -1317,9 +3200,12 @@
       "id": "starting-farm-sedan",
       "type": "civilian-sedan",
       "x": 2500,
-      "y": 1479.5000454934686,
+      "y": 1478.91292091798,
       "heading": 0,
-      "integrity": 32,
+      "integrity": 46.272,
+      "massLb": 3100,
+      "horsepower": 85,
+      "collisionVelocity": null,
       "stage": "damaged",
       "marks": 1,
       "impacts": [
@@ -1336,15 +3222,25 @@
       ],
       "fire": null,
       "burst": 0,
-      "occupied": true
+      "occupied": true,
+      "engineFuel": 11.999587166630612,
+      "engineFuelCapacity": 12,
+      "auxiliaryFuel": 0,
+      "auxiliaryFuelCapacity": 0,
+      "allied": true,
+      "commandeered": true,
+      "submerged": false
     },
     "rear": {
       "id": "starting-farm-sedan",
       "type": "civilian-sedan",
       "x": 2500,
-      "y": 1320.4999599144476,
+      "y": 1315.1270236814828,
       "heading": 0,
-      "integrity": 24.560000000000002,
+      "integrity": 44.1888,
+      "massLb": 3100,
+      "horsepower": 85,
+      "collisionVelocity": null,
       "stage": "damaged",
       "marks": 2,
       "impacts": [
@@ -1369,16 +3265,29 @@
       ],
       "fire": null,
       "burst": 0,
-      "occupied": true
+      "occupied": true,
+      "engineFuel": 11.999250080190771,
+      "engineFuelCapacity": 12,
+      "auxiliaryFuel": 0,
+      "auxiliaryFuelCapacity": 0,
+      "allied": true,
+      "commandeered": true,
+      "submerged": false
     },
     "side": {
       "id": "starting-farm-sedan",
       "type": "civilian-sedan",
-      "x": 2500,
+      "x": 2504.230077911798,
       "y": 1250,
       "heading": 0,
-      "integrity": 4.895000000000003,
-      "stage": "critical",
+      "integrity": 32.2188,
+      "massLb": 3100,
+      "horsepower": 85,
+      "collisionVelocity": {
+        "x": 72.85593002792068,
+        "y": 0
+      },
+      "stage": "damaged",
       "marks": 3,
       "impacts": [
         {
@@ -1409,7 +3318,14 @@
       ],
       "fire": null,
       "burst": 0,
-      "occupied": false
+      "occupied": false,
+      "engineFuel": 11.999248832522303,
+      "engineFuelCapacity": 12,
+      "auxiliaryFuel": 0,
+      "auxiliaryFuelCapacity": 0,
+      "allied": true,
+      "commandeered": true,
+      "submerged": false
     },
     "shell": {
       "id": "east-bridge-light-tank",
@@ -1417,7 +3333,10 @@
       "x": 2700,
       "y": 1400,
       "heading": 0,
-      "integrity": 60.41,
+      "integrity": 71,
+      "massLb": 32000,
+      "horsepower": 500,
+      "collisionVelocity": null,
       "stage": "damaged",
       "marks": 3,
       "impacts": [
@@ -1444,24 +3363,41 @@
       "glass": [],
       "fire": null,
       "burst": 0,
-      "occupied": false
+      "occupied": false,
+      "engineFuel": 150,
+      "engineFuelCapacity": 150,
+      "auxiliaryFuel": 0,
+      "auxiliaryFuelCapacity": 0,
+      "allied": true,
+      "commandeered": false,
+      "submerged": false
     },
     "keyboardStarted": "Repairing Maroon civilian sedan · 4s",
     "interrupted": "Repair interrupted",
     "restored": {
       "id": "starting-farm-sedan",
       "type": "civilian-sedan",
-      "x": 2500,
+      "x": 2524.7451920768312,
       "y": 1250,
       "heading": 0,
       "integrity": 54,
+      "massLb": 3100,
+      "horsepower": 85,
+      "collisionVelocity": null,
       "stage": "intact",
       "marks": 0,
       "impacts": [],
       "glass": [],
       "fire": null,
       "burst": 0,
-      "occupied": false
+      "occupied": false,
+      "engineFuel": 11.999248832522303,
+      "engineFuelCapacity": 12,
+      "auxiliaryFuel": 0,
+      "auxiliaryFuelCapacity": 0,
+      "allied": true,
+      "commandeered": true,
+      "submerged": false
     }
   }
 }

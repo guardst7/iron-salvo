@@ -1,0 +1,25 @@
+{
+  "id": "fuel-truck",
+  "label": "Army fuel truck",
+  "asset": "fuel-truck",
+  "building": false,
+  "rotates": true,
+  "mudClass": "truck",
+  "track": false,
+  "armed": false,
+  "fuel": true,
+  "glass": [
+    [
+      0.48,
+      0.165,
+      0.43,
+      0.025
+    ],
+    [
+      0.48,
+      0.334,
+      0.41,
+      0.029
+    ]
+  ]
+}

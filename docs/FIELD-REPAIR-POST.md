@@ -10,9 +10,9 @@ Start the survey on the far-west side of River Farms. The existing dirt area sou
 
 Choose an existing open patch with dry, firm ground, a connection to the western road network, and room for a heavy rig to enter hitched, turn, and unload. Lay out the entrance, two pull-through recovery parking positions, a drop-off and service bay, and the player start facing the exit. Put tents and the service truck off the travel lanes. Verify the combined rig can maneuver with the service truck parked. Use original true-overhead artwork. Start a fresh game or full restart at the post once the route and spawn pass verification. A tow arrival uses the service bay and preserves the current run.
 
-The main entrance and motor-pool exit each have a compact corrugated-roof sentry booth beside a striped boom. Each boom rises for approaching vehicles and the driver on foot from either direction and comes down when its entrance is clear. During vehicle switching the driver can plan a route through a closed boom and wait for it to clear if needed. The stacked sandbag wall leaves a west-side vehicle aisle and an undeveloped southern yard for expansion.
+The main entrance and south-wall gate each have a compact corrugated-roof sentry booth beside a striped boom. Each boom rises for approaching vehicles and the driver on foot from either direction and comes down when its entrance is clear. During vehicle switching the driver can plan a route through a closed boom and wait for it to clear if needed. The south wall now encloses the fuel depot and its access apron; the gate opens directly onto the marked depot bay approach.
 
-The back wall moved 210 world units west and the camp, motor pool, and spawn moved 120 units west. The firm-ground aisle connects the main checkpoint to the motor pool. The motor-pool gate is in the south wall, with a dirt approach that bends east toward the west road. Sandbags close the former opening in the east wall.
+The back wall moved 210 world units west and the camp, motor pool, and spawn moved 120 units west. The firm-ground aisle connects the main checkpoint to the motor pool. The south-wall gate is aligned with the firm-ground fuel depot approach. Sandbags close the former opening in the east wall. Recovery practice rigs are staged outside the extended south wall, southwest of the gate.
 
 ## Player-driven recovery
 
@@ -35,6 +35,8 @@ Tow bars stay attached to parked vehicles when control changes. One recovery rig
 The station provides timed service even if the parked maintenance truck is unavailable. On completion, restore the original vehicle's operability and clear its wreck and damage visuals. Preserve other vehicle positions, building damage, bridges, and the rest of the current run. The existing 3.5-second mobile repair still services operable, non-burning vehicles. Repair supplies are a later design choice.
 
 The first service bay is marked just inside the south gate. Approach from the south and pull north until the whole vehicle is in the outline. Use **T** or the recovery action button to winch, attach the short bar, or detach. Use **Y** or **Drop off for repair** after stopping in the bay. Service lasts eight seconds, after which **Board repaired vehicle** starts the short boarding action.
+
+Any active, damaged, non-burning vehicle can also repair itself directly in the bay. Stop with its full footprint inside the outline and use **R** or tap/click **Repair vehicle**. The eight-second timer appears in the service panel. Stay stopped inside the outline; leaving the bay or moving interrupts service. The driver remains in the same vehicle when repair completes. This works for Jeeps, tanks, trucks, and other driveable vehicles without a recovery rig.
 
 The attached bar can push the load when reversing. The pair can fold during a sharp turn and keep backing up at that angle. The fold stops increasing before the hulls overlap. If the rig or load meets an obstruction, both stop and the bar stays attached. Detaching with **T** leaves the vehicle in its current condition. **Y** starts repair only when the entire load is inside the bay.
 

@@ -51,6 +51,8 @@ test('all migrated entity configuration loads and validates before use', async (
   assert.equal(state.vehicles['light-tank'].movement.forward, 175);
   assert.equal(state.vehicles['player-tank'].water.wadingDepth, 0.72);
   assert.equal(state.buildings['field-canvas-tent'].damageProfile, 'field-canvas');
+  assert.equal(state.buildings['field-large-tent'].damageProfile, 'field-canvas');
+  assert.equal(state.buildings['field-large-tent'].rotates, true);
   assert.equal(state.damage['field-canvas'].fitRuin, true);
   assert.equal(state.damage['corrugated-barn'].ramSpeed, 110);
   assert.equal(state.damage['red-barn'].fitRuin, undefined);
@@ -61,11 +63,10 @@ test('all migrated entity configuration loads and validates before use', async (
   assert.ok(state.pushables['hay-bale'].rolling);
 
   const configurations = await jsonFiles(path.join(root, 'config'));
-  assert.equal(configurations.length, 103, 'Expected every applicable per-entity configuration file.');
+  assert.equal(configurations.length, 106, 'Expected every applicable per-entity configuration file.');
   for (const file of configurations) {
     const parsed = JSON.parse(await readFile(file, 'utf8'));
     assert.ok(parsed && typeof parsed === 'object' && !Array.isArray(parsed) && Object.keys(parsed).length,
       `${file} must contain a non-empty JSON object.`);
   }
 });
-

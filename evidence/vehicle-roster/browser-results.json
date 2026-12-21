@@ -1,15 +1,15 @@
 {
   "localDetourPosition": {
-    "x": -2939.799550381018,
-    "y": 1300.200449618982,
+    "x": -2937.1623249299046,
+    "y": 1302.8376750700954,
     "heading": 2.356194490192345
   },
   "remoteDeparturePosition": {
-    "x": -2882.070602052435,
-    "y": 1317.4864456224766,
+    "x": -2882.0817816510666,
+    "y": 1317.487121325395,
     "heading": 1.5104290506132274
   },
-  "departureSeconds": 0.6999000000000075,
+  "departureSeconds": 0.7000000000000091,
   "viewportReclassifiedTarget": "field-engineer-truck-spare",
   "cameraModes": [
     "north",
@@ -29,27 +29,27 @@
     {
       "id": "field-checkpoint-arm",
       "approaching": {
-        "x": -2558.385462962503,
-        "y": 1217.435787993213,
-        "heading": -1.5334989023151013
+        "x": -2556.6096715525177,
+        "y": 1232,
+        "heading": -1.5707963267948966
       },
       "crossing": {
-        "x": -2651.650155183434,
-        "y": 1213.9556412872334,
-        "heading": -1.5334989023151013
+        "x": -2653.6352715525168,
+        "y": 1232,
+        "heading": -1.5707963267948966
       }
     },
     {
       "id": "field-motor-pool-arm",
       "approaching": {
-        "x": -3199.663321015441,
-        "y": 2201.6615147751513,
-        "heading": -0.00875295301569973
+        "x": -3080.448073677142,
+        "y": 2996.083617521353,
+        "heading": 0.043375554474021014
       },
       "crossing": {
-        "x": -3200.5292360991075,
-        "y": 2102.7357044563673,
-        "heading": -0.00875295301569973
+        "x": -3076.481738368379,
+        "y": 2904.699252007451,
+        "heading": 0.043375554474021014
       }
     }
   ],
@@ -60,8 +60,8 @@
     "height": 200,
     "painted": true,
     "pin": [
-      254,
-      241,
+      255,
+      240,
       180,
       255
     ],
@@ -74,8 +74,8 @@
     "height": 200,
     "painted": true,
     "pin": [
-      254,
-      241,
+      255,
+      240,
       180,
       255
     ],
@@ -87,8 +87,8 @@
     "viewToggle": "Local map",
     "vehicle": "East Bridge Light Tank",
     "ring": [
-      254,
-      241,
+      255,
+      240,
       180,
       255
     ]
@@ -99,8 +99,8 @@
     "viewToggle": "Local map",
     "vehicle": "West Farm Saloon",
     "ring": [
-      254,
-      241,
+      255,
+      240,
       180,
       255
     ]
@@ -112,7 +112,7 @@
     "original": -1.9771601298351413,
     "parked": 14.022839870164859
   },
-  "medicalJeepDriveDistance": 42.862449581340115,
+  "medicalJeepDriveDistance": 49.26809347462813,
   "startingRoster": [
     {
       "id": "field-post-duty-jeep",
@@ -132,6 +132,10 @@
     },
     {
       "id": "field-post-service-tank",
+      "available": true
+    },
+    {
+      "id": "field-post-bridgelayer",
       "available": true
     },
     {
@@ -200,7 +204,7 @@
     }
   ],
   "wreckerGateCrossing": {
-    "x": -2654.4073998274175,
+    "x": -2652.525799827418,
     "y": 1312,
     "heading": -1.5707963267948966
   },

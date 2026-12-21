@@ -12,8 +12,8 @@ export async function verifyPracticeRigs({ evaluate, snapshot, until, key, scree
   assert(ids.every(id => initial.exploration.contacts.some(contact => contact.id === id && contact.discovered)));
   assert(await evaluate(`(() => {
     const shape = {width:67,length:123};
-    const line = y => ({x:-3158,y,heading:0});
-    return !solidContact.sweep(line(2500),line(1930), shape,
+    const line = y => ({x:-3040,y,heading:0});
+    return !solidContact.sweep(line(3200),line(1930), shape,
       {bounds:worldBounds,ignore:'field-motor-pool-arm'});
   })()`), 'heavy rig has a clear northbound path to the south gate and bay');
   async function switchTo(id) {
@@ -202,14 +202,14 @@ export async function verifyTowTrain({ evaluate, snapshot, until, layout, send, 
 
   // Stage the already connected train on the south approach to check the actual gate.
   const southGate = 'field-motor-pool-arm';
-  const lane = -3158;
-  await place(heavy, lane, 2220);
-  await place(light, lane, 2354);
-  await place(tankId, lane, 2476);
+  const lane = -3040;
+  await place(heavy, lane, 3040);
+  await place(light, lane, 3174);
+  await place(tankId, lane, 3296);
   await key('w', true);
   let crossing;
   try {
-    crossing = await wait(data => vehicle(data, tankId).y < 2100 && vehicle(data, heavy).y < 1910,
+    crossing = await wait(data => vehicle(data, tankId).y < 2900 && vehicle(data, heavy).y < 2710,
       'trailing tank reaches the gate after both rigs pass it');
     assert.equal(crossing.checkpointGates[southGate].blocking, false);
     await screenshot('train-through-south-gate');

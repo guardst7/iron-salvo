@@ -1,0 +1,10 @@
+{
+  "placement": {
+    "inside": true,
+    "visibleInHud": false,
+    "initial": "north"
+  },
+  "desktop": "hull-heading-up",
+  "mobile": "north-up",
+  "runtimeErrors": []
+}

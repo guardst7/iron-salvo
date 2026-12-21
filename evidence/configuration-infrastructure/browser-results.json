@@ -22,7 +22,7 @@
       "dpr": 1,
       "zoom": 1
     },
-    "startupMs": 6816.199999988079,
+    "startupMs": 5136.800000011921,
     "shotCount": 0,
     "lastShot": null,
     "canvas": {
@@ -59,7 +59,7 @@
       "resizeBuilds": 0,
       "evictions": 0,
       "peakChunks": 49,
-      "maxBakeMs": 128.4000000357628,
+      "maxBakeMs": 97.09999996423721,
       "cachedChunks": 49,
       "targetChunks": 49,
       "buffered": true,
@@ -72,7 +72,7 @@
       "resizeBuilds": 0,
       "evictions": 0,
       "peakChunks": 49,
-      "maxBakeMs": 38.10000002384186,
+      "maxBakeMs": 32.5,
       "cachedChunks": 49,
       "targetChunks": 49,
       "buffered": true,
@@ -903,6 +903,10 @@
         "fire": null,
         "burst": 0,
         "occupied": true,
+        "engineFuel": 90,
+        "engineFuelCapacity": 90,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": true,
         "commandeered": false,
         "submerged": false
@@ -924,6 +928,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 15,
+        "engineFuelCapacity": 15,
+        "auxiliaryFuel": 5,
+        "auxiliaryFuelCapacity": 5,
         "allied": true,
         "commandeered": false,
         "submerged": false
@@ -945,6 +953,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 15,
+        "engineFuelCapacity": 15,
+        "auxiliaryFuel": 5,
+        "auxiliaryFuelCapacity": 5,
         "allied": true,
         "commandeered": false,
         "submerged": false
@@ -966,6 +978,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 40,
+        "engineFuelCapacity": 40,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": true,
         "commandeered": false,
         "submerged": false
@@ -987,6 +1003,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 300,
+        "engineFuelCapacity": 300,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": true,
         "commandeered": false,
         "submerged": false
@@ -1008,6 +1028,35 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 150,
+        "engineFuelCapacity": 150,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
+        "allied": true,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "field-post-bridgelayer",
+        "type": "bridgelayer",
+        "x": -2790,
+        "y": 1260,
+        "heading": 0,
+        "integrity": 170,
+        "massLb": 72000,
+        "horsepower": 600,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 300,
+        "engineFuelCapacity": 300,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": true,
         "commandeered": false,
         "submerged": false
@@ -1029,6 +1078,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 60,
+        "engineFuelCapacity": 60,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": true,
         "commandeered": false,
         "submerged": false
@@ -1050,6 +1103,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 150,
+        "engineFuelCapacity": 150,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": true,
         "commandeered": false,
         "submerged": false
@@ -1071,6 +1128,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 150,
+        "engineFuelCapacity": 150,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": true,
         "commandeered": false,
         "submerged": false
@@ -1092,6 +1153,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 150,
+        "engineFuelCapacity": 150,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": true,
         "commandeered": false,
         "submerged": false
@@ -1113,6 +1178,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 120,
+        "engineFuelCapacity": 120,
+        "auxiliaryFuel": 800,
+        "auxiliaryFuelCapacity": 800,
         "allied": true,
         "commandeered": false,
         "submerged": false
@@ -1134,6 +1203,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 15,
+        "engineFuelCapacity": 15,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": false,
         "commandeered": false,
         "submerged": false
@@ -1155,6 +1228,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 18,
+        "engineFuelCapacity": 18,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": false,
         "commandeered": false,
         "submerged": false
@@ -1176,6 +1253,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 18,
+        "engineFuelCapacity": 18,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": false,
         "commandeered": false,
         "submerged": false
@@ -1197,6 +1278,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 15,
+        "engineFuelCapacity": 15,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": false,
         "commandeered": false,
         "submerged": false
@@ -1218,6 +1303,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 18,
+        "engineFuelCapacity": 18,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": false,
         "commandeered": false,
         "submerged": false
@@ -1226,7 +1315,7 @@
         "id": "mud-practice-recovery-rig",
         "type": "field-recovery-rig",
         "x": -3440,
-        "y": 2885,
+        "y": 4485,
         "heading": -2.12,
         "integrity": 145,
         "massLb": 100000,
@@ -1239,6 +1328,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 300,
+        "engineFuelCapacity": 300,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": true,
         "commandeered": false,
         "submerged": false
@@ -1247,7 +1340,7 @@
         "id": "mud-practice-wrecker",
         "type": "field-wrecker",
         "x": -3450,
-        "y": 2625,
+        "y": 4225,
         "heading": -1.1,
         "integrity": 92,
         "massLb": 12350,
@@ -1260,6 +1353,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 40,
+        "engineFuelCapacity": 40,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": true,
         "commandeered": false,
         "submerged": false
@@ -1268,7 +1365,7 @@
         "id": "mud-practice-truck",
         "type": "engineer-truck",
         "x": -3520,
-        "y": 2703,
+        "y": 4303,
         "heading": 1.5707963267948966,
         "integrity": 84,
         "massLb": 16000,
@@ -1281,7 +1378,36 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 60,
+        "engineFuelCapacity": 60,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": true,
+        "commandeered": false,
+        "submerged": false
+      },
+      {
+        "id": "fuel-depot-truck",
+        "type": "fuel-truck",
+        "x": -2810,
+        "y": 2580,
+        "heading": 1.5707963267948966,
+        "integrity": 82,
+        "massLb": 24000,
+        "horsepower": 100,
+        "collisionVelocity": null,
+        "stage": "intact",
+        "marks": 0,
+        "impacts": [],
+        "glass": [],
+        "fire": null,
+        "burst": 0,
+        "occupied": false,
+        "engineFuel": 120,
+        "engineFuelCapacity": 120,
+        "auxiliaryFuel": 800,
+        "auxiliaryFuelCapacity": 800,
+        "allied": false,
         "commandeered": false,
         "submerged": false
       },
@@ -1302,6 +1428,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 300,
+        "engineFuelCapacity": 300,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": true,
         "commandeered": false,
         "submerged": false
@@ -1323,6 +1453,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 40,
+        "engineFuelCapacity": 40,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": true,
         "commandeered": false,
         "submerged": false
@@ -1344,6 +1478,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 300,
+        "engineFuelCapacity": 300,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": true,
         "commandeered": false,
         "submerged": false
@@ -1365,6 +1503,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 60,
+        "engineFuelCapacity": 60,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": true,
         "commandeered": false,
         "submerged": false
@@ -1386,6 +1528,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 60,
+        "engineFuelCapacity": 60,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": true,
         "commandeered": false,
         "submerged": false
@@ -1407,6 +1553,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 12,
+        "engineFuelCapacity": 12,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": false,
         "commandeered": false,
         "submerged": false
@@ -1428,6 +1578,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 30,
+        "engineFuelCapacity": 30,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": false,
         "commandeered": false,
         "submerged": false
@@ -1449,6 +1603,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 120,
+        "engineFuelCapacity": 120,
+        "auxiliaryFuel": 800,
+        "auxiliaryFuelCapacity": 800,
         "allied": true,
         "commandeered": false,
         "submerged": false
@@ -1470,6 +1628,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 150,
+        "engineFuelCapacity": 150,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": true,
         "commandeered": false,
         "submerged": false
@@ -1491,6 +1653,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 60,
+        "engineFuelCapacity": 60,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": true,
         "commandeered": false,
         "submerged": false
@@ -1512,6 +1678,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 12,
+        "engineFuelCapacity": 12,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": false,
         "commandeered": false,
         "submerged": false
@@ -1533,6 +1703,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 12,
+        "engineFuelCapacity": 12,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": false,
         "commandeered": false,
         "submerged": false
@@ -1554,6 +1728,10 @@
         "fire": null,
         "burst": 0,
         "occupied": false,
+        "engineFuel": 30,
+        "engineFuelCapacity": 30,
+        "auxiliaryFuel": 0,
+        "auxiliaryFuelCapacity": 0,
         "allied": false,
         "commandeered": false,
         "submerged": false
@@ -1577,7 +1755,7 @@
     "exploration": {
       "fog": true,
       "requireExploration": true,
-      "exploredCount": 16778,
+      "exploredCount": 19200,
       "contacts": [
         {
           "id": "player-tank",
@@ -1646,6 +1824,17 @@
           "active": false
         },
         {
+          "id": "field-post-bridgelayer",
+          "x": -2790,
+          "y": 1260,
+          "label": "Scissors Bridgelayer",
+          "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
           "id": "field-post-maintenance",
           "x": -3010,
           "y": 1204,
@@ -1703,7 +1892,7 @@
         {
           "id": "mud-practice-recovery-rig",
           "x": -3440,
-          "y": 2885,
+          "y": 4485,
           "label": "Mud Recovery Rig",
           "allied": true,
           "disabled": false,
@@ -1714,7 +1903,7 @@
         {
           "id": "mud-practice-wrecker",
           "x": -3450,
-          "y": 2625,
+          "y": 4225,
           "label": "Mud Practice Wrecker",
           "allied": true,
           "disabled": false,
@@ -1725,9 +1914,20 @@
         {
           "id": "mud-practice-truck",
           "x": -3520,
-          "y": 2703,
+          "y": 4303,
           "label": "Mud Practice Truck",
           "allied": true,
+          "disabled": false,
+          "live": true,
+          "discovered": true,
+          "active": false
+        },
+        {
+          "id": "fuel-depot-truck",
+          "x": -2810,
+          "y": 2580,
+          "label": "Depot Fuel Truck",
+          "allied": false,
           "disabled": false,
           "live": true,
           "discovered": true,
@@ -1860,6 +2060,12 @@
           "radius": 570
         },
         {
+          "id": "field-post-bridgelayer",
+          "x": -2790,
+          "y": 1260,
+          "radius": 570
+        },
+        {
           "id": "field-post-maintenance",
           "x": -3010,
           "y": 1204,
@@ -1892,19 +2098,19 @@
         {
           "id": "mud-practice-recovery-rig",
           "x": -3440,
-          "y": 2885,
+          "y": 4485,
           "radius": 570
         },
         {
           "id": "mud-practice-wrecker",
           "x": -3450,
-          "y": 2625,
+          "y": 4225,
           "radius": 570
         },
         {
           "id": "mud-practice-truck",
           "x": -3520,
-          "y": 2703,
+          "y": 4303,
           "radius": 570
         },
         {
@@ -2318,6 +2524,14 @@
           "disabled": false
         },
         {
+          "id": "field-post-bridgelayer",
+          "x": -2790,
+          "y": 1260,
+          "allied": true,
+          "label": "Scissors Bridgelayer",
+          "disabled": false
+        },
+        {
           "id": "field-post-maintenance",
           "x": -3010,
           "y": 1204,
@@ -2360,7 +2574,7 @@
         {
           "id": "mud-practice-recovery-rig",
           "x": -3440,
-          "y": 2885,
+          "y": 4485,
           "allied": true,
           "label": "Mud Recovery Rig",
           "disabled": false
@@ -2368,7 +2582,7 @@
         {
           "id": "mud-practice-wrecker",
           "x": -3450,
-          "y": 2625,
+          "y": 4225,
           "allied": true,
           "label": "Mud Practice Wrecker",
           "disabled": false
@@ -2376,9 +2590,17 @@
         {
           "id": "mud-practice-truck",
           "x": -3520,
-          "y": 2703,
+          "y": 4303,
           "allied": true,
           "label": "Mud Practice Truck",
+          "disabled": false
+        },
+        {
+          "id": "fuel-depot-truck",
+          "x": -2810,
+          "y": 2580,
+          "allied": false,
+          "label": "Depot Fuel Truck",
           "disabled": false
         },
         {
@@ -2453,6 +2675,7 @@
         "field-post-wrecker": "live",
         "field-post-recovery-rig": "live",
         "field-post-service-tank": "live",
+        "field-post-bridgelayer": "live",
         "field-post-maintenance": "live",
         "field-post-pool-tank-1": "live",
         "field-post-pool-tank-2": "live",
@@ -2466,6 +2689,7 @@
         "mud-practice-recovery-rig": "live",
         "mud-practice-wrecker": "live",
         "mud-practice-truck": "live",
+        "fuel-depot-truck": "live",
         "train-practice-rig-1": "live",
         "train-practice-rig-2": "live",
         "train-practice-rig-3": "live",
@@ -2814,2867 +3038,17 @@
     "manifestStart": "/iron-salvo/",
     "scope": "/iron-salvo/",
     "display": "standalone",
-    "files": 250,
+    "files": 265,
     "nativeInstallApi": true,
     "promptWiring": true
   },
-  "entityConfigurationFilesInInstallCache": {
-    "config/bridges/masonry/definition.json": {
-      "id": "masonry",
-      "material": "masonry",
-      "asset": "bridge-masonry-overhead",
-      "impactAsset": "slate-roof-shell",
-      "debrisAsset": "slate-roof-rubble-light"
-    },
-    "config/bridges/masonry/tuning.json": {
-      "integrity": 280,
-      "ignition": 0
-    },
-    "config/bridges/steel/definition.json": {
-      "id": "steel",
-      "material": "steel",
-      "asset": "bridge-steel-overhead",
-      "impactAsset": "metal-roof-shell",
-      "debrisAsset": "metal-roof-rubble-light"
-    },
-    "config/bridges/steel/tuning.json": {
-      "integrity": 165,
-      "ignition": 0
-    },
-    "config/bridges/wood/definition.json": {
-      "id": "wood",
-      "material": "wood",
-      "asset": "bridge-overhead",
-      "impactAsset": "wood-roof-shell",
-      "debrisAsset": "wood-roof-rubble-light"
-    },
-    "config/bridges/wood/tuning.json": {
-      "integrity": 80,
-      "ignition": 0.42
-    },
-    "config/buildings/barn/definition.json": {
-      "id": "barn",
-      "asset": "barn",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.025,
-          0.05,
-          0.975,
-          0.95
-        ]
-      ]
-    },
-    "config/buildings/cabin/definition.json": {
-      "id": "cabin",
-      "asset": "cabin",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.055,
-          0.1,
-          0.945,
-          0.82
-        ],
-        [
-          0.27,
-          0.8,
-          0.74,
-          0.975
-        ]
-      ],
-      "damageProfile": "cabin",
-      "damage": {
-        "id": "cabin",
-        "art": {
-          "impact": "wood-roof-impact",
-          "shellImpact": "wood-roof-shell",
-          "ruin": "wood-roof-rubble-heavy",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/cabin/tuning.json": {
-      "maximum": 90,
-      "bump": 6,
-      "ram": 31,
-      "shell": 25,
-      "ignitionChance": 0.36,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/chapel/definition.json": {
-      "id": "chapel",
-      "asset": "chapel",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.325,
-          0.035,
-          0.67,
-          0.965
-        ],
-        [
-          0.04,
-          0.31,
-          0.96,
-          0.64
-        ]
-      ],
-      "damageProfile": "chapel",
-      "damage": {
-        "id": "chapel",
-        "art": {
-          "impact": "slate-roof-impact",
-          "shellImpact": "slate-roof-shell",
-          "ruin": "slate-roof-rubble-heavy",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/chapel/tuning.json": {
-      "maximum": 175,
-      "bump": 3,
-      "ram": 16,
-      "shell": 32,
-      "ignitionChance": 0.12,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/corrugated-barn/definition.json": {
-      "id": "corrugated-barn",
-      "art": {
-        "shell": "barn-shot",
-        "breach": "barn-breached",
-        "ruin": "barn-ruined",
-        "flame": "barn-flame",
-        "smoke": "barn-smoke"
-      },
-      "impactArt": {
-        "north": "barn-impact-north",
-        "east": "barn-impact-east",
-        "south": "barn-impact-south",
-        "west": "barn-impact-west",
-        "northwest": "barn-impact-northwest",
-        "northeast": "barn-impact-northeast",
-        "southwest": "barn-impact-southwest",
-        "southeast": "barn-impact-southeast"
-      },
-      "remnants": [
-        {
-          "offset": 46,
-          "width": 23,
-          "length": 51
-        }
-      ],
-      "damageProfile": "corrugated-barn",
-      "damage": {
-        "id": "corrugated-barn",
-        "art": {
-          "shell": "barn-shot",
-          "breach": "barn-breached",
-          "ruin": "barn-ruined",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "impactArt": {
-          "north": "barn-impact-north",
-          "east": "barn-impact-east",
-          "south": "barn-impact-south",
-          "west": "barn-impact-west",
-          "northwest": "barn-impact-northwest",
-          "northeast": "barn-impact-northeast",
-          "southwest": "barn-impact-southwest",
-          "southeast": "barn-impact-southeast"
-        },
-        "remnants": [
-          {
-            "offset": 46,
-            "width": 23,
-            "length": 51
-          }
-        ]
-      }
-    },
-    "config/buildings/corrugated-barn/tuning.json": {
-      "maximum": 100,
-      "bump": 7,
-      "ram": 34,
-      "shell": 24,
-      "breachAt": 45,
-      "ignitionChance": 0.32,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/field-canvas-tent/definition.json": {
-      "id": "field-canvas-tent",
-      "asset": "field-canvas-tent",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.055,
-          0.03,
-          0.945,
-          0.97
-        ]
-      ],
-      "damageProfile": "field-canvas"
-    },
-    "config/buildings/field-canvas/definition.json": {
-      "id": "field-canvas",
-      "art": {
-        "impact": "canvas-impact",
-        "shellImpact": "canvas-shell",
-        "ruin": "canvas-ruin",
-        "flame": "barn-flame",
-        "smoke": "barn-smoke"
-      },
-      "damageProfile": "field-canvas",
-      "damage": {
-        "id": "field-canvas",
-        "art": {
-          "impact": "canvas-impact",
-          "shellImpact": "canvas-shell",
-          "ruin": "canvas-ruin",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/field-canvas/tuning.json": {
-      "maximum": 32,
-      "bump": 9,
-      "ram": 36,
-      "shell": 18,
-      "ignitionChance": 1,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/field-guard-shack/definition.json": {
-      "id": "field-guard-shack",
-      "asset": "field-guard-shack",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.015,
-          0.04,
-          0.75,
-          0.96
-        ]
-      ],
-      "damageProfile": "privy"
-    },
-    "config/buildings/field-medical-tent/definition.json": {
-      "id": "field-medical-tent",
-      "asset": "field-medical-tent",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.055,
-          0.03,
-          0.945,
-          0.97
-        ]
-      ],
-      "damageProfile": "field-canvas"
-    },
-    "config/buildings/field-workshop-tent/definition.json": {
-      "id": "field-workshop-tent",
-      "asset": "field-workshop-tent",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.055,
-          0.03,
-          0.945,
-          0.97
-        ]
-      ],
-      "damageProfile": "field-canvas"
-    },
-    "config/buildings/granary/definition.json": {
-      "id": "granary",
-      "asset": "granary",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.065,
-          0.105,
-          0.94,
-          0.89
-        ]
-      ],
-      "damageProfile": "granary",
-      "damage": {
-        "id": "granary",
-        "art": {
-          "impact": "slate-roof-impact",
-          "shellImpact": "slate-roof-shell",
-          "ruin": "slate-roof-rubble-light",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/granary/tuning.json": {
-      "maximum": 93,
-      "bump": 6,
-      "ram": 28,
-      "shell": 25,
-      "ignitionChance": 0.25,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/house/definition.json": {
-      "id": "house",
-      "asset": "house",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.025,
-          0.025,
-          0.975,
-          0.975
-        ]
-      ],
-      "damageProfile": "house",
-      "damage": {
-        "id": "house",
-        "art": {
-          "impact": "clay-roof-impact",
-          "shellImpact": "clay-roof-shell",
-          "ruin": "clay-roof-rubble-heavy",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/house/tuning.json": {
-      "maximum": 125,
-      "bump": 4,
-      "ram": 20,
-      "shell": 26,
-      "ignitionChance": 0.2,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/inn/definition.json": {
-      "id": "inn",
-      "asset": "inn",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.04,
-          0.085,
-          0.745,
-          0.79
-        ],
-        [
-          0.745,
-          0.4,
-          0.97,
-          0.79
-        ],
-        [
-          0.2,
-          0.72,
-          0.55,
-          0.94
-        ]
-      ],
-      "damageProfile": "inn",
-      "damage": {
-        "id": "inn",
-        "art": {
-          "impact": "clay-roof-impact",
-          "shellImpact": "clay-roof-shell",
-          "ruin": "clay-roof-rubble-heavy",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/inn/tuning.json": {
-      "maximum": 150,
-      "bump": 4,
-      "ram": 18,
-      "shell": 30,
-      "ignitionChance": 0.2,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/machine-shed/definition.json": {
-      "id": "machine-shed",
-      "asset": "machine-shed",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.035,
-          0.035,
-          0.96,
-          0.61
-        ],
-        [
-          0.5,
-          0.59,
-          0.96,
-          0.955
-        ]
-      ],
-      "damageProfile": "machine-shed",
-      "damage": {
-        "id": "machine-shed",
-        "art": {
-          "impact": "metal-roof-impact",
-          "shellImpact": "metal-roof-shell",
-          "ruin": "metal-roof-rubble-light",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/machine-shed/tuning.json": {
-      "maximum": 95,
-      "bump": 6,
-      "ram": 31,
-      "shell": 26,
-      "ignitionChance": 0.24,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/market-shed/definition.json": {
-      "id": "market-shed",
-      "asset": "market-shed",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.045,
-          0.105,
-          0.955,
-          0.88
-        ]
-      ],
-      "damageProfile": "market-shed",
-      "damage": {
-        "id": "market-shed",
-        "art": {
-          "impact": "clay-roof-impact",
-          "shellImpact": "clay-roof-shell",
-          "ruin": "clay-roof-rubble-light",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "tint": "saturate(.65) brightness(1.08)",
-        "fitRuin": true
-      }
-    },
-    "config/buildings/market-shed/tuning.json": {
-      "maximum": 65,
-      "bump": 8,
-      "ram": 36,
-      "shell": 23,
-      "ignitionChance": 0.35,
-      "collapseAt": 12,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/privy/definition.json": {
-      "id": "privy",
-      "asset": "privy",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.075,
-          0.095,
-          0.91,
-          0.85
-        ]
-      ],
-      "damageProfile": "privy",
-      "damage": {
-        "id": "privy",
-        "art": {
-          "impact": "wood-roof-impact",
-          "shellImpact": "wood-roof-shell",
-          "ruin": "wood-roof-rubble-light",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/privy/tuning.json": {
-      "maximum": 47,
-      "bump": 8,
-      "ram": 34,
-      "shell": 22,
-      "ignitionChance": 0.36,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/red-barn/definition.json": {
-      "id": "red-barn",
-      "asset": "red-barn",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.025,
-          0.025,
-          0.975,
-          0.975
-        ]
-      ],
-      "damageProfile": "red-barn",
-      "damage": {
-        "id": "red-barn",
-        "art": {
-          "impact": "red-barn-impact",
-          "shellImpact": "red-barn-shell-impact",
-          "breach": "red-barn-breached",
-          "ruin": "red-barn-ruined",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "remnants": [
-          {
-            "offset": 46,
-            "width": 24,
-            "length": 143
-          }
-        ],
-        "baseWidth": 120
-      }
-    },
-    "config/buildings/red-barn/tuning.json": {
-      "maximum": 100,
-      "bump": 7,
-      "ram": 34,
-      "shell": 24,
-      "breachAt": 45,
-      "ignitionChance": 0.32,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/shed/definition.json": {
-      "id": "shed",
-      "asset": "shed",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.04,
-          0.035,
-          0.94,
-          0.96
-        ]
-      ],
-      "damageProfile": "shed",
-      "damage": {
-        "id": "shed",
-        "art": {
-          "impact": "clay-roof-impact",
-          "shellImpact": "clay-roof-shell",
-          "ruin": "clay-roof-rubble-light",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/shed/tuning.json": {
-      "maximum": 75,
-      "bump": 7,
-      "ram": 35,
-      "shell": 24,
-      "ignitionChance": 0.32,
-      "collapseAt": 12,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/slate-farmhouse/definition.json": {
-      "id": "slate-farmhouse",
-      "asset": "slate-farmhouse",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.055,
-          0.1,
-          0.94,
-          0.62
-        ],
-        [
-          0.055,
-          0.6,
-          0.44,
-          0.96
-        ]
-      ],
-      "damageProfile": "slate-farmhouse",
-      "damage": {
-        "id": "slate-farmhouse",
-        "art": {
-          "impact": "slate-roof-impact",
-          "shellImpact": "slate-roof-shell",
-          "ruin": "slate-roof-rubble-heavy",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/slate-farmhouse/tuning.json": {
-      "maximum": 150,
-      "bump": 4,
-      "ram": 19,
-      "shell": 28,
-      "ignitionChance": 0.16,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/store/definition.json": {
-      "id": "store",
-      "asset": "store",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.045,
-          0.035,
-          0.95,
-          0.88
-        ]
-      ],
-      "damageProfile": "store",
-      "damage": {
-        "id": "store",
-        "art": {
-          "impact": "slate-roof-impact",
-          "shellImpact": "slate-roof-shell",
-          "ruin": "slate-roof-rubble-heavy",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/store/tuning.json": {
-      "maximum": 130,
-      "bump": 4,
-      "ram": 21,
-      "shell": 28,
-      "ignitionChance": 0.17,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/town-cottage/definition.json": {
-      "id": "town-cottage",
-      "asset": "town-cottage",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.055,
-          0.1,
-          0.95,
-          0.82
-        ],
-        [
-          0.62,
-          0.8,
-          0.92,
-          0.91
-        ]
-      ],
-      "damageProfile": "town-cottage",
-      "damage": {
-        "id": "town-cottage",
-        "art": {
-          "impact": "clay-roof-impact",
-          "shellImpact": "clay-roof-shell",
-          "ruin": "clay-roof-rubble-heavy",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/town-cottage/tuning.json": {
-      "maximum": 105,
-      "bump": 5,
-      "ram": 25,
-      "shell": 26,
-      "ignitionChance": 0.23,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/workshop/definition.json": {
-      "id": "workshop",
-      "asset": "workshop",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.035,
-          0.04,
-          0.96,
-          0.62
-        ],
-        [
-          0.49,
-          0.6,
-          0.96,
-          0.955
-        ]
-      ],
-      "damageProfile": "workshop",
-      "damage": {
-        "id": "workshop",
-        "art": {
-          "impact": "metal-roof-impact",
-          "shellImpact": "metal-roof-shell",
-          "ruin": "metal-roof-rubble-heavy",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/workshop/tuning.json": {
-      "maximum": 125,
-      "bump": 5,
-      "ram": 23,
-      "shell": 28,
-      "ignitionChance": 0.21,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/objects/bridge-overhead/definition.json": {
-      "id": "bridge-overhead",
-      "asset": "bridge-overhead",
-      "building": false,
-      "rotates": true
-    },
-    "config/objects/conifer/definition.json": {
-      "id": "conifer",
-      "asset": "conifer",
-      "building": false,
-      "rotates": false
-    },
-    "config/objects/farm-wagon/definition.json": {
-      "id": "farm-wagon",
-      "asset": "farm-wagon",
-      "building": false,
-      "rotates": true,
-      "baseWidth": 39,
-      "tipped": {
-        "width": 25,
-        "length": 50
-      },
-      "wreck": {
-        "width": 24,
-        "length": 44
-      },
-      "art": {
-        "tipped": "farm-wagon-tipped",
-        "wreck": "farm-wagon-wreck",
-        "flame": "barn-flame",
-        "smoke": "barn-smoke"
-      }
-    },
-    "config/objects/farm-wagon/tuning.json": {
-      "massLb": 1430,
-      "horsepower": 0,
-      "tipSpeed": 72,
-      "burstTime": 0.68,
-      "transfer": 0.95
-    },
-    "config/objects/fence-overhead/definition.json": {
-      "id": "fence-overhead",
-      "asset": "fence-overhead",
-      "building": false,
-      "rotates": true
-    },
-    "config/objects/field-cargo/definition.json": {
-      "id": "field-cargo",
-      "asset": "field-cargo",
-      "building": false,
-      "rotates": true
-    },
-    "config/objects/field-fuel-drums/definition.json": {
-      "id": "field-fuel-drums",
-      "asset": "field-fuel-drums",
-      "building": false,
-      "rotates": true
-    },
-    "config/objects/field-sandbags/definition.json": {
-      "id": "field-sandbags",
-      "asset": "field-sandbags",
-      "building": false,
-      "rotates": true
-    },
-    "config/objects/field-tools/definition.json": {
-      "id": "field-tools",
-      "asset": "field-tools",
-      "building": false,
-      "rotates": true
-    },
-    "config/objects/gold-tree/definition.json": {
-      "id": "gold-tree",
-      "asset": "gold-tree",
-      "building": false,
-      "rotates": false
-    },
-    "config/objects/hay-bale/definition.json": {
-      "id": "hay-bale",
-      "rolling": true,
-      "shellImmune": true
-    },
-    "config/objects/hay-bale/tuning.json": {
-      "massLb": 400,
-      "horsepower": 0,
-      "transfer": 0.98
-    },
-    "config/objects/hay-bales/definition.json": {
-      "id": "hay-bales",
-      "asset": "hay-bales",
-      "building": false,
-      "rotates": true
-    },
-    "config/objects/oak/definition.json": {
-      "id": "oak",
-      "asset": "oak",
-      "building": false,
-      "rotates": false
-    },
-    "config/objects/reeds/definition.json": {
-      "id": "reeds",
-      "asset": "reeds",
-      "building": false,
-      "rotates": false
-    },
-    "config/objects/rocks/definition.json": {
-      "id": "rocks",
-      "asset": "rocks",
-      "building": false,
-      "rotates": false
-    },
-    "config/objects/shrub/definition.json": {
-      "id": "shrub",
-      "asset": "shrub",
-      "building": false,
-      "rotates": false
-    },
-    "config/objects/supply-crates/definition.json": {
-      "id": "supply-crates",
-      "asset": "supply-crates",
-      "building": false,
-      "rotates": true
-    },
-    "config/objects/tuft/definition.json": {
-      "id": "tuft",
-      "asset": "tuft",
-      "building": false,
-      "rotates": true
-    },
-    "config/objects/water-trough/definition.json": {
-      "id": "water-trough",
-      "asset": "water-trough",
-      "building": false,
-      "rotates": true
-    },
-    "config/terrain/grass/definition.json": {
-      "id": "grass",
-      "material": "grass"
-    },
-    "config/terrain/grass/tuning.json": {
-      "speed": 0.7,
-      "acceleration": 0.62,
-      "braking": 0.9,
-      "turn": 0.85
-    },
-    "config/terrain/mud/definition.json": {
-      "id": "mud",
-      "surfaces": [
-        "mud",
-        "deep-mud"
-      ],
-      "vehicleClasses": [
-        "car",
-        "truck",
-        "wrecker",
-        "jeep",
-        "tractor",
-        "tracked"
-      ]
-    },
-    "config/terrain/mud/tuning.json": {
-      "car": {
-        "shallow": 0.26,
-        "deep": 0.09,
-        "bogSamples": 3
-      },
-      "truck": {
-        "shallow": 0.35,
-        "deep": 0.15,
-        "bogSamples": 4
-      },
-      "wrecker": {
-        "shallow": 0.42,
-        "deep": 0.19,
-        "bogSamples": 5
-      },
-      "jeep": {
-        "shallow": 0.51,
-        "deep": 0.24,
-        "bogSamples": 6
-      },
-      "tractor": {
-        "shallow": 0.47,
-        "deep": 0.21,
-        "bogSamples": 6
-      },
-      "tracked": {
-        "shallow": 0.55,
-        "deep": 0.18
-      }
-    },
-    "config/terrain/road/definition.json": {
-      "id": "road",
-      "material": "dirt-road"
-    },
-    "config/terrain/road/tuning.json": {
-      "speedMultiplier": 1.0566037735849056
-    },
-    "config/terrain/water/definition.json": {
-      "id": "water",
-      "material": "water"
-    },
-    "config/terrain/water/tuning.json": {
-      "channelWidth": 157,
-      "unsupportedTracks": 4,
-      "sinkDelay": 0.36
-    },
-    "config/vehicles/civilian-lorry/definition.json": {
-      "id": "civilian-lorry",
-      "label": "Civilian cargo truck",
-      "asset": "civilian-lorry",
-      "building": false,
-      "rotates": true,
-      "mudClass": "truck",
-      "track": false,
-      "armed": false,
-      "glass": [
-        [
-          0.5,
-          0.207,
-          0.45,
-          0.028
-        ],
-        [
-          0.5,
-          0.398,
-          0.53,
-          0.035
-        ]
-      ]
-    },
-    "config/vehicles/civilian-lorry/tuning.json": {
-      "massLb": 5500,
-      "horsepower": 120,
-      "integrity": 71,
-      "ignition": 0.37,
-      "movement": {
-        "forward": 151,
-        "reverse": 61,
-        "acceleration": 183,
-        "braking": 305,
-        "turn": 2.15
-      },
-      "wadingDepth": 0.55
-    },
-    "config/vehicles/civilian-saloon/definition.json": {
-      "id": "civilian-saloon",
-      "label": "Blue civilian saloon",
-      "asset": "civilian-saloon",
-      "building": false,
-      "rotates": true,
-      "mudClass": "car",
-      "track": false,
-      "armed": false,
-      "glass": [
-        [
-          0.49,
-          0.362,
-          0.46,
-          0.039
-        ],
-        [
-          0.5,
-          0.812,
-          0.36,
-          0.041
-        ]
-      ]
-    },
-    "config/vehicles/civilian-saloon/tuning.json": {
-      "massLb": 3400,
-      "horsepower": 95,
-      "integrity": 58,
-      "ignition": 0.4,
-      "movement": {
-        "forward": 201,
-        "reverse": 74,
-        "acceleration": 262,
-        "braking": 395,
-        "turn": 2.72
-      },
-      "wadingDepth": 0.34
-    },
-    "config/vehicles/civilian-sedan/definition.json": {
-      "id": "civilian-sedan",
-      "label": "Maroon civilian sedan",
-      "asset": "civilian-sedan",
-      "building": false,
-      "rotates": true,
-      "mudClass": "car",
-      "track": false,
-      "armed": false,
-      "glass": [
-        [
-          0.5,
-          0.402,
-          0.49,
-          0.054
-        ],
-        [
-          0.5,
-          0.82,
-          0.38,
-          0.032
-        ]
-      ]
-    },
-    "config/vehicles/civilian-sedan/tuning.json": {
-      "massLb": 3100,
-      "horsepower": 85,
-      "integrity": 54,
-      "ignition": 0.4,
-      "movement": {
-        "forward": 190,
-        "reverse": 70,
-        "acceleration": 251,
-        "braking": 380,
-        "turn": 2.75
-      },
-      "wadingDepth": 0.33
-    },
-    "config/vehicles/engineer-truck/definition.json": {
-      "id": "engineer-truck",
-      "label": "Army engineer truck",
-      "asset": "engineer-truck",
-      "building": false,
-      "rotates": true,
-      "mudClass": "truck",
-      "track": false,
-      "armed": false
-    },
-    "config/vehicles/engineer-truck/tuning.json": {
-      "massLb": 16000,
-      "horsepower": 90,
-      "integrity": 84,
-      "ignition": 0.38,
-      "movement": {
-        "forward": 142,
-        "reverse": 56,
-        "acceleration": 165,
-        "braking": 294,
-        "turn": 1.95
-      },
-      "wadingDepth": 0.57
-    },
-    "config/vehicles/field-jeep/definition.json": {
-      "id": "field-jeep",
-      "label": "Army Jeep",
-      "asset": "field-jeep",
-      "building": false,
-      "rotates": true,
-      "mudClass": "jeep",
-      "track": false,
-      "armed": false
-    },
-    "config/vehicles/field-jeep/tuning.json": {
-      "massLb": 2500,
-      "horsepower": 60,
-      "integrity": 65,
-      "ignition": 0.4,
-      "movement": {
-        "forward": 187,
-        "reverse": 66,
-        "acceleration": 235,
-        "braking": 346,
-        "turn": 2.5
-      },
-      "wadingDepth": 0.46
-    },
-    "config/vehicles/field-recovery-rig/definition.json": {
-      "id": "field-recovery-rig",
-      "label": "Heavy recovery rig",
-      "asset": "field-recovery-rig",
-      "building": false,
-      "rotates": true,
-      "mudClass": "tracked",
-      "track": false,
-      "armed": false
-    },
-    "config/vehicles/field-recovery-rig/tuning.json": {
-      "massLb": 100000,
-      "horsepower": 1500,
-      "integrity": 145,
-      "ignition": 0.32,
-      "movement": {
-        "forward": 112,
-        "reverse": 53,
-        "acceleration": 135,
-        "braking": 260,
-        "turn": 1.5
-      },
-      "wadingDepth": 0.63
-    },
-    "config/vehicles/field-wrecker/definition.json": {
-      "id": "field-wrecker",
-      "label": "Light wrecker",
-      "asset": "field-wrecker",
-      "building": false,
-      "rotates": true,
-      "mudClass": "wrecker",
-      "track": false,
-      "armed": false
-    },
-    "config/vehicles/field-wrecker/tuning.json": {
-      "massLb": 12350,
-      "horsepower": 120,
-      "integrity": 92,
-      "ignition": 0.38,
-      "movement": {
-        "forward": 145,
-        "reverse": 58,
-        "acceleration": 175,
-        "braking": 289,
-        "turn": 1.9
-      },
-      "wadingDepth": 0.58
-    },
-    "config/vehicles/fuel-truck/definition.json": {
-      "id": "fuel-truck",
-      "label": "Army fuel truck",
-      "asset": "fuel-truck",
-      "building": false,
-      "rotates": true,
-      "mudClass": "truck",
-      "track": false,
-      "armed": false,
-      "fuel": true,
-      "glass": [
-        [
-          0.48,
-          0.165,
-          0.43,
-          0.025
-        ],
-        [
-          0.48,
-          0.334,
-          0.41,
-          0.029
-        ]
-      ]
-    },
-    "config/vehicles/fuel-truck/tuning.json": {
-      "massLb": 24000,
-      "horsepower": 100,
-      "integrity": 82,
-      "ignition": 0.7,
-      "movement": {
-        "forward": 141,
-        "reverse": 56,
-        "acceleration": 169,
-        "braking": 290,
-        "turn": 1.92
-      },
-      "wadingDepth": 0.54
-    },
-    "config/vehicles/green-tractor/definition.json": {
-      "id": "green-tractor",
-      "label": "Green farm tractor",
-      "asset": "green-tractor",
-      "building": false,
-      "rotates": true,
-      "mudClass": "tractor",
-      "track": false,
-      "armed": false,
-      "pushInteraction": {
-        "tipped": {
-          "width": 30,
-          "length": 41
-        },
-        "wreck": {
-          "width": 29,
-          "length": 39
-        },
-        "art": {
-          "tipped": "green-tractor-tipped",
-          "wreck": "green-tractor-wreck",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        }
-      }
-    },
-    "config/vehicles/green-tractor/tuning.json": {
-      "massLb": 7050,
-      "horsepower": 40,
-      "integrity": 46,
-      "ignition": 0.48,
-      "movement": {
-        "forward": 95,
-        "reverse": 45,
-        "acceleration": 155,
-        "braking": 250,
-        "turn": 2.5
-      },
-      "wadingDepth": 0.5
-    },
-    "config/vehicles/light-tank/definition.json": {
-      "id": "light-tank",
-      "label": "Light tank",
-      "asset": "light-tank",
-      "building": false,
-      "rotates": true,
-      "mudClass": "tracked",
-      "track": true,
-      "armed": true,
-      "weaponId": "tank-cannon",
-      "turretAsset": "light-tank-turret"
-    },
-    "config/vehicles/light-tank/tuning.json": {
-      "massLb": 32000,
-      "horsepower": 500,
-      "integrity": 118,
-      "ignition": 0.32,
-      "movement": {
-        "forward": 175,
-        "reverse": 97,
-        "acceleration": 260,
-        "braking": 365,
-        "turn": 2.18
-      },
-      "wadingDepth": 0.66
-    },
-    "config/vehicles/maintenance-truck/definition.json": {
-      "id": "maintenance-truck",
-      "label": "Army maintenance truck",
-      "asset": "maintenance-truck",
-      "building": false,
-      "rotates": true,
-      "mudClass": "truck",
-      "track": false,
-      "armed": false,
-      "glass": [
-        [
-          0.48,
-          0.165,
-          0.43,
-          0.025
-        ]
-      ]
-    },
-    "config/vehicles/maintenance-truck/tuning.json": {
-      "massLb": 20000,
-      "horsepower": 110,
-      "integrity": 88,
-      "ignition": 0.38,
-      "movement": {
-        "forward": 145,
-        "reverse": 58,
-        "acceleration": 171,
-        "braking": 298,
-        "turn": 2
-      },
-      "wadingDepth": 0.6
-    },
-    "config/vehicles/player-tank/definition.json": {
-      "id": "player-tank",
-      "label": "Medium tank",
-      "asset": "hull",
-      "building": false,
-      "rotates": true,
-      "mudClass": "tracked",
-      "track": true,
-      "armed": true,
-      "weaponId": "tank-cannon",
-      "turretAsset": "turret",
-      "hullGeometry": {
-        "width": 62.5,
-        "height": 104,
-        "pivotX": 0.5,
-        "pivotY": 0.502,
-        "mountY": -4
-      },
-      "collisionFootprint": {
-        "width": 61,
-        "length": 100
-      },
-      "turretGeometry": {
-        "width": 33.5,
-        "height": 76.5,
-        "pivotX": 0.503,
-        "pivotY": 0.767,
-        "muzzle": 57
-      }
-    },
-    "config/vehicles/player-tank/tuning.json": {
-      "massLb": 66140,
-      "horsepower": 1500,
-      "integrity": 150,
-      "ignition": 0.28,
-      "movement": {
-        "forward": 159,
-        "reverse": 91,
-        "acceleration": 246,
-        "braking": 312,
-        "turn": 1.95
-      },
-      "wadingDepth": 0.72
-    },
-    "config/vehicles/red-tractor/definition.json": {
-      "id": "red-tractor",
-      "label": "Red farm tractor",
-      "asset": "red-tractor",
-      "building": false,
-      "rotates": true,
-      "mudClass": "tractor",
-      "track": false,
-      "armed": false,
-      "pushInteraction": {
-        "tipped": {
-          "width": 30,
-          "length": 44
-        },
-        "wreck": {
-          "width": 29,
-          "length": 42
-        },
-        "art": {
-          "tipped": "tractor-tipped",
-          "wreck": "tractor-wreck",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        }
-      }
-    },
-    "config/vehicles/red-tractor/tuning.json": {
-      "massLb": 5730,
-      "horsepower": 35,
-      "integrity": 42,
-      "ignition": 0.48,
-      "movement": {
-        "forward": 89,
-        "reverse": 43,
-        "acceleration": 150,
-        "braking": 245,
-        "turn": 2.6
-      },
-      "wadingDepth": 0.48
-    },
-    "config/weapons/tank-cannon/definition.json": {
-      "id": "tank-cannon",
-      "projectileType": "shell"
-    },
-    "config/weapons/tank-cannon/tuning.json": {
-      "aimRate": 4.7,
-      "projectileSpeed": 720,
-      "maxFlightTime": 0.55
-    }
+  "configurationInInstallCache": {
+    "phase2": "offline-cache-check",
+    "schemaVersion": 1
   },
-  "entityConfigurationFilesFetchedOffline": {
-    "config/bridges/masonry/definition.json": {
-      "id": "masonry",
-      "material": "masonry",
-      "asset": "bridge-masonry-overhead",
-      "impactAsset": "slate-roof-shell",
-      "debrisAsset": "slate-roof-rubble-light"
-    },
-    "config/bridges/masonry/tuning.json": {
-      "integrity": 280,
-      "ignition": 0
-    },
-    "config/bridges/steel/definition.json": {
-      "id": "steel",
-      "material": "steel",
-      "asset": "bridge-steel-overhead",
-      "impactAsset": "metal-roof-shell",
-      "debrisAsset": "metal-roof-rubble-light"
-    },
-    "config/bridges/steel/tuning.json": {
-      "integrity": 165,
-      "ignition": 0
-    },
-    "config/bridges/wood/definition.json": {
-      "id": "wood",
-      "material": "wood",
-      "asset": "bridge-overhead",
-      "impactAsset": "wood-roof-shell",
-      "debrisAsset": "wood-roof-rubble-light"
-    },
-    "config/bridges/wood/tuning.json": {
-      "integrity": 80,
-      "ignition": 0.42
-    },
-    "config/buildings/barn/definition.json": {
-      "id": "barn",
-      "asset": "barn",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.025,
-          0.05,
-          0.975,
-          0.95
-        ]
-      ]
-    },
-    "config/buildings/cabin/definition.json": {
-      "id": "cabin",
-      "asset": "cabin",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.055,
-          0.1,
-          0.945,
-          0.82
-        ],
-        [
-          0.27,
-          0.8,
-          0.74,
-          0.975
-        ]
-      ],
-      "damageProfile": "cabin",
-      "damage": {
-        "id": "cabin",
-        "art": {
-          "impact": "wood-roof-impact",
-          "shellImpact": "wood-roof-shell",
-          "ruin": "wood-roof-rubble-heavy",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/cabin/tuning.json": {
-      "maximum": 90,
-      "bump": 6,
-      "ram": 31,
-      "shell": 25,
-      "ignitionChance": 0.36,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/chapel/definition.json": {
-      "id": "chapel",
-      "asset": "chapel",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.325,
-          0.035,
-          0.67,
-          0.965
-        ],
-        [
-          0.04,
-          0.31,
-          0.96,
-          0.64
-        ]
-      ],
-      "damageProfile": "chapel",
-      "damage": {
-        "id": "chapel",
-        "art": {
-          "impact": "slate-roof-impact",
-          "shellImpact": "slate-roof-shell",
-          "ruin": "slate-roof-rubble-heavy",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/chapel/tuning.json": {
-      "maximum": 175,
-      "bump": 3,
-      "ram": 16,
-      "shell": 32,
-      "ignitionChance": 0.12,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/corrugated-barn/definition.json": {
-      "id": "corrugated-barn",
-      "art": {
-        "shell": "barn-shot",
-        "breach": "barn-breached",
-        "ruin": "barn-ruined",
-        "flame": "barn-flame",
-        "smoke": "barn-smoke"
-      },
-      "impactArt": {
-        "north": "barn-impact-north",
-        "east": "barn-impact-east",
-        "south": "barn-impact-south",
-        "west": "barn-impact-west",
-        "northwest": "barn-impact-northwest",
-        "northeast": "barn-impact-northeast",
-        "southwest": "barn-impact-southwest",
-        "southeast": "barn-impact-southeast"
-      },
-      "remnants": [
-        {
-          "offset": 46,
-          "width": 23,
-          "length": 51
-        }
-      ],
-      "damageProfile": "corrugated-barn",
-      "damage": {
-        "id": "corrugated-barn",
-        "art": {
-          "shell": "barn-shot",
-          "breach": "barn-breached",
-          "ruin": "barn-ruined",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "impactArt": {
-          "north": "barn-impact-north",
-          "east": "barn-impact-east",
-          "south": "barn-impact-south",
-          "west": "barn-impact-west",
-          "northwest": "barn-impact-northwest",
-          "northeast": "barn-impact-northeast",
-          "southwest": "barn-impact-southwest",
-          "southeast": "barn-impact-southeast"
-        },
-        "remnants": [
-          {
-            "offset": 46,
-            "width": 23,
-            "length": 51
-          }
-        ]
-      }
-    },
-    "config/buildings/corrugated-barn/tuning.json": {
-      "maximum": 100,
-      "bump": 7,
-      "ram": 34,
-      "shell": 24,
-      "breachAt": 45,
-      "ignitionChance": 0.32,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/field-canvas-tent/definition.json": {
-      "id": "field-canvas-tent",
-      "asset": "field-canvas-tent",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.055,
-          0.03,
-          0.945,
-          0.97
-        ]
-      ],
-      "damageProfile": "field-canvas"
-    },
-    "config/buildings/field-canvas/definition.json": {
-      "id": "field-canvas",
-      "art": {
-        "impact": "canvas-impact",
-        "shellImpact": "canvas-shell",
-        "ruin": "canvas-ruin",
-        "flame": "barn-flame",
-        "smoke": "barn-smoke"
-      },
-      "damageProfile": "field-canvas",
-      "damage": {
-        "id": "field-canvas",
-        "art": {
-          "impact": "canvas-impact",
-          "shellImpact": "canvas-shell",
-          "ruin": "canvas-ruin",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/field-canvas/tuning.json": {
-      "maximum": 32,
-      "bump": 9,
-      "ram": 36,
-      "shell": 18,
-      "ignitionChance": 1,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/field-guard-shack/definition.json": {
-      "id": "field-guard-shack",
-      "asset": "field-guard-shack",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.015,
-          0.04,
-          0.75,
-          0.96
-        ]
-      ],
-      "damageProfile": "privy"
-    },
-    "config/buildings/field-medical-tent/definition.json": {
-      "id": "field-medical-tent",
-      "asset": "field-medical-tent",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.055,
-          0.03,
-          0.945,
-          0.97
-        ]
-      ],
-      "damageProfile": "field-canvas"
-    },
-    "config/buildings/field-workshop-tent/definition.json": {
-      "id": "field-workshop-tent",
-      "asset": "field-workshop-tent",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.055,
-          0.03,
-          0.945,
-          0.97
-        ]
-      ],
-      "damageProfile": "field-canvas"
-    },
-    "config/buildings/granary/definition.json": {
-      "id": "granary",
-      "asset": "granary",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.065,
-          0.105,
-          0.94,
-          0.89
-        ]
-      ],
-      "damageProfile": "granary",
-      "damage": {
-        "id": "granary",
-        "art": {
-          "impact": "slate-roof-impact",
-          "shellImpact": "slate-roof-shell",
-          "ruin": "slate-roof-rubble-light",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/granary/tuning.json": {
-      "maximum": 93,
-      "bump": 6,
-      "ram": 28,
-      "shell": 25,
-      "ignitionChance": 0.25,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/house/definition.json": {
-      "id": "house",
-      "asset": "house",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.025,
-          0.025,
-          0.975,
-          0.975
-        ]
-      ],
-      "damageProfile": "house",
-      "damage": {
-        "id": "house",
-        "art": {
-          "impact": "clay-roof-impact",
-          "shellImpact": "clay-roof-shell",
-          "ruin": "clay-roof-rubble-heavy",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/house/tuning.json": {
-      "maximum": 125,
-      "bump": 4,
-      "ram": 20,
-      "shell": 26,
-      "ignitionChance": 0.2,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/inn/definition.json": {
-      "id": "inn",
-      "asset": "inn",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.04,
-          0.085,
-          0.745,
-          0.79
-        ],
-        [
-          0.745,
-          0.4,
-          0.97,
-          0.79
-        ],
-        [
-          0.2,
-          0.72,
-          0.55,
-          0.94
-        ]
-      ],
-      "damageProfile": "inn",
-      "damage": {
-        "id": "inn",
-        "art": {
-          "impact": "clay-roof-impact",
-          "shellImpact": "clay-roof-shell",
-          "ruin": "clay-roof-rubble-heavy",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/inn/tuning.json": {
-      "maximum": 150,
-      "bump": 4,
-      "ram": 18,
-      "shell": 30,
-      "ignitionChance": 0.2,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/machine-shed/definition.json": {
-      "id": "machine-shed",
-      "asset": "machine-shed",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.035,
-          0.035,
-          0.96,
-          0.61
-        ],
-        [
-          0.5,
-          0.59,
-          0.96,
-          0.955
-        ]
-      ],
-      "damageProfile": "machine-shed",
-      "damage": {
-        "id": "machine-shed",
-        "art": {
-          "impact": "metal-roof-impact",
-          "shellImpact": "metal-roof-shell",
-          "ruin": "metal-roof-rubble-light",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/machine-shed/tuning.json": {
-      "maximum": 95,
-      "bump": 6,
-      "ram": 31,
-      "shell": 26,
-      "ignitionChance": 0.24,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/market-shed/definition.json": {
-      "id": "market-shed",
-      "asset": "market-shed",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.045,
-          0.105,
-          0.955,
-          0.88
-        ]
-      ],
-      "damageProfile": "market-shed",
-      "damage": {
-        "id": "market-shed",
-        "art": {
-          "impact": "clay-roof-impact",
-          "shellImpact": "clay-roof-shell",
-          "ruin": "clay-roof-rubble-light",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "tint": "saturate(.65) brightness(1.08)",
-        "fitRuin": true
-      }
-    },
-    "config/buildings/market-shed/tuning.json": {
-      "maximum": 65,
-      "bump": 8,
-      "ram": 36,
-      "shell": 23,
-      "ignitionChance": 0.35,
-      "collapseAt": 12,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/privy/definition.json": {
-      "id": "privy",
-      "asset": "privy",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.075,
-          0.095,
-          0.91,
-          0.85
-        ]
-      ],
-      "damageProfile": "privy",
-      "damage": {
-        "id": "privy",
-        "art": {
-          "impact": "wood-roof-impact",
-          "shellImpact": "wood-roof-shell",
-          "ruin": "wood-roof-rubble-light",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/privy/tuning.json": {
-      "maximum": 47,
-      "bump": 8,
-      "ram": 34,
-      "shell": 22,
-      "ignitionChance": 0.36,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/red-barn/definition.json": {
-      "id": "red-barn",
-      "asset": "red-barn",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.025,
-          0.025,
-          0.975,
-          0.975
-        ]
-      ],
-      "damageProfile": "red-barn",
-      "damage": {
-        "id": "red-barn",
-        "art": {
-          "impact": "red-barn-impact",
-          "shellImpact": "red-barn-shell-impact",
-          "breach": "red-barn-breached",
-          "ruin": "red-barn-ruined",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "remnants": [
-          {
-            "offset": 46,
-            "width": 24,
-            "length": 143
-          }
-        ],
-        "baseWidth": 120
-      }
-    },
-    "config/buildings/red-barn/tuning.json": {
-      "maximum": 100,
-      "bump": 7,
-      "ram": 34,
-      "shell": 24,
-      "breachAt": 45,
-      "ignitionChance": 0.32,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/shed/definition.json": {
-      "id": "shed",
-      "asset": "shed",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.04,
-          0.035,
-          0.94,
-          0.96
-        ]
-      ],
-      "damageProfile": "shed",
-      "damage": {
-        "id": "shed",
-        "art": {
-          "impact": "clay-roof-impact",
-          "shellImpact": "clay-roof-shell",
-          "ruin": "clay-roof-rubble-light",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/shed/tuning.json": {
-      "maximum": 75,
-      "bump": 7,
-      "ram": 35,
-      "shell": 24,
-      "ignitionChance": 0.32,
-      "collapseAt": 12,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/slate-farmhouse/definition.json": {
-      "id": "slate-farmhouse",
-      "asset": "slate-farmhouse",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.055,
-          0.1,
-          0.94,
-          0.62
-        ],
-        [
-          0.055,
-          0.6,
-          0.44,
-          0.96
-        ]
-      ],
-      "damageProfile": "slate-farmhouse",
-      "damage": {
-        "id": "slate-farmhouse",
-        "art": {
-          "impact": "slate-roof-impact",
-          "shellImpact": "slate-roof-shell",
-          "ruin": "slate-roof-rubble-heavy",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/slate-farmhouse/tuning.json": {
-      "maximum": 150,
-      "bump": 4,
-      "ram": 19,
-      "shell": 28,
-      "ignitionChance": 0.16,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/store/definition.json": {
-      "id": "store",
-      "asset": "store",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.045,
-          0.035,
-          0.95,
-          0.88
-        ]
-      ],
-      "damageProfile": "store",
-      "damage": {
-        "id": "store",
-        "art": {
-          "impact": "slate-roof-impact",
-          "shellImpact": "slate-roof-shell",
-          "ruin": "slate-roof-rubble-heavy",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/store/tuning.json": {
-      "maximum": 130,
-      "bump": 4,
-      "ram": 21,
-      "shell": 28,
-      "ignitionChance": 0.17,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/town-cottage/definition.json": {
-      "id": "town-cottage",
-      "asset": "town-cottage",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.055,
-          0.1,
-          0.95,
-          0.82
-        ],
-        [
-          0.62,
-          0.8,
-          0.92,
-          0.91
-        ]
-      ],
-      "damageProfile": "town-cottage",
-      "damage": {
-        "id": "town-cottage",
-        "art": {
-          "impact": "clay-roof-impact",
-          "shellImpact": "clay-roof-shell",
-          "ruin": "clay-roof-rubble-heavy",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/town-cottage/tuning.json": {
-      "maximum": 105,
-      "bump": 5,
-      "ram": 25,
-      "shell": 26,
-      "ignitionChance": 0.23,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/buildings/workshop/definition.json": {
-      "id": "workshop",
-      "asset": "workshop",
-      "building": true,
-      "rotates": false,
-      "footprints": [
-        [
-          0.035,
-          0.04,
-          0.96,
-          0.62
-        ],
-        [
-          0.49,
-          0.6,
-          0.96,
-          0.955
-        ]
-      ],
-      "damageProfile": "workshop",
-      "damage": {
-        "id": "workshop",
-        "art": {
-          "impact": "metal-roof-impact",
-          "shellImpact": "metal-roof-shell",
-          "ruin": "metal-roof-rubble-heavy",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        },
-        "fitRuin": true
-      }
-    },
-    "config/buildings/workshop/tuning.json": {
-      "maximum": 125,
-      "bump": 5,
-      "ram": 23,
-      "shell": 28,
-      "ignitionChance": 0.21,
-      "collapseAt": 0,
-      "ramSpeed": 110,
-      "burnTime": 7,
-      "burnRate": 4
-    },
-    "config/objects/bridge-overhead/definition.json": {
-      "id": "bridge-overhead",
-      "asset": "bridge-overhead",
-      "building": false,
-      "rotates": true
-    },
-    "config/objects/conifer/definition.json": {
-      "id": "conifer",
-      "asset": "conifer",
-      "building": false,
-      "rotates": false
-    },
-    "config/objects/farm-wagon/definition.json": {
-      "id": "farm-wagon",
-      "asset": "farm-wagon",
-      "building": false,
-      "rotates": true,
-      "baseWidth": 39,
-      "tipped": {
-        "width": 25,
-        "length": 50
-      },
-      "wreck": {
-        "width": 24,
-        "length": 44
-      },
-      "art": {
-        "tipped": "farm-wagon-tipped",
-        "wreck": "farm-wagon-wreck",
-        "flame": "barn-flame",
-        "smoke": "barn-smoke"
-      }
-    },
-    "config/objects/farm-wagon/tuning.json": {
-      "massLb": 1430,
-      "horsepower": 0,
-      "tipSpeed": 72,
-      "burstTime": 0.68,
-      "transfer": 0.95
-    },
-    "config/objects/fence-overhead/definition.json": {
-      "id": "fence-overhead",
-      "asset": "fence-overhead",
-      "building": false,
-      "rotates": true
-    },
-    "config/objects/field-cargo/definition.json": {
-      "id": "field-cargo",
-      "asset": "field-cargo",
-      "building": false,
-      "rotates": true
-    },
-    "config/objects/field-fuel-drums/definition.json": {
-      "id": "field-fuel-drums",
-      "asset": "field-fuel-drums",
-      "building": false,
-      "rotates": true
-    },
-    "config/objects/field-sandbags/definition.json": {
-      "id": "field-sandbags",
-      "asset": "field-sandbags",
-      "building": false,
-      "rotates": true
-    },
-    "config/objects/field-tools/definition.json": {
-      "id": "field-tools",
-      "asset": "field-tools",
-      "building": false,
-      "rotates": true
-    },
-    "config/objects/gold-tree/definition.json": {
-      "id": "gold-tree",
-      "asset": "gold-tree",
-      "building": false,
-      "rotates": false
-    },
-    "config/objects/hay-bale/definition.json": {
-      "id": "hay-bale",
-      "rolling": true,
-      "shellImmune": true
-    },
-    "config/objects/hay-bale/tuning.json": {
-      "massLb": 400,
-      "horsepower": 0,
-      "transfer": 0.98
-    },
-    "config/objects/hay-bales/definition.json": {
-      "id": "hay-bales",
-      "asset": "hay-bales",
-      "building": false,
-      "rotates": true
-    },
-    "config/objects/oak/definition.json": {
-      "id": "oak",
-      "asset": "oak",
-      "building": false,
-      "rotates": false
-    },
-    "config/objects/reeds/definition.json": {
-      "id": "reeds",
-      "asset": "reeds",
-      "building": false,
-      "rotates": false
-    },
-    "config/objects/rocks/definition.json": {
-      "id": "rocks",
-      "asset": "rocks",
-      "building": false,
-      "rotates": false
-    },
-    "config/objects/shrub/definition.json": {
-      "id": "shrub",
-      "asset": "shrub",
-      "building": false,
-      "rotates": false
-    },
-    "config/objects/supply-crates/definition.json": {
-      "id": "supply-crates",
-      "asset": "supply-crates",
-      "building": false,
-      "rotates": true
-    },
-    "config/objects/tuft/definition.json": {
-      "id": "tuft",
-      "asset": "tuft",
-      "building": false,
-      "rotates": true
-    },
-    "config/objects/water-trough/definition.json": {
-      "id": "water-trough",
-      "asset": "water-trough",
-      "building": false,
-      "rotates": true
-    },
-    "config/terrain/grass/definition.json": {
-      "id": "grass",
-      "material": "grass"
-    },
-    "config/terrain/grass/tuning.json": {
-      "speed": 0.7,
-      "acceleration": 0.62,
-      "braking": 0.9,
-      "turn": 0.85
-    },
-    "config/terrain/mud/definition.json": {
-      "id": "mud",
-      "surfaces": [
-        "mud",
-        "deep-mud"
-      ],
-      "vehicleClasses": [
-        "car",
-        "truck",
-        "wrecker",
-        "jeep",
-        "tractor",
-        "tracked"
-      ]
-    },
-    "config/terrain/mud/tuning.json": {
-      "car": {
-        "shallow": 0.26,
-        "deep": 0.09,
-        "bogSamples": 3
-      },
-      "truck": {
-        "shallow": 0.35,
-        "deep": 0.15,
-        "bogSamples": 4
-      },
-      "wrecker": {
-        "shallow": 0.42,
-        "deep": 0.19,
-        "bogSamples": 5
-      },
-      "jeep": {
-        "shallow": 0.51,
-        "deep": 0.24,
-        "bogSamples": 6
-      },
-      "tractor": {
-        "shallow": 0.47,
-        "deep": 0.21,
-        "bogSamples": 6
-      },
-      "tracked": {
-        "shallow": 0.55,
-        "deep": 0.18
-      }
-    },
-    "config/terrain/road/definition.json": {
-      "id": "road",
-      "material": "dirt-road"
-    },
-    "config/terrain/road/tuning.json": {
-      "speedMultiplier": 1.0566037735849056
-    },
-    "config/terrain/water/definition.json": {
-      "id": "water",
-      "material": "water"
-    },
-    "config/terrain/water/tuning.json": {
-      "channelWidth": 157,
-      "unsupportedTracks": 4,
-      "sinkDelay": 0.36
-    },
-    "config/vehicles/civilian-lorry/definition.json": {
-      "id": "civilian-lorry",
-      "label": "Civilian cargo truck",
-      "asset": "civilian-lorry",
-      "building": false,
-      "rotates": true,
-      "mudClass": "truck",
-      "track": false,
-      "armed": false,
-      "glass": [
-        [
-          0.5,
-          0.207,
-          0.45,
-          0.028
-        ],
-        [
-          0.5,
-          0.398,
-          0.53,
-          0.035
-        ]
-      ]
-    },
-    "config/vehicles/civilian-lorry/tuning.json": {
-      "massLb": 5500,
-      "horsepower": 120,
-      "integrity": 71,
-      "ignition": 0.37,
-      "movement": {
-        "forward": 151,
-        "reverse": 61,
-        "acceleration": 183,
-        "braking": 305,
-        "turn": 2.15
-      },
-      "wadingDepth": 0.55
-    },
-    "config/vehicles/civilian-saloon/definition.json": {
-      "id": "civilian-saloon",
-      "label": "Blue civilian saloon",
-      "asset": "civilian-saloon",
-      "building": false,
-      "rotates": true,
-      "mudClass": "car",
-      "track": false,
-      "armed": false,
-      "glass": [
-        [
-          0.49,
-          0.362,
-          0.46,
-          0.039
-        ],
-        [
-          0.5,
-          0.812,
-          0.36,
-          0.041
-        ]
-      ]
-    },
-    "config/vehicles/civilian-saloon/tuning.json": {
-      "massLb": 3400,
-      "horsepower": 95,
-      "integrity": 58,
-      "ignition": 0.4,
-      "movement": {
-        "forward": 201,
-        "reverse": 74,
-        "acceleration": 262,
-        "braking": 395,
-        "turn": 2.72
-      },
-      "wadingDepth": 0.34
-    },
-    "config/vehicles/civilian-sedan/definition.json": {
-      "id": "civilian-sedan",
-      "label": "Maroon civilian sedan",
-      "asset": "civilian-sedan",
-      "building": false,
-      "rotates": true,
-      "mudClass": "car",
-      "track": false,
-      "armed": false,
-      "glass": [
-        [
-          0.5,
-          0.402,
-          0.49,
-          0.054
-        ],
-        [
-          0.5,
-          0.82,
-          0.38,
-          0.032
-        ]
-      ]
-    },
-    "config/vehicles/civilian-sedan/tuning.json": {
-      "massLb": 3100,
-      "horsepower": 85,
-      "integrity": 54,
-      "ignition": 0.4,
-      "movement": {
-        "forward": 190,
-        "reverse": 70,
-        "acceleration": 251,
-        "braking": 380,
-        "turn": 2.75
-      },
-      "wadingDepth": 0.33
-    },
-    "config/vehicles/engineer-truck/definition.json": {
-      "id": "engineer-truck",
-      "label": "Army engineer truck",
-      "asset": "engineer-truck",
-      "building": false,
-      "rotates": true,
-      "mudClass": "truck",
-      "track": false,
-      "armed": false
-    },
-    "config/vehicles/engineer-truck/tuning.json": {
-      "massLb": 16000,
-      "horsepower": 90,
-      "integrity": 84,
-      "ignition": 0.38,
-      "movement": {
-        "forward": 142,
-        "reverse": 56,
-        "acceleration": 165,
-        "braking": 294,
-        "turn": 1.95
-      },
-      "wadingDepth": 0.57
-    },
-    "config/vehicles/field-jeep/definition.json": {
-      "id": "field-jeep",
-      "label": "Army Jeep",
-      "asset": "field-jeep",
-      "building": false,
-      "rotates": true,
-      "mudClass": "jeep",
-      "track": false,
-      "armed": false
-    },
-    "config/vehicles/field-jeep/tuning.json": {
-      "massLb": 2500,
-      "horsepower": 60,
-      "integrity": 65,
-      "ignition": 0.4,
-      "movement": {
-        "forward": 187,
-        "reverse": 66,
-        "acceleration": 235,
-        "braking": 346,
-        "turn": 2.5
-      },
-      "wadingDepth": 0.46
-    },
-    "config/vehicles/field-recovery-rig/definition.json": {
-      "id": "field-recovery-rig",
-      "label": "Heavy recovery rig",
-      "asset": "field-recovery-rig",
-      "building": false,
-      "rotates": true,
-      "mudClass": "tracked",
-      "track": false,
-      "armed": false
-    },
-    "config/vehicles/field-recovery-rig/tuning.json": {
-      "massLb": 100000,
-      "horsepower": 1500,
-      "integrity": 145,
-      "ignition": 0.32,
-      "movement": {
-        "forward": 112,
-        "reverse": 53,
-        "acceleration": 135,
-        "braking": 260,
-        "turn": 1.5
-      },
-      "wadingDepth": 0.63
-    },
-    "config/vehicles/field-wrecker/definition.json": {
-      "id": "field-wrecker",
-      "label": "Light wrecker",
-      "asset": "field-wrecker",
-      "building": false,
-      "rotates": true,
-      "mudClass": "wrecker",
-      "track": false,
-      "armed": false
-    },
-    "config/vehicles/field-wrecker/tuning.json": {
-      "massLb": 12350,
-      "horsepower": 120,
-      "integrity": 92,
-      "ignition": 0.38,
-      "movement": {
-        "forward": 145,
-        "reverse": 58,
-        "acceleration": 175,
-        "braking": 289,
-        "turn": 1.9
-      },
-      "wadingDepth": 0.58
-    },
-    "config/vehicles/fuel-truck/definition.json": {
-      "id": "fuel-truck",
-      "label": "Army fuel truck",
-      "asset": "fuel-truck",
-      "building": false,
-      "rotates": true,
-      "mudClass": "truck",
-      "track": false,
-      "armed": false,
-      "fuel": true,
-      "glass": [
-        [
-          0.48,
-          0.165,
-          0.43,
-          0.025
-        ],
-        [
-          0.48,
-          0.334,
-          0.41,
-          0.029
-        ]
-      ]
-    },
-    "config/vehicles/fuel-truck/tuning.json": {
-      "massLb": 24000,
-      "horsepower": 100,
-      "integrity": 82,
-      "ignition": 0.7,
-      "movement": {
-        "forward": 141,
-        "reverse": 56,
-        "acceleration": 169,
-        "braking": 290,
-        "turn": 1.92
-      },
-      "wadingDepth": 0.54
-    },
-    "config/vehicles/green-tractor/definition.json": {
-      "id": "green-tractor",
-      "label": "Green farm tractor",
-      "asset": "green-tractor",
-      "building": false,
-      "rotates": true,
-      "mudClass": "tractor",
-      "track": false,
-      "armed": false,
-      "pushInteraction": {
-        "tipped": {
-          "width": 30,
-          "length": 41
-        },
-        "wreck": {
-          "width": 29,
-          "length": 39
-        },
-        "art": {
-          "tipped": "green-tractor-tipped",
-          "wreck": "green-tractor-wreck",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        }
-      }
-    },
-    "config/vehicles/green-tractor/tuning.json": {
-      "massLb": 7050,
-      "horsepower": 40,
-      "integrity": 46,
-      "ignition": 0.48,
-      "movement": {
-        "forward": 95,
-        "reverse": 45,
-        "acceleration": 155,
-        "braking": 250,
-        "turn": 2.5
-      },
-      "wadingDepth": 0.5
-    },
-    "config/vehicles/light-tank/definition.json": {
-      "id": "light-tank",
-      "label": "Light tank",
-      "asset": "light-tank",
-      "building": false,
-      "rotates": true,
-      "mudClass": "tracked",
-      "track": true,
-      "armed": true,
-      "weaponId": "tank-cannon",
-      "turretAsset": "light-tank-turret"
-    },
-    "config/vehicles/light-tank/tuning.json": {
-      "massLb": 32000,
-      "horsepower": 500,
-      "integrity": 118,
-      "ignition": 0.32,
-      "movement": {
-        "forward": 175,
-        "reverse": 97,
-        "acceleration": 260,
-        "braking": 365,
-        "turn": 2.18
-      },
-      "wadingDepth": 0.66
-    },
-    "config/vehicles/maintenance-truck/definition.json": {
-      "id": "maintenance-truck",
-      "label": "Army maintenance truck",
-      "asset": "maintenance-truck",
-      "building": false,
-      "rotates": true,
-      "mudClass": "truck",
-      "track": false,
-      "armed": false,
-      "glass": [
-        [
-          0.48,
-          0.165,
-          0.43,
-          0.025
-        ]
-      ]
-    },
-    "config/vehicles/maintenance-truck/tuning.json": {
-      "massLb": 20000,
-      "horsepower": 110,
-      "integrity": 88,
-      "ignition": 0.38,
-      "movement": {
-        "forward": 145,
-        "reverse": 58,
-        "acceleration": 171,
-        "braking": 298,
-        "turn": 2
-      },
-      "wadingDepth": 0.6
-    },
-    "config/vehicles/player-tank/definition.json": {
-      "id": "player-tank",
-      "label": "Medium tank",
-      "asset": "hull",
-      "building": false,
-      "rotates": true,
-      "mudClass": "tracked",
-      "track": true,
-      "armed": true,
-      "weaponId": "tank-cannon",
-      "turretAsset": "turret",
-      "hullGeometry": {
-        "width": 62.5,
-        "height": 104,
-        "pivotX": 0.5,
-        "pivotY": 0.502,
-        "mountY": -4
-      },
-      "collisionFootprint": {
-        "width": 61,
-        "length": 100
-      },
-      "turretGeometry": {
-        "width": 33.5,
-        "height": 76.5,
-        "pivotX": 0.503,
-        "pivotY": 0.767,
-        "muzzle": 57
-      }
-    },
-    "config/vehicles/player-tank/tuning.json": {
-      "massLb": 66140,
-      "horsepower": 1500,
-      "integrity": 150,
-      "ignition": 0.28,
-      "movement": {
-        "forward": 159,
-        "reverse": 91,
-        "acceleration": 246,
-        "braking": 312,
-        "turn": 1.95
-      },
-      "wadingDepth": 0.72
-    },
-    "config/vehicles/red-tractor/definition.json": {
-      "id": "red-tractor",
-      "label": "Red farm tractor",
-      "asset": "red-tractor",
-      "building": false,
-      "rotates": true,
-      "mudClass": "tractor",
-      "track": false,
-      "armed": false,
-      "pushInteraction": {
-        "tipped": {
-          "width": 30,
-          "length": 44
-        },
-        "wreck": {
-          "width": 29,
-          "length": 42
-        },
-        "art": {
-          "tipped": "tractor-tipped",
-          "wreck": "tractor-wreck",
-          "flame": "barn-flame",
-          "smoke": "barn-smoke"
-        }
-      }
-    },
-    "config/vehicles/red-tractor/tuning.json": {
-      "massLb": 5730,
-      "horsepower": 35,
-      "integrity": 42,
-      "ignition": 0.48,
-      "movement": {
-        "forward": 89,
-        "reverse": 43,
-        "acceleration": 150,
-        "braking": 245,
-        "turn": 2.6
-      },
-      "wadingDepth": 0.48
-    },
-    "config/weapons/tank-cannon/definition.json": {
-      "id": "tank-cannon",
-      "projectileType": "shell"
-    },
-    "config/weapons/tank-cannon/tuning.json": {
-      "aimRate": 4.7,
-      "projectileSpeed": 720,
-      "maxFlightTime": 0.55
-    }
+  "configurationFetchedOffline": {
+    "phase2": "offline-cache-check",
+    "schemaVersion": 1
   },
   "mobile": {
     "portrait": {
@@ -5689,8 +3063,8 @@
       "dpr": 2,
       "zoom": 1
     },
-    "simultaneousDistance": 54.25376315997758,
-    "simultaneousTurretChange": -3.054529999999998,
+    "simultaneousDistance": 47.00245571777239,
+    "simultaneousTurretChange": 3.095623045294783,
     "firedOnTap": 1,
     "dragShots": 0,
     "cancelledDriveStopped": true,
