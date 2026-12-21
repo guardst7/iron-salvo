@@ -1,0 +1,141 @@
+{
+  "states": [
+    {
+      "name": "desktop",
+      "vehicle": "player-tank",
+      "integrity": 150,
+      "max": 150,
+      "fill": 1,
+      "color": "rgb(123, 227, 43)",
+      "iconColor": "rgb(241, 235, 210)",
+      "width": 123,
+      "trackWidth": 81,
+      "auxiliary": false,
+      "fits": true,
+      "covered": false
+    },
+    {
+      "name": "yellow",
+      "vehicle": "player-tank",
+      "integrity": 97.5,
+      "max": 150,
+      "fill": 0.6499594155844156,
+      "color": "rgb(255, 220, 47)",
+      "iconColor": "rgb(241, 235, 210)",
+      "width": 115,
+      "trackWidth": 79,
+      "auxiliary": false,
+      "fits": true,
+      "covered": false
+    },
+    {
+      "name": "orange",
+      "vehicle": "player-tank",
+      "integrity": 52.5,
+      "max": 150,
+      "fill": 0.34983766233766234,
+      "color": "rgb(255, 139, 33)",
+      "iconColor": "rgb(241, 235, 210)",
+      "width": 115,
+      "trackWidth": 79,
+      "auxiliary": false,
+      "fits": true,
+      "covered": false
+    },
+    {
+      "name": "red",
+      "vehicle": "player-tank",
+      "integrity": 15,
+      "max": 150,
+      "fill": 0.09983766233766234,
+      "color": "rgb(255, 64, 56)",
+      "iconColor": "rgb(241, 235, 210)",
+      "width": 115,
+      "trackWidth": 79,
+      "auxiliary": false,
+      "fits": true,
+      "covered": false
+    },
+    {
+      "name": "auxiliary",
+      "vehicle": "fuel-depot-truck",
+      "integrity": 82,
+      "max": 82,
+      "fill": 1,
+      "color": "rgb(123, 227, 43)",
+      "iconColor": "rgb(241, 235, 210)",
+      "width": 124,
+      "trackWidth": 88,
+      "auxiliary": true,
+      "fits": true,
+      "covered": false
+    },
+    {
+      "name": "landscape",
+      "vehicle": "player-tank",
+      "integrity": 15,
+      "max": 150,
+      "fill": 0.09988132911392406,
+      "color": "rgb(255, 64, 56)",
+      "iconColor": "rgb(241, 235, 210)",
+      "width": 123,
+      "trackWidth": 81,
+      "auxiliary": false,
+      "fits": true,
+      "covered": false
+    },
+    {
+      "name": "disabled",
+      "vehicle": "player-tank",
+      "integrity": 0,
+      "max": 150,
+      "fill": 0,
+      "color": "rgb(123, 227, 43)",
+      "iconColor": "rgb(255, 51, 46)",
+      "width": 123,
+      "trackWidth": 81,
+      "auxiliary": false,
+      "fits": true,
+      "covered": false
+    },
+    {
+      "name": "disabled-short",
+      "vehicle": "player-tank",
+      "integrity": 0,
+      "max": 150,
+      "fill": 0,
+      "color": "rgb(123, 227, 43)",
+      "iconColor": "rgb(255, 51, 46)",
+      "width": 123,
+      "trackWidth": 81,
+      "auxiliary": false,
+      "fits": true,
+      "covered": false
+    }
+  ],
+  "phases": [
+    {
+      "time": 9341.5,
+      "width": 0
+    },
+    {
+      "time": 9961.100000023842,
+      "width": 0
+    },
+    {
+      "time": 10554.399999976158,
+      "width": 0
+    }
+  ],
+  "before": {
+    "x": -2905,
+    "y": 1260,
+    "time": 3.632679999999995
+  },
+  "after": {
+    "x": -2905,
+    "y": 1260,
+    "time": 4.782679999999991
+  },
+  "errors": []
+}

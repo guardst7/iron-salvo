@@ -24,7 +24,8 @@ const mudRecovery = process.argv.includes('--mud-recovery');
 const fuelDepot = process.argv.includes('--fuel-depot');
 const debugMenuTest = process.argv.includes('--debug-menu');
 const settingsCameraTest = process.argv.includes('--settings-camera');
-const fuelDashboardTest = process.argv.includes('--fuel-dashboard') || process.argv.includes('--fuel-gauge-position');
+const damageDashboardTest = process.argv.includes('--damage-dashboard');
+const fuelDashboardTest = damageDashboardTest || process.argv.includes('--fuel-dashboard') || process.argv.includes('--fuel-gauge-position');
 const driveSmokeTest = process.argv.includes('--drive-smoke');
 const eastRoadGate = process.argv.includes('--east-road-gate');
 const vehicleShellArt = process.argv.includes('--vehicle-shell-art');
@@ -91,6 +92,7 @@ const evidence = towPractice ? join(root, 'evidence', 'tow-practice') :
   eastRoadGate ? join(root, 'evidence', 'field-repair-post', 'east-road-gate') :
   debugMenuTest ? join(root, 'evidence', 'debug-menu') :
   settingsCameraTest ? join(root, 'evidence', 'menu-cleanup', 'camera-selector') :
+  damageDashboardTest ? join(root, 'evidence', 'damage-dashboard') :
   fuelDashboardTest ? join(root, 'evidence', 'menu-cleanup', 'fuel-dashboard') :
   fuelDepot ? join(root, 'evidence', 'fuel-logistics') :
   towBridge ? join(root, 'evidence', 'tow-bridge') :
@@ -369,6 +371,75 @@ verification: try {
   };
   if (fuelDepot) launchUrl = verificationUrl({ spawn: 'fuel-depot' });
   await send('Page.navigate', { url: launchUrl });
+  if (damageDashboardTest) {
+    stage = 'vehicle integrity dashboard';
+    await until(snapshot, 'game startup', 150000);
+    const states = [];
+    const capture = async (name, percent, color) => {
+      const view = await evaluate(`(() => {
+        const box = selector => document.querySelector(selector).getBoundingClientRect();
+        const dash = box('#fuel-dashboard'), icon = box('.damage-gauge svg'), track = box('.damage-track');
+        const modal = box('#vehicle-recovery');
+        return { vehicle: fleet.active.prop.id, integrity: fleet.active.integrity, max: fleet.active.profile.integrity,
+          fill: box('.damage-fill').width / (track.width - 2), color: getComputedStyle(damageFill).backgroundColor,
+          iconColor: getComputedStyle(damageGauge.querySelector('svg')).color,
+          width: dash.width, trackWidth: track.width, auxiliary: !document.querySelector('.fuel-absent').getBoundingClientRect().width,
+          fits: icon.left >= dash.left && icon.right < track.left && track.right <= dash.right &&
+            icon.top >= box('.fuel-gauges').bottom && icon.bottom <= dash.bottom &&
+            (!document.body.classList.contains('touch') || (dash.left >= box('#drive').right && dash.right <= innerWidth - box('#drive').right)),
+          covered: modal.bottom > dash.top && modal.left < dash.right && modal.right > dash.left && modal.top < dash.bottom };
+      })()`);
+      states.push({name,...view});
+      await screenshot(name);
+      assert(view.fits && !view.covered, JSON.stringify(view));
+      assert(Math.abs(view.fill - percent/100) < .001, JSON.stringify(view));
+      if (color) assert.equal(view.color, color);
+    };
+    await capture('desktop',100,'rgb(123, 227, 43)');
+    await layout(390,844,true);
+    await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+    await touch('touchStart',[point(10,195,420)]); await touch('touchEnd',[]);
+    for (const [percent,name,color] of [[65,'yellow','rgb(255, 220, 47)'],[35,'orange','rgb(255, 139, 33)'],[10,'red','rgb(255, 64, 56)']]) {
+      await evaluate(`fleet.active.integrity = fleet.active.profile.integrity * ${percent}/100`);
+      await until(() => evaluate(`damageGauge.dataset.level === '${name}'`), name);
+      await capture(name,percent,color);
+    }
+    await layout(320,568,true);
+    await evaluate("fleet.debugTakeControl('fuel-depot-truck'); configureActiveVehicle()");
+    await until(() => evaluate("damageGauge.dataset.level === 'green'"), 'truck integrity');
+    await capture('auxiliary',100);
+    assert(states.at(-1).auxiliary && !states[1].auxiliary);
+    await layout(844,390,true);
+    await evaluate("fleet.debugTakeControl('player-tank'); configureActiveVehicle()");
+    await until(() => evaluate("damageGauge.dataset.level === 'red'"), 'original tank condition');
+    await capture('landscape',10);
+    await evaluate('fleet.shell({fixture:fleet.active.prop.id,x:tank.x,y:tank.y})');
+    await until(() => evaluate('recoveryDialog.open'), 'disabled tank');
+    const pose = () => evaluate('({x:tank.x,y:tank.y,time:simulationTime})');
+    const before = await pose();
+    await key('w',true);
+    const phases = [];
+    for (const opacity of ['1','0','1']) {
+      await until(() => evaluate(`getComputedStyle(damageGauge.querySelector('svg')).opacity === '${opacity}'`), 'icon blink');
+      phases.push(await evaluate('({time:performance.now(),width:damageFill.getBoundingClientRect().width})'));
+    }
+    await key('w',false);
+    const after = await pose();
+    assert(after.time > before.time && distance(before,after) === 0 && phases.every(p => p.width === 0));
+    await evaluate(`(() => {
+      const blink = damageGauge.querySelector('svg').getAnimations()[0];
+      blink.pause();
+      blink.currentTime = 0;
+    })()`);
+    await capture('disabled',0);
+    assert.equal(states.at(-1).iconColor,'rgb(255, 51, 46)');
+    await layout(568,320,true);
+    await capture('disabled-short',0);
+    assert.deepEqual(errors,[]);
+    await writeFile(join(evidence,'browser-results.json'),JSON.stringify({states,phases,before,after,errors},null,2)+'\n');
+    console.log('Damage dashboard and disabled driving verified.');
+    break verification;
+  }
   if (fuelDashboardTest) {
     stage = 'responsive in-game fuel dashboard and live vehicle fuel values';
     const initialState = await until(() => snapshot(), 'fuel dashboard game startup', 150000);

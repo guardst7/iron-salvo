@@ -71,16 +71,27 @@
       <circle class="fuel-hub" cx="32" cy="30" r="3"/>
     </svg>
   </template>
-  <section id="fuel-dashboard" class="fuel-dashboard" aria-label="Vehicle fuel gauges">
-    <div class="fuel-gauge" data-fuel-gauge="engine" role="img" aria-label="Engine fuel">
-      <span class="fuel-gauge-label">ENG</span>
+  <section id="fuel-dashboard" class="fuel-dashboard" aria-label="Vehicle fuel and condition">
+    <div class="fuel-gauges">
+      <div class="fuel-gauge" data-fuel-gauge="engine" role="img" aria-label="Engine fuel">
+        <span class="fuel-gauge-label">ENG</span>
+      </div>
+      <div class="fuel-gauge" data-fuel-gauge="auxiliary" role="img" aria-label="Auxiliary fuel">
+        <svg class="fuel-absent" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 21h12M5 21V4h9v17M5 10h9m0 2h2c3 0 0 6 3 6 1 0 2-1 2-2V8l-4-4"/>
+          <path class="fuel-slash" d="M2 22 22 2"/>
+        </svg>
+        <span class="fuel-gauge-label">AUX</span>
+      </div>
     </div>
-    <div class="fuel-gauge" data-fuel-gauge="auxiliary" role="img" aria-label="Auxiliary fuel">
-      <svg class="fuel-absent" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M3 21h12M5 21V4h9v17M5 10h9m0 2h2c3 0 0 6 3 6 1 0 2-1 2-2V8l-4-4"/>
-        <path class="fuel-slash" d="M2 22 22 2"/>
+    <div class="damage-gauge" role="meter" aria-label="Remaining vehicle integrity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+      <svg viewBox="0 0 56 24" aria-hidden="true" fill="currentColor">
+        <path fill-rule="evenodd" d="M1 9Q1 6 5 6L9 6.5 14 2Q15 1 17 1L27 2Q29 2 30 4L34 9 40 11Q43 12 43 16L42 19H40A5.7 5.7 0 0 0 28.6 19L15 18A5.6 5.6 0 0 0 3.8 17L1 16Q0 16 0 14ZM12.5 8L17 4 26 5 30 10Z"/>
+        <circle cx="9.4" cy="18" r="4.3"/>
+        <circle cx="34.3" cy="19" r="4.3"/>
+        <path d="M42 9L46 10 48 4 49 10 56 7 51 13 56 17 50 17 51 23 47 19 43 22 46 15Z"/>
       </svg>
-      <span class="fuel-gauge-label">AUX</span>
+      <span class="damage-track"><span class="damage-fill"></span></span>
     </div>
   </section>
   <dialog class="field-dialog" id="field-map" aria-labelledby="field-map-title">

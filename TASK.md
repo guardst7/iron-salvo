@@ -1,6 +1,12 @@
 
 # Iron Salvo — Git Publish CLI
 
+## Owner-authorized follow-up — Vehicle damage indicator
+
+Implement the approved crashed-car mockup beneath the fuel gauges. Show the active vehicle's remaining integrity proportionally in a thin, unlabeled green, yellow, orange or red bar. At zero the vehicle must be undrivable, the track empty and only the icon blinking red. Preserve both fuel layouts and touch clearance. Verify live values, switching vehicles, disabled behavior and desktop and mobile presentation. Final visual approval remains with the owner.
+
+**Outcome — PARTIAL pending owner visual approval.** Implemented using existing vehicle integrity. Display thresholds are 70% for yellow, 40% for orange and 15% for red. `node tools/verify-browser.mjs --damage-dashboard` verified fill and color, both fuel layouts, vehicle switching, and a shell hit that disabled the tank. During a full icon blink the bar stayed empty and the vehicle stayed at (−2905, 1260) with forward input. Inspected desktop and emulated portrait and landscape [screenshots and measurements](evidence/damage-dashboard/), including recovery on a 568 × 320 viewport. Physical phone behavior is unverified.
+
 ## Owner-authorized follow-up — Fuel gauge repair
 
 Repair the live fuel indication and improve legibility while reducing the dashboard footprint on desktop and mobile. Preserve the responsive dashboard requirements below, fuel mechanics and controls. Verify rendered gauge positions against live levels, low, empty and unavailable states, and inspect desktop and mobile layouts. Limit changes to this repair and its verification.

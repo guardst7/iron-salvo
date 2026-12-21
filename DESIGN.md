@@ -75,6 +75,8 @@ Collision damage should look like a wreck at the point of contact. Front, rear, 
 
 The local River Farms build uses these rules for the existing tractors and adds civilian cars and cargo trucks, two army support trucks, and a light tank. The fleet shares the river geometry and has per-vehicle handling, footprint, damage, and wading profiles. [Vehicle playtest](docs/VEHICLE-PLAYTEST.md)
 
+The dashboard shows remaining damage units as a fraction of the active vehicle's maximum integrity. A thin, unlabeled bar below the fuel gauges shrinks from green through yellow, orange and red. A crashed-car icon sits to its left. At zero integrity the vehicle cannot drive, the bar is empty, and only the icon blinks red.
+
 ### Continuing after vehicle destruction
 
 When the player's vehicle is disabled, the same vehicle switch menu remains available. For the current playtest, the driver exits and runs to a destination in the gameplay viewport, then boards it. For an off-screen destination the driver begins running toward it before the camera cuts to the destination. The viewport at confirmation determines which sequence plays, independently of fog settings. The distance-based transfer penalty is suspended. A replacement vehicle or recovery rig stays at its actual position until the player takes control.

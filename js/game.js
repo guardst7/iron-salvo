@@ -5,6 +5,9 @@ const status = document.querySelector('#status');
 const fuelStatus = document.querySelector('#fuel-status');
 const updateEngineGauge = createFuelGauge('Engine');
 const updateAuxiliaryGauge = createFuelGauge('Auxiliary');
+const damageGauge = document.querySelector('.damage-gauge');
+const damageFill = damageGauge.querySelector('.damage-fill');
+let lastIntegrityFraction;
 const fuelSelfButton = document.querySelector('[data-fuel-self]');
 const fuelTransferButton = document.querySelector('[data-fuel-transfer]');
 const fuelTransferAuxButton = document.querySelector('[data-fuel-transfer-aux]');
@@ -723,6 +726,18 @@ function createFuelGauge(tankName) {
   };
 }
 
+function updateDamageGauge(vehicle) {
+  const fraction = clamp(vehicle.integrity / vehicle.profile.integrity, 0, 1);
+  if (fraction === lastIntegrityFraction) return;
+  lastIntegrityFraction = fraction;
+  damageFill.style.width = `${fraction * 100}%`;
+  damageGauge.dataset.level = fraction === 0 ? 'disabled' : fraction <= .15 ? 'red' :
+    fraction <= .4 ? 'orange' : fraction <= .7 ? 'yellow' : 'green';
+  damageGauge.setAttribute('aria-valuenow', fraction * 100);
+  damageGauge.setAttribute('aria-valuetext', fraction === 0 ? 'Vehicle disabled' :
+    `${Math.ceil(fraction * 100)}% remaining`);
+}
+
 function updateCheckpointGates(dt) {
   const crew = fleet.transferCrewPosition;
   for (const gate of checkpointGates) {
@@ -827,6 +842,7 @@ function update(dt) {
   updateAuxiliaryGauge(fleet.active.auxiliaryFuel, auxiliaryCapacity);
   fleet.sync();
   advanceShots(dt);
+  updateDamageGauge(fleet.active);
   if (riverTraversal) {
     const wasSunk = riverTraversal.sunk;
     riverTraversal.update(tank, dt, battlefield.water.revision);

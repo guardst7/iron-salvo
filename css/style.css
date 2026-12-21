@@ -223,6 +223,18 @@ select { font: inherit; font-size: 13px; color: inherit; background: #29372b; mi
   box-shadow: 0 8px 30px #080d09aa;
 }
 #vehicle-recovery::backdrop { background: #111a17a6; }
+/* Dim the battlefield around the dashboard so the disabled warning stays visible. */
+.fuel-dashboard:has([data-level="disabled"]) ~ #vehicle-recovery::backdrop { background: transparent; }
+.fuel-dashboard:has([data-level="disabled"]):has(~ #vehicle-recovery[open]) {
+  box-shadow: 0 0 0 100vmax #111a17a6;
+}
+@media (max-height: 440px) {
+  .fuel-dashboard:has([data-level="disabled"]) ~ #vehicle-recovery {
+    bottom: max(0px, 440px - 100dvh);
+    max-height: calc(100dvh - 124px);
+    padding: 12px;
+  }
+}
 #vehicle-recovery h2 { margin: 0; font: 700 23px Georgia, serif; }
 .recovery-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .recovery-actions button {
@@ -349,7 +361,8 @@ body.vehicle-unarmed [data-armament-keys] { display: none; }
   bottom: max(12px, env(safe-area-inset-bottom));
   z-index: 4;
   display: flex;
-  gap: 6px;
+  flex-direction: column;
+  gap: 4px;
   padding: 6px 7px;
   border: 1px solid #c9bd8d99;
   border-radius: 8px;
@@ -357,6 +370,36 @@ body.vehicle-unarmed [data-armament-keys] { display: none; }
   box-shadow: inset 0 1px #ffffff14, 0 2px 6px #09100b66;
   pointer-events: none;
 }
+.fuel-gauges { display: flex; gap: 6px; }
+.damage-gauge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #f1ebd2;
+}
+.damage-gauge svg { width: 22px; }
+.damage-track {
+  flex: 1;
+  height: 5px;
+  padding: 1px;
+  border-radius: 4px;
+  background: #09110d;
+  box-shadow: 0 1px #ffffff19;
+}
+.damage-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #7be32b;
+}
+.damage-gauge[data-level="yellow"] .damage-fill { background: #ffdc2f; }
+.damage-gauge[data-level="orange"] .damage-fill { background: #ff8b21; }
+.damage-gauge[data-level="red"] .damage-fill { background: #ff4038; }
+.damage-gauge[data-level="disabled"] svg {
+  color: #ff332e;
+  animation: crash-warning 1.2s steps(1) infinite;
+}
+@keyframes crash-warning { 50% { opacity: 0; } }
 .fuel-gauge {
   --level: #bfda91;
   width: 64px;
@@ -425,7 +468,8 @@ body.touch .fuel-dashboard {
   }
 }
 @media (max-width: 410px) {
-  .fuel-dashboard { padding: 5px 4px; gap: 4px; }
+  .fuel-dashboard { padding: 5px 4px; }
+  .fuel-gauges { gap: 4px; }
   .fuel-gauge-label { font-size: 10px; padding: 0 1px; }
   .fuel-gauge-label::before, .fuel-gauge-label::after { font-size: 9px; }
 }
