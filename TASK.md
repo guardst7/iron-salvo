@@ -1,6 +1,42 @@
 
 # Iron Salvo — Git Publish CLI
 
+## Owner-authorized follow-up — Fuel gauge repair
+
+Repair the live fuel indication and improve legibility while reducing the dashboard footprint on desktop and mobile. Preserve the responsive dashboard requirements below, fuel mechanics and controls. Verify rendered gauge positions against live levels, low, empty and unavailable states, and inspect desktop and mobile layouts. Limit changes to this repair and its verification.
+
+**Outcome — PARTIAL pending owner visual approval.** `node tools/verify-browser.mjs --fuel-dashboard` passed. Chromium verified needle pivots, angles and fill against engine and auxiliary fuel through consumption, low fuel, dumping and self-refueling. Inspected [in-game captures and measurements](evidence/menu-cleanup/fuel-dashboard/) on desktop and emulated portrait and landscape screens. Physical phones were not tested.
+
+## Owner-authorized follow-up — Responsive graphic fuel dashboard
+
+**Authorization:** The owner requested replacing the mobile-hidden text readout with a graphic dashboard displaying vehicle fuel gauges, positioned between the on-screen controls and adapted across window aspect ratios. Use actual game state; concept images are not implementation evidence.
+
+**Scope and acceptance:** Implement a compact in-game dashboard with graphical engine and auxiliary gauges driven by live fuel levels and low/empty indications. Keep visual captions clear of the dials; omit numeric capacity and `N/A` captions. Show the dashboard between touch controls on mobile, adapting narrow layouts to prevent overlap; show it in a suitable desktop corner on computer layouts. An absent auxiliary tank must be visually unavailable and described accessibly. Preserve existing fuel mechanics and touch controls. Verify real fuel values and layout at portrait, landscape, narrow, standard desktop, and ultrawide viewport dimensions.
+
+**Status:** Implemented and verified. The compact lower-right dashboard uses two smaller dials; the `90/90 gal` and `N/A` captions were removed, while screen-reader labels retain live fuel amounts. Engine and auxiliary full/low states and unavailable auxiliary state were checked against live vehicle data. `node --check js/game.js`, `node --check tools/verify-browser.mjs`, and `node tools/verify-browser.mjs --fuel-dashboard` passed. Browser checks covered desktop 1280×720, 1280×960, 2560×1080, mobile portrait 390×844 and 320×568, and landscape 844×390; dashboard visibility and touch-control clearance passed. [Screenshots and browser measurements](evidence/menu-cleanup/fuel-dashboard/).
+
+## Previous task — Git Publish CLI
+
+## Owner-authorized follow-up — Move fuel gauge to bottom-right
+
+**Authorization:** The owner requested moving the active vehicle fuel gauge shown in the attached screenshot to the window's bottom-most right corner.
+
+**Scope and acceptance:** Anchor the gauge to the viewport's lower-right edge, respecting safe-area insets. Preserve its text and low/empty states on desktop. Hide it on mobile layouts without moving or covering touch controls. Verify desktop visibility and hidden portrait/landscape mobile layouts.
+
+**Status:** Superseded by the responsive graphic fuel dashboard above. The desktop lower-right placement informed that implementation; mobile now displays compact gauges between touch controls.
+
+## Previous task — Git Publish CLI
+
+## Owner-authorized follow-up — Move camera selector into Settings
+
+**Authorization:** The owner requested a small first step in reducing always-visible HUD controls: put the existing camera selector under the Settings menu item.
+
+**Scope and acceptance:** Remove the camera selector from the always-visible HUD and place the same selector in the Settings dialog. Preserve both camera modes and state behavior; verify it can be changed with pointer/touch on desktop and mobile layouts. Do not change other menu controls in this iteration.
+
+**Status:** Implemented and verified. Moved the existing North-up / Hull-heading-up selector from the always-visible HUD into Settings. `node tools/verify-browser.mjs --settings-camera` passed: the selector is inside the Settings dialog, absent from the HUD, and both modes remain selectable with the chosen view reflected in the game camera. Desktop mouse and emulated mobile touch checks passed. No other menu controls changed. Screenshots and measurements: [camera selector evidence](evidence/menu-cleanup/camera-selector/).
+
+## Previous task — Git Publish CLI
+
 ## Objective
 
 Create a reusable PowerShell CLI for explicitly staging selected repository paths (or all working changes with an explicit switch), committing with a supplied message, and pushing the current branch to a named remote.
@@ -12,7 +48,145 @@ Create `tools/git-publish.ps1` and concise usage documentation. Require either e
 **Status:** COMPLETE.\n\nImplemented `tools/git-publish.ps1` and documented use in `docs/GIT-WORKFLOW.md`. PowerShell parser validation passed. The script was not invoked; no changes were staged, committed, or pushed.
 
 ---
-# Iron Salvo — Mobile Bridgelaying Tank
+# Iron Salvo — Fuel and Logistics System
+
+**Authorization:** The owner explicitly authorized the fuel and logistics implementation described in the pasted assignment on 2026-12-20, superseding the mobile bridgelaying tank assignment as the current task. Preserve that previous assignment and its implementation history below as historical work; this authorization does not resolve any open acceptance items or authorize unrelated design changes.
+
+**Current status:** Implementation and automated acceptance verification are complete. Physical mobile handset performance remains unverified; owner playtesting directions and evidence are in [Fuel and Logistics](docs/FUEL-AND-LOGISTICS.md).
+
+**Approved measurement standard:** 6.2 world units per foot; US gallons, feet, miles, MPG and GPM for human-adjustable parameters. Preserve internal world units, existing dimensions, artwork, movement speeds, physics and map scale. Medical Jeep is only the reference for a separate future speed tuning assignment.
+
+**Authorized scope:** Add configured engine capacity and paved-road/unpaved-road/off-road MPG for every motorized vehicle in its existing `tuning.json`; add auxiliary capacity, auxiliary refill permission, transfer rate and reach; consume fuel by actual powered forward/reverse distance using terrain contact sampling (paved road, unpaved road including firm dirt/yard, off-road including grass/fields/mud/swamp/shallow fords); exhaust powered mobility at zero without affecting collision, towing, winching, refueling, weapons or destruction. Add universal auxiliary fuel capability and deliberate self/vehicle/depot transfers, respecting configured rate/reach, stationary state, permission and conservation. Add engine/auxiliary gauges with low/empty feedback and connected hose feedback for dedicated fuel trucks. Build a firm-ground, road-accessible, pass-through depot immediately south of the Field Repair Post, with marked bay, top-down storage tanks and dispensing equipment, maneuvering clearance and fuel truck parking; relocate the mud proving ground while preserving its functionality. Preserve quantities across vehicle switching, camera changes, terrain chunk changes, driving and recovery using existing persistence only. Update docs and give playtest directions.
+
+**Acceptance criteria:** (1) Every motorized vehicle has appropriate configurable fuel values; full-to-empty, configured MPG, forward/reverse consumption, zero stationary/towed/winched consumption, exhaustion and restored mobility verified; gauges accurate. (2) Paved, unpaved and off-road classification, transitions, frame-rate and camera independence verified; use controlled test surfaces if production map lacks paved roads. (3) Zero-capacity vehicles cannot dispense; positive-capacity vehicles can; self engine refill, vehicle engine refill, permitted/prohibited auxiliary transfer, reach/rate/interruption/conservation/capacity constraints verified. (4) Depot location/access and actual top-down infrastructure verified; largest vehicles enter, maneuver, refuel and exit; engine and auxiliary service, fuel truck replenishment/field refueling and configured Jeep auxiliary receipt verified. (5) Regress movement/steering, terrain, collision/destruction, water, mud/bogging, towing/winching, switching, cameras, desktop/mobile and offline/PWA; repeat mud proving ground checks. Supply measurable results, before/after base views, gameplay-scale depot views and playtest instructions.
+
+**Explicit exclusions:** Idle use, ignition controls, multipliers or detailed engine efficiency; separate fuel types, leaks/fuel fires, fuel weight, dynamic inventories, engine siphoning, finite depot supply/resupply, AI convoys, advanced quantity selection, unattended refueling, vehicle resizing, speed recalibration or unrelated gameplay/UI redesign.
+
+**Execution phases:** 1) Reuse completed source inspection and confirm integration points. 2) Implement engine fuel configuration, consumption, exhaustion and gauges. 3) Implement auxiliary storage and transfers. 4) Build depot and relocate mud proving ground. 5) Integration/regression verification. 6) Update docs and playtest instructions. Verify each phase before dependent work. On a substantive roadblock or design deviation, stop affected work and obtain owner approval.
+
+## Owner-authorized follow-up — Fuel menu
+
+**Authorization:** On 2026-12-20, the owner requested a single Fuel button beside Map, Vehicles and Settings, opening a dropdown of the existing fuel actions.
+
+**Scope and acceptance:** Replace the always-visible fuel action row with an accessible Fuel menu in the existing HUD. Preserve the existing fuel actions. Owner follow-up specifies that vehicle transfers start with one click, then run at the configured game-paced rate with a visible progress bar until full or stopped; a 90-gallon engine tank should fill in about 39 seconds. The active transfer can be cancelled with its button or Escape and stops if fueling eligibility is lost. Other actions close the menu after use. Keep the dropdown within desktop and mobile viewports and provide touch-sized action buttons. Do not redesign other HUD controls.
+
+**Status:** Complete. Desktop mouse, Escape and outside dismissal, portrait and landscape touch opening/action, viewport containment, and 44-pixel mobile action targets passed in `node tools/verify-browser.mjs --fuel-depot`. Transfer options name the receiver tank, the menu explains that source is the active vehicle's auxiliary tank, and the gauge names the controlled vehicle. Runtime verification switched to the staged fuel truck, verified that one click fills the 90-gallon tank in about 39 seconds at the configured game-paced rate, and confirmed auxiliary transfer is unavailable for the tank. The recovery controls were moved below the fuel gauge: at the reported 332×189 viewport, the gauge spans y=108–141 and tow controls y=149–189, with no overlap. `node tools/configuration-pwa-check.mjs` passed with the updated markup and styles.
+
+## Owner-authorized follow-up — Engine fuel dump test control
+
+**Authorization:** On 2026-12-20, the owner requested a Fuel menu button to empty the active vehicle's main tank for rapid refueling tests.
+
+**Scope and acceptance:** Add **Dump engine fuel** to the Fuel menu. Activating it sets only the current vehicle's engine fuel to zero, immediately removes powered mobility, preserves auxiliary fuel, and disables the action while already empty. It does not spill fuel, add fire behavior, or affect any other vehicle.
+
+**Status:** Complete. Runtime testing verified the active engine tank reaches 0 gallons, powered speed becomes 0, auxiliary and another vehicle's engine fuel remain unchanged, the button disables while empty, and depot refueling restores fuel.
+
+## Owner-authorized follow-up — Auxiliary fuel dump test control
+
+**Authorization:** The owner requested **Dump auxiliary fuel** to speed up auxiliary transfer testing.
+
+**Scope and acceptance:** Add a Fuel menu action that instantly sets only the active vehicle's auxiliary fuel to zero. Preserve its engine fuel and every other vehicle's fuel. Disable the action when the auxiliary tank is already empty.
+
+**Status:** Implemented and browser-verified: the active tank reaches zero, engine fuel stays at zero from the preceding engine-dump test, another vehicle's auxiliary fuel remains unchanged, and the button disables when empty.
+
+## Owner-authorized follow-up — Extend the Field Repair Post south wall
+
+**Authorization:** The owner requested moving the base's south wall down to enclose the fuel depot.
+
+**Scope and acceptance:** Extend the existing perimeter around the depot and firm-ground approach while retaining a usable automatic south gate. Keep recovery practice rigs outside the extended perimeter. Verify depot access through the gate and regression-test existing vehicle switching, towing, and recovery routes.
+
+**Status:** Implemented and focused checks passed. The south wall is at y=2,900; the automatic gate hinge is at the west jamb and its closed collision spans the opening centered on the depot bay approach. Practice rigs remain outside the extended wall. `node tools/verify-browser.mjs --fuel-depot` passed, including the north-up overview capture. `node tools/verify-browser.mjs --loaded-tow` passed the south-gate crossing with the loaded tank following. The broader `--repair-post` run did not complete: it timed out at the existing north/west checkpoint departure before reaching the south-gate portion, so that whole-map regression remains unverified.
+
+## Owner-authorized follow-up — Gate the east road crossing
+
+**Authorization:** The owner marked the east perimeter where the dirt road crosses and requested a gate at that location.
+
+**Scope and acceptance:** Open the east wall only across the dirt-road crossing and add an automatic gate whose closed collision spans the road. Verify wall continuity on both sides, a vehicle-triggered opening and closing while crossing in both directions, and capture the gameplay view.
+
+**Status:** Implemented and browser-verified. The east wall opening follows the dirt-road width; `node tools/verify-browser.mjs --east-road-gate` confirmed the closed collision spans three points across the road, wall collision remains on both sides, and a driven tank caused the gate to open and close in both directions. Gameplay captures are in [east-road-gate evidence](evidence/field-repair-post/east-road-gate/).
+
+## Owner-authorized follow-up — Match fuel depot bay marking
+
+**Authorization:** The owner requested that the fuel depot square and label look like the existing service bay marking.
+
+**Scope and acceptance:** Match the service bay's visible outline proportions, stroke, dash pattern, color and in-square label typography/placement. Preserve the fuel depot's existing functional bay bounds. Verify the actual in-game rendering.
+
+**Status:** Implemented and visually verified. The in-game fuel depot marker now uses the service bay's 152×140 outline, 3-pixel stroke, `[13, 8]` dash, matching gold colors, and 10-pixel system font label inside the lower edge. The gameplay-scale capture is [fuel-depot-gameplay.png](evidence/fuel-logistics/fuel-depot-gameplay.png). The functional bay remains 180×180 world units. `node tools/verify-browser.mjs --fuel-depot` passed.
+
+## Owner-authorized follow-up — Place guard shacks beside the two new gates
+
+**Authorization:** The owner approved adding guard shacks based on the latest two-panel reference mockup and the existing north-gate shack.
+
+**Scope and acceptance:** Add exactly one guard shack beside the east-road gate and one beside the south depot gate. Follow the reference placement: tuck each shack close to the inside face of the sandbag fence, just off the roadway and clear of the gate opening. Preserve the existing north-gate shack. Verify the actual placement and driven crossings.
+
+**Status:** Implemented and verified. The east-road shack is at `x=-2780, y=2070`, with a 50-world-unit center-to-wall offset and clear of the road; the depot-gate shack is at `x=-3225, y=2855`, 45 units north of the south fence and outside the gate lane. `node tools/verify-browser.mjs --east-road-gate` and `node tools/verify-browser.mjs --loaded-tow` passed with the updated placements. The refreshed screenshots show the actual game layout: [east gate](evidence/field-repair-post/east-road-gate/east-road-gate-closed.png) and [south depot gate](evidence/loaded-tow/loaded-gate.png).
+
+## Owner-authorized follow-up — Remove shack beside service bay
+
+**Authorization:** The owner identified the guard shack immediately west of the service bay square and requested its removal.
+
+**Scope and acceptance:** Remove only the service-bay-side shack and its roster listing. Preserve the existing north-gate shack and both new gate shacks. Verify the service-bay approach and gate crossings remain functional.
+
+**Status:** Implemented and verified. Removed the shack west of the service bay and removed its allied-structure roster entry. The north-gate and two new gate shacks remain. `node tools/verify-browser.mjs --loaded-tow` passed the south-gate crossing and service-bay approach after removal; the refreshed [service-bay screenshot](evidence/loaded-tow/service-bay-portrait.png) shows the square clear.
+
+## Owner-authorized follow-up — Add a large dark-green tent beside service bay
+
+**Authorization:** The owner requested a large tent beside the service bay, dark green like the medical tent, without its red cross.
+
+**Scope and acceptance:** Add an original true-overhead large-tent asset with transparent surroundings, matching dark olive canvas and no medical insignia. Place it beside the service bay where the removed shack stood, preserving the service square and approach. Verify configuration, runtime loading and gameplay-scale appearance.
+
+**Status:** Implemented and verified. Added the original `field-large-tent` artwork and canvas-damage building type, placed at `x=-3325, y=2000`, with a 36-world-unit gap to the service-bay square. No cross or other insignia appears. `node tools/entity-configuration.test.mjs` passed (1/1), and `node tools/verify-browser.mjs --loaded-tow` passed through gate, approach and service checks. The large tent is visible beside the square in [service-bay-portrait.png](evidence/loaded-tow/service-bay-portrait.png).
+
+## Owner-authorized follow-up — Add a second rotated large tent beside fuel depot
+
+**Authorization:** The owner marked the open ground west of the fuel-depot tanks and clarified that a new matching tent should be added there, while the existing service-bay tent stays in place. The owner also clarified that fully top-down artwork may be rotated on the map; the validator's building-rotation lock was an unapproved assumption and must be removed.
+
+**Scope and acceptance:** Remove the validator-wide restriction on building rotation. Add a second instance of the existing large-tent type in the circled clear patch west of the storage tanks, rotate it 90 degrees so its long axis runs east-west, and preserve the original service-bay tent. Keep clearance from the perimeter, tanks, pump, and vehicle routes. Verify both placements and gameplay-scale appearance.
+
+**Status:** Implemented and verified. The original tent remains at the service bay; matching depot tents are at `x=-3410, y=2550` and `x=-3410, y=2675`, rotated 90 degrees so their long axes run east-west in the marked clearing. Their rotated collision footprints fit between the west perimeter and fuel-storage tanks. Removed the validator-wide building-rotation lock as owner-directed. Entity configuration and fuel-depot geometry/placement checks passed; `--loaded-tow` passed with the service-bay tent retained. See [fuel depot gameplay view](evidence/fuel-logistics/fuel-depot-gameplay.png) and [service-bay gameplay view](evidence/loaded-tow/service-bay-portrait.png).
+
+## Owner-authorized follow-up — Add a second depot tent south of the first
+
+**Authorization:** The owner marked a second location immediately south of the newly placed depot tent and requested one more tent there.
+
+**Scope and acceptance:** Add exactly one further instance of the same large-tent type directly south of the first depot tent, keeping the same 90-degree rotation. Preserve the service-bay and first depot tents, leave the pump/tanks and vehicle routes clear, and verify the actual game view.
+
+**Status:** Implemented and verified. Added `fuel-depot-large-tent-south` at `x=-3410, y=2675`, rotated 90 degrees, just south of the first depot tent. The fuel-depot runtime check confirmed all three tent instances, both depot collision footprints clear of each other and nearby storage/wall geometry, and captured the updated gameplay view. `node tools/verify-browser.mjs --fuel-depot` passed. [Fuel depot screenshot](evidence/fuel-logistics/fuel-depot-gameplay.png)
+
+## Owner-authorized follow-up — Align the depot tents
+
+**Authorization:** The owner marked the north depot tent and requested moving it left to align with the south tent.
+
+**Scope and acceptance:** Move only the north depot tent so its center x-coordinate aligns with the south depot tent. Preserve both y-coordinates, their 90-degree rotations, the service-bay tent, and all clearances. Verify placement and gameplay appearance.
+
+**Status:** Implemented and verified. Moved the north depot tent west from `x=-3380` to `x=-3410`, aligning its center with the southern tent while preserving both y-coordinates and 90-degree rotations. The fuel-depot browser check confirmed placement and clearance and refreshed [fuel-depot-gameplay.png](evidence/fuel-logistics/fuel-depot-gameplay.png).
+
+## Owner-authorized follow-up — Hidden spawn picker
+
+**Authorization:** The owner requested a three-key sequence that does not interfere with WASD movement and authorized it to ship in deployed builds because the picker remains hidden until entered. The owner confirmed lowercase presentation is preferred.
+
+**Scope and acceptance:** In local, hosted, and installed builds, accept the lowercase keyboard sequence j, k, l to reveal a dropdown for the available River Farms spawn points. Choosing an entry reloads the game at that spawn. Keep the picker hidden until the sequence is entered and do not add a mobile touch activation path. Verify sequence activation and spawn selection routes on local and packaged paths.
+
+**Status:** The picker was implemented and verified at the time. It was superseded by the extensible debug menu below at the owner's request; the old reload-based picker is no longer the active interface.
+
+## Owner-authorized follow-up — Repair a driven vehicle in the service bay
+
+**Authorization:** The owner reported that driving a damaged Jeep into the marked service bay does not offer repair and requested the bay repair interaction work like the maintenance truck's player-facing repair action.
+
+**Scope and acceptance:** When any active, damaged, non-burning vehicle is stopped fully inside the marked service bay, show a **Repair vehicle** action. Start the existing timed service with **R**, click, or touch. Show repair progress; restore vehicle integrity and clear collision/glass damage on completion while keeping the player in the same vehicle. Preserve the recovery-rig **Drop off for repair / Board repaired vehicle** flow and maintenance-truck repair behavior. Verify actual damaged Jeep and non-Jeep scenarios, repair completion, outside-bay rejection, and click/touch/keyboard interaction.
+
+**Status:** Implemented and verified. The active Jeep received collision damage, was positioned fully inside the service outline, and showed **Repair vehicle · R**. R started the eight-second service; integrity returned to 65/65 and collision marks cleared while the player remained in the Jeep. A Light Tank also repaired to 118/118: clicking started service, moving beyond the bay boundary interrupted it without changing damage, and touch started and completed the retry. A Jeep position whose footprint crossed the outline did not receive a repair offer. `node tools/verify-browser.mjs --service-bay-repair` passed. Existing tow/drop-off and reboarding passed with `--loaded-tow`; maintenance-truck repair, collision damage and touch regression passed with `--driveable-vehicles --vehicle-service`. The browser test also updates stale overview expectations for the approved 20 building types and exactly the two owner-approved rotated depot tents. Evidence: [runtime results and gameplay screenshots](evidence/field-repair-post/service-bay-repair/).
+
+## Owner-authorized follow-up — Extensible developer debug menu
+
+**Authorization:** The owner requested replacing the secret spawn picker with a generic hidden debug menu. Preserve the lowercase **u, i, o** sequence. The first options are **Teleport location** and **Change vehicle**; future debug options are expected.
+
+**Scope and acceptance:** The sequence opens an accessible debug menu with independently expandable menu items. Teleport location offers the Field Repair Post, service bay, fuel depot, Mud Proving Ground, river fords, and bridge locations. Applying a destination moves the active vehicle immediately without page reload and preserves that vehicle's condition, fuel, and the rest of the run state. **Change vehicle** offers the map's existing vehicles by useful label and changes control to a selected operational vehicle; each map vehicle retains its position, condition, and fuel. **Swap vehicle** offers vehicle types and replaces the currently driven vehicle with the selected type at the current location and heading, without changing the other map vehicles' positions or identities. Keep the normal player roster and gameplay controls unchanged. Organize menu items through a registration/container pattern so future debug items can be added without replacing the menu shell. Verify secret activation, all three dropdown actions, destination and vehicle state, and normal switching/towing regressions.
+
+**Status:** Implemented and verified. The menu retains **Change vehicle** for taking control of a vehicle already on the map and adds **Swap vehicle** for changing the currently driven vehicle's type at its current position and heading. The new selector lists configured vehicle types. A touch runtime check swapped the active red tractor to an Army Jeep at exactly the same coordinates and heading, applied the Jeep's full integrity and engine/auxiliary fuel capacities, and confirmed every other map vehicle kept its type, position, heading, integrity, and engine fuel. The active roster label follows the swapped type. `node --check js/game.js`, `node --check js/vehicle-fleet.js`, and `node --check tools/verify-browser.mjs` passed. Final `node tools/verify-browser.mjs --debug-menu` passed, including teleport state preservation, remote existing-vehicle switching, type swapping, touch interactions, and packaged `/iron-salvo/` menu activation. `--vehicle-roster` and `--loaded-tow` regressions also passed. Evidence: [runtime results and menu screenshots](evidence/debug-menu/). The secret sequence requires a keyboard; menu actions accept touch after opening.
+
+## Historical task: Mobile Bridgelaying Tank
+
+The following task record is preserved verbatim as historical authorization and implementation history. It is superseded as the current task by the fuel and logistics authorization above.
 
 ## Objective
 

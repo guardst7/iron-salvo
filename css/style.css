@@ -31,6 +31,14 @@ h1 { margin: 0; padding: 8px 13px; font: 700 clamp(15px, 3vw, 22px) Georgia, ser
 .camera label { font-size: 12px; color: #ccd1bc; }
 select { font: inherit; font-size: 13px; color: inherit; background: #29372b; min-height: 34px; border: 1px solid var(--edge); border-radius: 3px; }
 .hud-tools { display: grid; justify-items: end; gap: 5px; }
+.debug-menu { width: min(430px, calc(100% - 24px)); }
+.debug-menu-items { display: grid; gap: 8px; }
+.debug-menu-item { border: 1px solid var(--edge); border-radius: 5px; background: #142017b8; }
+.debug-menu-item > summary { padding: 10px; font-weight: 700; cursor: pointer; }
+.debug-menu-controls { display: grid; gap: 8px; padding: 0 10px 10px; }
+.debug-menu-controls label { display: grid; gap: 4px; font-size: 13px; }
+.debug-menu-controls select, .debug-menu-controls button { width: 100%; min-height: 42px; }
+.debug-menu-status { min-height: 1.25em; margin: 8px 0 0; color: #d7e2c9; }
 .field-tools:not([hidden]), .field-dialog-actions { display: flex; gap: 5px; }
 .field-tools button, .field-dialog button {
   min-height: 36px;
@@ -44,6 +52,47 @@ select { font: inherit; font-size: 13px; color: inherit; background: #29372b; mi
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
 }
+.fuel-menu { position: relative; pointer-events: auto; }
+.fuel-menu > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 5px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  color: inherit;
+  background: #25342a;
+  font: inherit;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.fuel-menu > summary::-webkit-details-marker { display: none; }
+.fuel-menu > summary::after { content: ' ▾'; color: #cbd3b9; font-size: 12px; }
+.fuel-menu[open] > summary { background: #344537; }
+.fuel-menu-options {
+  position: absolute;
+  top: calc(100% + 48px);
+  right: 0;
+  z-index: 30;
+  display: grid;
+  gap: 5px;
+  width: min(236px, calc(100vw - 28px));
+  padding: 7px;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  background: var(--panel);
+  box-shadow: 0 5px 18px #080d09b8;
+}
+.fuel-menu-options button { width: 100%; min-height: 42px; text-align: left; }
+.fuel-menu-hint { margin: 1px 4px 3px; color: #c2c9b5; font-size: 12px; line-height: 1.35; }
+.fuel-transfer-status { margin: 2px 4px 5px; color: #e9d89a; font-size: 12px; line-height: 1.35; }
+.fuel-transfer-progress { width: calc(100% - 8px); height: 12px; margin: 0 4px 4px; accent-color: #d3bd68; }
+.fuel-menu-options button:disabled { opacity: .52; cursor: default; }
+.fuel-menu-options .fuel-dump { margin-top: 3px; border-color: #ba765b80; background: #432c25; color: #f1c2a8; }
+.fuel-menu-options .fuel-dump:disabled { color: #c4a99d; }
+.fuel-menu > summary:focus-visible, .fuel-menu-options button:focus-visible { outline: 2px solid #e4d6a2; outline-offset: 2px; }
 .field-dialog {
   width: min(780px, calc(100% - 24px));
   max-height: calc(100dvh - 24px);
@@ -136,8 +185,10 @@ select { font: inherit; font-size: 13px; color: inherit; background: #29372b; mi
 }
 @media (pointer: coarse) {
   .field-tools button, .field-dialog button { min-height: 44px; }
+  .fuel-menu > summary { min-height: 44px; }
 }
 .touch .field-tools button, .touch .field-dialog button { min-height: 44px; }
+.touch .fuel-menu > summary { min-height: 44px; }
 .controls { position: fixed; left: 14px; bottom: 14px; padding: 8px 11px; font-size: 12px; }
 #status { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 12px 17px; margin: 0; }
 .app-panel {
@@ -254,7 +305,7 @@ body.vehicle-unarmed [data-armament-keys] { display: none; }
 .touch .vehicle-action { bottom: max(144px, calc(env(safe-area-inset-bottom) + 133px)); }
 .tow-actions {
   position: fixed;
-  top: max(111px, calc(env(safe-area-inset-top) + 100px));
+  top: max(149px, calc(env(safe-area-inset-top) + 138px));
   right: max(14px, env(safe-area-inset-right));
   text-align: right;
   max-width: min(276px, 82vw);
@@ -273,10 +324,117 @@ body.vehicle-unarmed [data-armament-keys] { display: none; }
 .tow-actions p { margin: 5px 0 0; font-size: 13px; }
 @media (pointer: fine) {
   body:not(.touch) .tow-actions [data-tow-coupling]::after { content: ' · T'; opacity: .78; }
-  body:not(.touch) .tow-actions [data-tow-service]::after { content: ' · Y'; opacity: .78; }
+  body:not(.touch) .tow-actions [data-tow-service]::after { content: ' · ' attr(data-key); opacity: .78; }
 }
 @media (pointer: coarse) {
   .stick { display: block; }
   .controls { display: none; }
   .vehicle-action { bottom: max(144px, calc(env(safe-area-inset-bottom) + 133px)); }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.fuel-dashboard {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 4;
+  display: flex;
+  gap: 6px;
+  padding: 6px 7px;
+  border: 1px solid #c9bd8d99;
+  border-radius: 8px;
+  background: linear-gradient(#26332bf7, #111a15fa);
+  box-shadow: inset 0 1px #ffffff14, 0 2px 6px #09100b66;
+  pointer-events: none;
+}
+.fuel-gauge {
+  --level: #bfda91;
+  width: 64px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  gap: 2px;
+  color: #f5eacf;
+}
+.fuel-gauge.low { --level: #ffc05a; color: var(--level); }
+.fuel-gauge.empty { --level: #ff8070; color: var(--level); }
+.fuel-dial { width: 100%; display: block; }
+.fuel-track, .fuel-level { fill: none; stroke-width: 6; }
+.fuel-track { stroke: #536258; }
+.fuel-level { stroke: var(--level); }
+.empty .fuel-track { stroke: #883e35; }
+.fuel-ticks { fill: none; stroke: #b9baa2; stroke-width: 1.6; }
+[data-fuel-needle] { fill: currentColor; stroke: #101810; stroke-width: .6; }
+.fuel-hub { fill: #d8bc77; stroke: #111912; stroke-width: 1.5; }
+.fuel-gauge-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 2px;
+  font: 750 11px/1 system-ui, sans-serif;
+  letter-spacing: .04em;
+}
+.fuel-gauge-label::before, .fuel-gauge-label::after { font-size: 10px; color: #d4d6c5; }
+.fuel-gauge-label::before { content: "E"; }
+.fuel-gauge-label::after { content: "F"; }
+.fuel-absent, .unavailable .fuel-dial,
+.unavailable .fuel-gauge-label::before, .unavailable .fuel-gauge-label::after { display: none; }
+.fuel-gauge.unavailable {
+  width: 37px;
+  align-items: center;
+  padding-left: 6px;
+  color: #a6ad9f;
+  border-left: 1px solid var(--edge);
+}
+.unavailable .fuel-absent {
+  display: block;
+  width: 22px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.fuel-slash { filter: drop-shadow(0 2px #18221b); }
+@media (max-width: 640px) { .fuel-menu-options { width: min(236px, calc(100vw - 28px)); } }
+body.touch .fuel-dashboard {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  bottom: max(42px, calc(env(safe-area-inset-bottom) + 27px));
+  max-width: var(--fuel-gap, calc(100vw - 258px));
+}
+@media (pointer: coarse) {
+  .fuel-dashboard {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: max(42px, calc(env(safe-area-inset-bottom) + 27px));
+    max-width: var(--fuel-gap, calc(100vw - 258px));
+  }
+}
+@media (max-width: 410px) {
+  .fuel-dashboard { padding: 5px 4px; gap: 4px; }
+  .fuel-gauge-label { font-size: 10px; padding: 0 1px; }
+  .fuel-gauge-label::before, .fuel-gauge-label::after { font-size: 9px; }
+}
+@media (max-width: 350px) {
+  .stick { width: 82px; height: 82px; }
+  #drive { left: max(10px, env(safe-area-inset-left)); }
+  #aim { right: max(10px, env(safe-area-inset-right)); }
+  .fuel-dashboard { --fuel-gap: calc(100vw - 196px); }
+}
+@media (max-height: 520px) {
+  .fuel-menu-options { top: calc(100% + 6px); max-height: calc(100dvh - 120px); overflow-y: auto; }
 }

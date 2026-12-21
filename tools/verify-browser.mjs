@@ -21,6 +21,11 @@ const vehicleRoster = process.argv.includes('--vehicle-roster');
 const loadedTow = process.argv.includes('--loaded-tow');
 const towBridge = process.argv.includes('--tow-bridge');
 const mudRecovery = process.argv.includes('--mud-recovery');
+const fuelDepot = process.argv.includes('--fuel-depot');
+const debugMenuTest = process.argv.includes('--debug-menu');
+const settingsCameraTest = process.argv.includes('--settings-camera');
+const fuelDashboardTest = process.argv.includes('--fuel-dashboard') || process.argv.includes('--fuel-gauge-position');
+const eastRoadGate = process.argv.includes('--east-road-gate');
 const vehicleShellArt = process.argv.includes('--vehicle-shell-art');
 const vehicleCollisions = process.argv.includes('--vehicle-collisions');
 const towTrain = process.argv.includes('--tow-train');
@@ -40,6 +45,7 @@ const pwa = pwaIcons || configurationPwa || process.argv.includes('--pwa');
 const vehicleGuide = process.argv.includes('--vehicle-guide');
 const vehicleBoarding = process.argv.includes('--vehicle-boarding');
 const vehicleService = process.argv.includes('--vehicle-service');
+const serviceBayRepairTest = process.argv.includes('--service-bay-repair');
 const driveableVehicles = vehicleGuide || vehicleBoarding || vehicleService || process.argv.includes('--vehicles');
 const fordTraversal = process.argv.includes('--fords');
 const riverGuide = process.argv.includes('--river-guide');
@@ -81,6 +87,11 @@ const visualRoot = roadWidthTuning || existsSync(newVisualBaseline) ? roadWidthR
   join(root, 'evidence', buildingContact ? 'building-contact' : 'map-visual');
 const trailRoot = join(root, 'evidence', 'farm-trail');
 const evidence = towPractice ? join(root, 'evidence', 'tow-practice') :
+  eastRoadGate ? join(root, 'evidence', 'field-repair-post', 'east-road-gate') :
+  debugMenuTest ? join(root, 'evidence', 'debug-menu') :
+  settingsCameraTest ? join(root, 'evidence', 'menu-cleanup', 'camera-selector') :
+  fuelDashboardTest ? join(root, 'evidence', 'menu-cleanup', 'fuel-dashboard') :
+  fuelDepot ? join(root, 'evidence', 'fuel-logistics') :
   towBridge ? join(root, 'evidence', 'tow-bridge') :
   towTrain ? join(root, 'evidence', 'tow-train') :
   mudRecovery ? join(root, 'evidence', 'mud-recovery') :
@@ -89,6 +100,7 @@ const evidence = towPractice ? join(root, 'evidence', 'tow-practice') :
   entityConfigurationSmoke ? join(root, 'evidence', 'configuration', 'phase3-gameplay') :
   lightTankConfigurationTest ? join(root, 'evidence', 'configuration', 'light-tank') :
   loadedTow ? join(root, 'evidence', 'loaded-tow') :
+  serviceBayRepairTest ? join(root, 'evidence', 'field-repair-post', 'service-bay-repair') :
   vehicleRoster ? join(root, 'evidence', 'vehicle-roster') :
   exploration ? join(root, 'evidence', 'exploration') :
   repairPostSurvey ? join(root, 'evidence', 'field-repair-post', 'survey') :
@@ -118,7 +130,7 @@ const evidence = towPractice ? join(root, 'evidence', 'tow-practice') :
   join(visual ? visualRoot : join(root, 'evidence', 'phase-1'), baseline ? 'baseline' : 'verified');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 // The approved Field Repair Post spawn replaced the older farm-bridge startup view.
-const fieldPostStartupHash = hash(await readFile(join(root, 'evidence', 'configuration', 'phase3-startup', 'desktop-north.png')));
+const fieldPostStartupHash = hash(await readFile(join(root, 'evidence', 'fuel-logistics', 'terrain-startup-baseline.png')));
 const browserPath = process.env.IRON_SALVO_CHROME || [
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
@@ -326,8 +338,11 @@ verification: try {
       '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
     siteServer = createServer(async (request, response) => {
       const url = new URL(request.url, 'http://localhost');
-      const file = url.pathname.slice('/iron-salvo/'.length) || 'index.html';
-      if (!networkAvailable || !/^\/iron-salvo\/[\w/.-]*$/.test(url.pathname) || file.includes('..') || !types[extname(file)]) {
+      const developmentRoot = (debugMenuTest || settingsCameraTest || fuelDashboardTest) && !url.pathname.startsWith('/iron-salvo/');
+      const file = developmentRoot ? (url.pathname.slice(1) || 'index.html') :
+        url.pathname.slice('/iron-salvo/'.length) || 'index.html';
+      const allowedPath = developmentRoot ? /^\/[\w/.-]*$/.test(url.pathname) : /^\/iron-salvo\/[\w/.-]*$/.test(url.pathname);
+      if (!networkAvailable || !allowedPath || file.includes('..') || !types[extname(file)]) {
         response.writeHead(networkAvailable ? 404 : 503).end();
         return;
       }
@@ -339,9 +354,10 @@ verification: try {
       }
     });
     await new Promise(resolve => siteServer.listen(0, '127.0.0.1', resolve));
-    launchUrl = `http://127.0.0.1:${siteServer.address().port}/iron-salvo/?verify`;
+    const origin = `http://127.0.0.1:${siteServer.address().port}`;
+    launchUrl = debugMenuTest || settingsCameraTest || fuelDashboardTest ? `${origin}/?verify&spawn=field-post` : `${origin}/iron-salvo/?verify`;
   }
-  if (!mudRecovery) launchUrl += '&spawn=field-post';
+  if (!mudRecovery && !debugMenuTest && !settingsCameraTest && !fuelDashboardTest) launchUrl += '&spawn=field-post';
   const verificationUrl = overrides => {
     const url = new URL(launchUrl);
     for (const [key, value] of Object.entries(overrides ?? {})) {
@@ -350,7 +366,713 @@ verification: try {
     }
     return url.href;
   };
+  if (fuelDepot) launchUrl = verificationUrl({ spawn: 'fuel-depot' });
   await send('Page.navigate', { url: launchUrl });
+  if (fuelDashboardTest) {
+    stage = 'responsive in-game fuel dashboard and live vehicle fuel values';
+    await until(() => snapshot(), 'fuel dashboard game startup', 150000);
+    const desktopViews = [];
+    for (const [width,height,name] of [[1280,720,'16x9'],[1280,960,'4x3'],[2560,1080,'ultrawide']]) {
+      await layout(width,height,false);
+      const view = await evaluate(`(() => {const dashboard=document.querySelector('#fuel-dashboard'), box=dashboard.getBoundingClientRect();
+        return {width:innerWidth,height:innerHeight,display:getComputedStyle(dashboard).display,
+          left:box.left,right:innerWidth-box.right,top:box.top,bottom:innerHeight-box.bottom,
+          engine:dashboard.querySelector('[data-fuel-gauge="engine"]').getAttribute('aria-label'),
+          auxiliary:dashboard.querySelector('[data-fuel-gauge="auxiliary"]').getAttribute('aria-label'),
+          forbiddenText:dashboard.textContent.includes('90/90 gal')||dashboard.textContent.includes('N/A')};})()`);
+      assert.notEqual(view.display,'none',JSON.stringify(view));
+      assert(view.right>=0&&view.right<=14&&view.bottom>=0&&view.bottom<=14,JSON.stringify(view));
+      assert.equal(view.engine,'Engine fuel 90.0 of 90 gallons');
+      assert.equal(view.auxiliary,'Auxiliary fuel not available'); assert.equal(view.forbiddenText,false);
+      desktopViews.push({name,...view});
+      if (name==='16x9') await screenshot('fuel-dashboard-desktop-16x9');
+    }
+    const changedVehicle = await evaluate(`(() => {const result=fleet.debugTakeControl('fuel-depot-truck');
+      if (!result.ok) throw new Error(result.reason); configureActiveVehicle(); return fleet.active.prop.id; })()`);
+    assert.equal(changedVehicle,'fuel-depot-truck');
+    const fullFuelTruck = await until(async () => {const values=await evaluate(`(() => ({engine:document.querySelector('[data-fuel-gauge="engine"]').getAttribute('aria-label'),
+      auxiliary:document.querySelector('[data-fuel-gauge="auxiliary"]').getAttribute('aria-label')}))()`);
+      return values.engine==='Engine fuel 120.0 of 120 gallons'&&values.auxiliary==='Auxiliary fuel 800.0 of 800 gallons'&&values;},
+      'live engine and auxiliary gauges for the fuel truck');
+    assert.equal(fullFuelTruck.engine,'Engine fuel 120.0 of 120 gallons');
+    assert.equal(fullFuelTruck.auxiliary,'Auxiliary fuel 800.0 of 800 gallons');
+    // Measure the displayed needle relative to its hub, independent of the ARIA text.
+    const checkDials = async () => {
+      const dials = await evaluate(`Array.from(document.querySelectorAll('.fuel-gauge'), gauge => {
+        const engine = gauge.dataset.fuelGauge === 'engine';
+        const fraction = engine ? fleet.active.engineFuel / fleet.active.profile.fuelTankCapacityGallons
+          : fleet.active.auxiliaryFuel / fleet.active.profile.auxiliaryFuelCapacityGallons;
+        const hub = gauge.querySelector('.fuel-hub').getBoundingClientRect();
+        const needle = gauge.querySelector('[data-fuel-needle]');
+        const matrix = needle.getScreenCTM();
+        const pivot = new DOMPoint(32,30).matrixTransform(matrix);
+        const tip = new DOMPoint(32,7).matrixTransform(matrix);
+        return {fraction, width:hub.width, pivotError:Math.hypot(pivot.x-hub.x-hub.width/2,pivot.y-hub.y-hub.height/2),
+          angle:Math.atan2(tip.x-pivot.x,pivot.y-tip.y)*180/Math.PI,
+          fill:1-Number(gauge.querySelector('.fuel-level').getAttribute('stroke-dashoffset')),
+          empty:gauge.classList.contains('empty'), low:gauge.classList.contains('low')};
+      })`);
+      for (const dial of dials) {
+        assert(dial.width > 0 && dial.pivotError < .1, JSON.stringify(dial));
+        assert(Math.abs(dial.angle - (180 * dial.fraction - 90)) < .01, JSON.stringify(dial));
+        assert(Math.abs(dial.fill - dial.fraction) < .0001);
+        assert.equal(dial.empty, dial.fraction === 0);
+        assert.equal(dial.low, dial.fraction > 0 && dial.fraction <= .2);
+      }
+      return dials;
+    };
+    const readings = {full:await checkDials()};
+    await evaluate('fleet.consumeFuel(60 * 6.2 * 5280, 1); fleet.active.auxiliaryFuel=80');
+    await until(() => evaluate("fuelStatus.textContent.includes('Engine 60.0')"), 'half tank after consumption');
+    readings.mixed = await checkDials();
+    await evaluate('fleet.active.engineFuel=12');
+    await until(() => evaluate("fuelStatus.textContent.includes('Engine 12.0')"), 'low engine fuel');
+    readings.low = await checkDials();
+    const lowFuelTruck = await evaluate(`(() => ({engine:document.querySelector('[data-fuel-gauge="engine"]').getAttribute('aria-label'),
+      auxiliary:document.querySelector('[data-fuel-gauge="auxiliary"]').getAttribute('aria-label'),
+      engineLow:document.querySelector('[data-fuel-gauge="engine"]').classList.contains('low'),
+      auxiliaryLow:document.querySelector('[data-fuel-gauge="auxiliary"]').classList.contains('low')}))()`);
+    assert.equal(lowFuelTruck.engine,'Engine fuel 12.0 of 120 gallons');
+    assert.equal(lowFuelTruck.auxiliary,'Auxiliary fuel 80.0 of 800 gallons');
+    assert.equal(lowFuelTruck.engineLow,true); assert.equal(lowFuelTruck.auxiliaryLow,true);
+    await evaluate('fuelDumpButton.click()');
+    await until(() => evaluate("fuelStatus.textContent.includes('Engine 0.0')"), 'dumped engine');
+    readings.emptyEngine = await checkDials();
+    await evaluate('fuelSelfButton.click()');
+    await until(() => evaluate("fleet.active.engineFuel>0 && !document.querySelector('.fuel-gauge.empty')"), 'self refuel');
+    readings.refueled = await checkDials();
+    await evaluate('fuelDumpAuxButton.click()');
+    await until(() => evaluate("fuelStatus.textContent.includes('Auxiliary 0.0')"), 'dumped auxiliary');
+    readings.emptyAux = await checkDials();
+    await evaluate(`(() => {const result=fleet.debugTakeControl('player-tank');
+      if (!result.ok) throw new Error(result.reason); configureActiveVehicle(); })()`);
+    await layout(390,844,true);
+    await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+    await touch('touchStart',[point(10,195,420)]); await touch('touchEnd',[]);
+    const touchViews=[];
+    for (const [width,height,name] of [[390,844,'portrait'],[320,568,'narrow-portrait'],[844,390,'landscape'],
+      [320,568,'truck'],[351,640,'truck-tight'],[844,390,'truck-landscape']]) {
+      if (name==='truck') {
+        await evaluate(`fleet.debugTakeControl('fuel-depot-truck'); configureActiveVehicle();
+          fleet.active.engineFuel=60; fleet.active.auxiliaryFuel=80`);
+        await until(() => evaluate("fuelStatus.textContent.includes('Engine 60.0')"), 'truck after switching');
+      }
+      if (name==='truck-landscape') {
+        await evaluate('fuelDumpButton.click()');
+        await until(() => evaluate("fuelStatus.textContent.includes('Engine 0.0')"), 'empty on touch screen');
+      }
+      await layout(width,height,true);
+      if (name.startsWith('truck')) await checkDials();
+      const view=await evaluate(`(() => {const dashboard=document.querySelector('#fuel-dashboard').getBoundingClientRect();
+        const left=document.querySelector('#drive').getBoundingClientRect(), right=document.querySelector('#aim').getBoundingClientRect();
+        const action=document.querySelector('.vehicle-action'), actionBox=action.getBoundingClientRect();
+        return {width:innerWidth,height:innerHeight,left:dashboard.left,right:dashboard.right,
+          gaugeWidth:dashboard.width,gaugeHeight:dashboard.height,
+          absent:document.querySelector('.fuel-absent').getBoundingClientRect().width>0,
+          display:getComputedStyle(document.querySelector('#fuel-dashboard')).display,
+          driveRight:left.right,aimLeft:right.left,
+          clearOfControls:dashboard.left>=left.right&&dashboard.right<=
+            (document.body.classList.contains('vehicle-unarmed') ? innerWidth-left.right : right.left),
+          overlapsAction:!action.hidden&&dashboard.left<actionBox.right&&dashboard.right>actionBox.left&&
+            dashboard.top<actionBox.bottom&&dashboard.bottom>actionBox.top};})()`);
+      assert.notEqual(view.display,'none',JSON.stringify(view));
+      assert(view.clearOfControls,JSON.stringify(view));
+      assert.equal(view.absent,!name.startsWith('truck'));
+      assert.equal(view.overlapsAction,false,JSON.stringify(view));
+      touchViews.push({name,...view});
+      if (name==='portrait') await screenshot('fuel-dashboard-mobile-portrait');
+      if (name==='narrow-portrait') await screenshot('fuel-dashboard-mobile-narrow-portrait');
+      if (name==='landscape') await screenshot('fuel-dashboard-mobile-landscape');
+      if (name==='truck' || name==='truck-landscape') await screenshot('fuel-dashboard-'+name);
+    }
+    assert.deepEqual(errors,[],'Fuel dashboard reports no runtime errors.');
+    await writeFile(join(evidence,'browser-results.json'),JSON.stringify({desktopViews,fullFuelTruck,lowFuelTruck,readings,touchViews,runtimeErrors:errors},null,2)+'\n');
+    console.log('The live fuel dashboard displays actual engine and auxiliary levels across desktop and touch aspect ratios, including narrow portrait.');
+    break verification;
+  }
+  if (settingsCameraTest) {
+    stage = 'camera selector under Settings on desktop and mobile';
+    await until(() => snapshot(), 'camera settings game startup', 150000);
+    const placement = await evaluate(`(() => { const camera=document.querySelector('#camera');
+      const settings=document.querySelector('#field-settings'); return {inside:settings.contains(camera),
+        visibleInHud:Boolean(camera.closest('.hud-tools')),initial:camera.value}; })()`);
+    assert.deepEqual(placement,{inside:true,visibleInHud:false,initial:'north'});
+    assert.equal((await snapshot()).camera.mode,'north');
+    const openSettings = async method => {
+      const action = await evaluate(`(() => { const b=document.querySelector('[data-open-settings]');
+        const r=b.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2,width:innerWidth,height:innerHeight}; })()`);
+      assert(action.x>0&&action.x<action.width&&action.y>0&&action.y<action.height);
+      if (method === 'touch') {
+        await touch('touchStart',[point(9,action.x,action.y)]);
+        await touch('touchEnd',[]);
+      } else {
+        await mouse('mousePressed',action.x,action.y);
+        await mouse('mouseReleased',action.x,action.y);
+      }
+      await until(() => evaluate("document.querySelector('#field-settings').open"),`${method} opens Settings`);
+    };
+    await openSettings('mouse');
+    await screenshot('settings-camera-desktop');
+    await camera('hull');
+    assert.equal((await snapshot()).camera.mode,'hull');
+    await evaluate("document.querySelector('#field-settings').close()");
+    await layout(390,844,true);
+    await openSettings('touch');
+    await screenshot('settings-camera-mobile');
+    await camera('north');
+    assert.equal((await snapshot()).camera.mode,'north');
+    assert.deepEqual(errors,[],'Settings camera controls report no runtime errors.');
+    await writeFile(join(evidence,'browser-results.json'),JSON.stringify({placement,desktop:'hull-heading-up',mobile:'north-up',runtimeErrors:errors},null,2)+'\n');
+    console.log('Camera selection is under Settings, absent from the always-visible HUD, and both camera modes remain available by mouse and touch.');
+    break verification;
+  }
+  if (debugMenuTest) {
+    stage = 'hidden debug menu sequence and teleport/switch actions';
+    await until(() => snapshot(), 'debug menu game startup', 150000);
+    const menuOpen = () => evaluate("document.querySelector('[data-debug-menu]').open");
+    assert.equal(await menuOpen(), false, 'The debug menu starts closed.');
+    const typeSequence = async () => {
+      for (const letter of ['u','i','o']) { await key(letter,true); await key(letter,false); }
+    };
+    await typeSequence();
+    await until(menuOpen, 'u-i-o opens the debug menu');
+    const menuItems = await evaluate(`Array.from(document.querySelectorAll('[data-debug-menu-item]'))
+      .map(item=>({id:item.dataset.debugMenuItem,label:item.querySelector('summary').textContent}))`);
+    assert.deepEqual(menuItems.map(item=>item.id), ['teleport-location','change-vehicle','swap-vehicle']);
+    const locationOptions = await evaluate(`Array.from(document.querySelector('[data-debug-menu-item="teleport-location"] select').options)
+      .map(({value,textContent})=>({value,label:textContent}))`);
+    for (const label of ['Field Repair Post','Service Bay','Fuel Depot','Mud Proving Ground','North Meadow Ford',
+      'South Meadow Ford','Lower River Ford','Wood Bridge','Steel Bridge']) {
+      assert(locationOptions.some(option=>option.label===label),`Missing teleport location: ${label}`);
+    }
+    await screenshot('debug-menu-open');
+    const beforeTeleport = await evaluate(`(() => {
+      const active=fleet.active; active.engineFuel=Math.max(0,active.engineFuel-5); Math.random=()=>.99;
+      fleet.crash({fixture:'debug-menu-test-impact',point:{x:tank.x,y:tank.y-18},normal:[0,-1],
+        pose:{x:tank.x,y:tank.y,heading:tank.heading}},62,false);
+      return {id:active.prop.id,integrity:active.integrity,fuel:active.engineFuel,marks:active.marks.length,
+        url:location.href};
+    })()`);
+    await evaluate(`(() => { const section=document.querySelector('[data-debug-menu-item="teleport-location"]');
+      section.open=true; const select=section.querySelector('select'); select.value='fuel-depot';
+      section.querySelector('button').click(); })()`);
+    const teleported = await until(async()=>{const state=await snapshot(); return state.tank.x < -2840 && state.tank.x > -3240 &&
+      state.tank.y > 2350 && state.tank.y < 2750 && state;},'teleport to the Fuel Depot without a page reload');
+    const afterTeleport = await evaluate(`({id:fleet.active.prop.id,integrity:fleet.active.integrity,fuel:fleet.active.engineFuel,
+      marks:fleet.active.marks.length,url:location.href,status:document.querySelector('[data-debug-status]').textContent})`);
+    assert.equal(afterTeleport.id,beforeTeleport.id);
+    assert.equal(afterTeleport.integrity,beforeTeleport.integrity);
+    assert.equal(afterTeleport.fuel,beforeTeleport.fuel);
+    assert.equal(afterTeleport.marks,beforeTeleport.marks);
+    assert.equal(afterTeleport.url,beforeTeleport.url);
+    assert(afterTeleport.status.includes('Fuel Depot'));
+    const targetBefore=await evaluate(`(() => { const target=fleet.vehicles.get('starting-farm-tractor');
+      const option=document.querySelector('[data-debug-menu-item="change-vehicle"] select option[value="starting-farm-tractor"]');
+      return {id:target.prop.id,x:target.prop.x,y:target.prop.y,integrity:target.integrity,fuel:target.engineFuel,
+        allied:target.allied,disabled:option.disabled}; })()`);
+    assert.equal(targetBefore.allied,false,'The remote civilian vehicle starts undiscovered and uncommandeered.');
+    assert.equal(targetBefore.disabled,false,JSON.stringify(targetBefore));
+    await evaluate(`(() => { const section=document.querySelector('[data-debug-menu-item="change-vehicle"]');
+      section.open=true; const select=section.querySelector('select'); select.value='starting-farm-tractor';
+      section.querySelector('button').click(); })()`);
+    const changedVehicle=await until(async()=>{const state=await snapshot();
+      return state.vehicles.find(vehicle=>vehicle.id==='starting-farm-tractor')?.occupied && state;},
+      'direct switch to the selected remote civilian tractor');
+    const targetAfter=await evaluate(`(() => { const v=fleet.active; return {id:v.prop.id,x:v.prop.x,y:v.prop.y,
+      integrity:v.integrity,fuel:v.engineFuel,allied:v.allied,commandeered:v.commandeered,
+      previous:fleet.vehicles.get('${beforeTeleport.id}').prop}; })()`);
+    assert.equal(targetAfter.id,'starting-farm-tractor');
+    assert.equal(targetAfter.x,targetBefore.x); assert.equal(targetAfter.y,targetBefore.y);
+    assert.equal(targetAfter.integrity,targetBefore.integrity); assert.equal(targetAfter.fuel,targetBefore.fuel);
+    assert.equal(targetAfter.allied,true); assert.equal(targetAfter.commandeered,true);
+    const previousAfter=changedVehicle.vehicles.find(vehicle=>vehicle.id===beforeTeleport.id);
+    assert.equal(previousAfter.occupied,false); assert.equal(previousAfter.integrity,beforeTeleport.integrity);
+    assert.equal(previousAfter.engineFuel,beforeTeleport.fuel);
+    await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+    await layout(414,860,true);
+    const touchTeleport=await evaluate(`(() => { const section=document.querySelector('[data-debug-menu-item="teleport-location"]');
+      section.open=true; section.querySelector('select').value='service-bay';
+      const b=section.querySelector('button').getBoundingClientRect(); return {x:b.x+b.width/2,y:b.y+b.height/2,
+        width:innerWidth,height:innerHeight}; })()`);
+    assert(touchTeleport.x>0&&touchTeleport.x<touchTeleport.width&&touchTeleport.y>0&&touchTeleport.y<touchTeleport.height);
+    await touch('touchStart',[point(7,touchTeleport.x,touchTeleport.y)]); await touch('touchEnd',[]);
+    const touchTeleported=await until(async()=>{const state=await snapshot(); return Math.abs(state.tank.x+3158)<200&&
+      Math.abs(state.tank.y-2001)<200&&state;},'touch teleports the selected vehicle to the service bay');
+    await screenshot('debug-menu-touch-teleport');
+    const beforeSwap = await evaluate(`(() => ({id:fleet.active.prop.id,type:fleet.active.prop.type.id,
+      x:tank.x,y:tank.y,heading:tank.heading,otherVehicles:fleet.inspect().filter(v=>v.id!==fleet.active.prop.id)
+        .map(({id,type,x,y,heading,integrity,engineFuel})=>({id,type,x,y,heading,integrity,engineFuel}))}))()`);
+    const swapOptions = await evaluate(`Array.from(document.querySelector('[data-debug-menu-item="swap-vehicle"] select').options)
+      .map(({value,textContent})=>({value,label:textContent}))`);
+    assert(swapOptions.some(option=>option.value==='field-jeep'),'Swap vehicle lists vehicle types, including the field Jeep.');
+    const swapButton = await evaluate(`(() => { const section=document.querySelector('[data-debug-menu-item="swap-vehicle"]');
+      section.open=true; const select=section.querySelector('select'); select.value='field-jeep';
+      const b=section.querySelector('button').getBoundingClientRect(); return {x:b.x+b.width/2,y:b.y+b.height/2,
+        width:innerWidth,height:innerHeight}; })()`);
+    assert(swapButton.x>0&&swapButton.x<swapButton.width&&swapButton.y>0&&swapButton.y<swapButton.height);
+    await touch('touchStart',[point(8,swapButton.x,swapButton.y)]); await touch('touchEnd',[]);
+    const swapped = await until(async()=>{const state=await snapshot();return state.vehicles.find(v=>v.id===beforeSwap.id)?.type==='field-jeep'&&state;},
+      'touch swaps the current vehicle type at the same location');
+    const afterSwap = await evaluate(`(() => ({id:fleet.active.prop.id,type:fleet.active.prop.type.id,
+      x:tank.x,y:tank.y,heading:tank.heading,integrity:fleet.active.integrity,integrityCapacity:fleet.active.profile.integrity,
+      engineFuel:fleet.active.engineFuel,engineFuelCapacity:fleet.active.profile.fuelTankCapacityGallons,
+      auxiliaryFuel:fleet.active.auxiliaryFuel,auxiliaryFuelCapacity:fleet.active.profile.auxiliaryFuelCapacityGallons,
+      otherVehicles:fleet.inspect().filter(v=>v.id!==fleet.active.prop.id)
+        .map(({id,type,x,y,heading,integrity,engineFuel})=>({id,type,x,y,heading,integrity,engineFuel})),
+      status:document.querySelector('[data-debug-status]').textContent}))()`);
+    assert.equal(afterSwap.id,beforeSwap.id); assert.equal(afterSwap.type,'field-jeep');
+    assert.equal(afterSwap.x,beforeSwap.x); assert.equal(afterSwap.y,beforeSwap.y);
+    assert.equal(afterSwap.heading,beforeSwap.heading);
+    assert.equal(afterSwap.integrity,afterSwap.integrityCapacity);
+    assert.equal(afterSwap.engineFuel,afterSwap.engineFuelCapacity);
+    assert.equal(afterSwap.auxiliaryFuel,afterSwap.auxiliaryFuelCapacity);
+    assert.deepEqual(afterSwap.otherVehicles,beforeSwap.otherVehicles,'Swapping leaves all other map vehicles untouched.');
+    assert(afterSwap.status.includes('Swapped vehicle to'));
+    await screenshot('debug-menu-touch-swap-vehicle');
+    await evaluate("document.querySelector('[data-debug-menu]').close()");
+    await screenshot('debug-menu-swapped-vehicle-gameplay');
+    const localOrigin=new URL(launchUrl).origin;
+    await send('Page.navigate',{url:`${localOrigin}/iron-salvo/?verify&spawn=field-post`});
+    await until(()=>snapshot(),'packaged debug menu startup',150000);
+    assert.equal(await menuOpen(),false);
+    await typeSequence();
+    await until(menuOpen,'u-i-o opens debug menu on packaged path');
+    const packagedMenu=await evaluate(`({path:location.pathname,items:Array.from(document.querySelectorAll('[data-debug-menu-item]'))
+      .map(item=>item.dataset.debugMenuItem)})`);
+    assert.deepEqual(packagedMenu,{path:'/iron-salvo/',items:['teleport-location','change-vehicle','swap-vehicle']});
+    await writeFile(join(evidence,'browser-results.json'),JSON.stringify({sequence:['u','i','o'],menuItems,locationOptions,
+      beforeTeleport,afterTeleport,targetBefore,targetAfter,beforeSwap,afterSwap,swapOptions,packagedMenu,
+      touchTeleport:{x:touchTeleported.tank.x,y:touchTeleported.tank.y},runtimeErrors:errors},null,2)+'\n');
+    console.log('The u-i-o debug menu teleported, switched to an existing remote vehicle, swapped the current vehicle type in place, and handled touch on local and packaged paths.');
+    break verification;
+  }
+  if (serviceBayRepairTest) {
+    stage = 'board the damaged Jeep at the service bay';
+    await until(() => snapshot(), 'service-bay repair game startup', 150000);
+    await evaluate(`(() => {
+      const bay={x:-3158,y:2001,width:152,length:140}, jeep=fleet.vehicles.get('field-post-medical-jeep');
+      fleet.moveParkedVehicle(jeep,{x:bay.x,y:bay.y,heading:0});
+      return fleet.beginTransfer(jeep.prop.id,true);
+    })()`);
+    await until(() => evaluate("fleet.active.prop.id==='field-post-medical-jeep'"),'take control of the staged Jeep',15000);
+    const damageByCrash = async () => evaluate(`(() => {
+      const force=68, pose={x:-3158,y:2001,heading:0};
+      Object.assign(tank,{...pose,speed:0}); Object.assign(camera,{x:pose.x,y:pose.y});
+      fleet.sync(); Math.random=()=>.99;
+      fleet.crash({fixture:'service-bay-test-impact',point:{x:pose.x,y:pose.y-18},normal:[0,-1],pose},force,false);
+      render(); const v=fleet.active; return {id:v.prop.id,integrity:v.integrity,max:v.profile.integrity,
+        marks:v.marks.length,glass:[...v.glass],fire:v.fire};
+    })()`);
+    const jeepDamage = await damageByCrash();
+    assert(jeepDamage.integrity < jeepDamage.max && jeepDamage.marks > 0 && jeepDamage.fire === null,JSON.stringify(jeepDamage));
+    const serviceButton='[data-tow-service]';
+    await until(() => evaluate(`!document.querySelector('${serviceButton}').hidden`),'Jeep repair offer inside the full-footprint bay');
+    const jeepOffer=await evaluate(`(() => {const b=document.querySelector('${serviceButton}'); return {label:b.textContent,key:b.dataset.key,
+      disabled:b.disabled,inside:vehicleRecovery.canRepairActive()};})()`);
+    assert.deepEqual(jeepOffer,{label:'Repair vehicle',key:'R',disabled:false,inside:true});
+    await screenshot('jeep-repair-offer');
+    await evaluate(`Object.assign(tank,{x:-3158+152/2-5,y:2001,speed:0}); fleet.sync(); render();`);
+    await until(() => evaluate(`document.querySelector('${serviceButton}').hidden`),'repair rejected when the Jeep footprint crosses the bay outline');
+    await evaluate(`Object.assign(tank,{x:-3158+152/2+80,y:2001,speed:0}); fleet.sync(); render();`);
+    await until(() => evaluate(`document.querySelector('${serviceButton}').hidden`),'repair offer hidden outside the service bay');
+    await evaluate(`Object.assign(tank,{x:-3158,y:2001,speed:0}); fleet.sync(); render();`);
+    await until(() => evaluate(`!document.querySelector('${serviceButton}').hidden`),'Jeep repair offer returns inside the bay');
+    await key('r',true); await key('r',false);
+    await until(() => evaluate("vehicleRecovery.inspect().service?.target==='field-post-medical-jeep'"),'R starts timed Jeep bay service');
+    await screenshot('jeep-repair-in-progress');
+    const jeepRepaired=await until(async()=>{const state=await snapshot();const v=state.vehicles.find(item=>item.id==='field-post-medical-jeep');
+      return v?.integrity===jeepDamage.max && v.marks===0 && v.glass.every(value=>value===0) && state;},'Jeep repair completes',10000);
+    const jeepRestored=jeepRepaired.vehicles.find(item=>item.id==='field-post-medical-jeep');
+    assert.equal(jeepRestored.stage,'intact'); assert.equal(jeepRestored.marks,0); assert(jeepRestored.glass.every(value=>value===0));
+    assert(jeepRestored.occupied,'The driver remains in the repaired Jeep.');
+    await screenshot('jeep-repaired');
+
+    stage='click starts repair for a non-Jeep vehicle';
+    await evaluate("fleet.beginTransfer('field-post-service-tank',true)");
+    await until(() => evaluate("fleet.active.prop.id==='field-post-service-tank'"),'take control of a non-Jeep tank',15000);
+    const tankDamage=await damageByCrash();
+    assert(tankDamage.integrity<tankDamage.max && tankDamage.marks>0,JSON.stringify(tankDamage));
+    await until(() => evaluate(`!document.querySelector('${serviceButton}').hidden`),'light tank bay repair offer');
+    await evaluate(`document.querySelector('${serviceButton}').click()`);
+    await until(() => evaluate("vehicleRecovery.inspect().service?.target==='field-post-service-tank'"),'mouse click starts light tank bay service');
+    await evaluate(`Object.assign(tank,{x:-3158+152/2+80,y:2001,speed:0}); fleet.sync(); render();`);
+    await until(() => evaluate("vehicleRecovery.inspect().service===null"),'leaving the bay interrupts active vehicle service');
+    const interrupted=await evaluate("({integrity:fleet.active.integrity,service:vehicleRecovery.inspect().service,servicing:fleet.active.inRecoveryService})");
+    assert(interrupted.integrity<tankDamage.max && interrupted.service===null && !interrupted.servicing,JSON.stringify(interrupted));
+    await evaluate(`Object.assign(tank,{x:-3158,y:2001,speed:0}); fleet.sync(); render();`);
+    await until(() => evaluate(`!document.querySelector('${serviceButton}').hidden`),'light tank repair offer returns');
+    await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+    await layout(414,860,true);
+    await until(() => evaluate(`!document.querySelector('${serviceButton}').hidden`),'touch-layout light tank repair offer');
+    const pointOnButton=await evaluate(`(() => {const r=document.querySelector('${serviceButton}').getBoundingClientRect();
+      return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
+    await touch('touchStart',[point(2,pointOnButton.x,pointOnButton.y)]); await touch('touchEnd',[]);
+    await until(() => evaluate("vehicleRecovery.inspect().service?.target==='field-post-service-tank'"),'touch starts light tank bay service');
+    await screenshot('light-tank-touch-repair');
+    const tankRepaired=await until(async()=>{const state=await snapshot();const v=state.vehicles.find(item=>item.id==='field-post-service-tank');
+      return v?.stage==='intact' && v.marks===0 && v.glass.every(value=>value===0) && state;},'touch repair completes for non-Jeep tank',10000);
+    const lightTankRestored=tankRepaired.vehicles.find(item=>item.id==='field-post-service-tank');
+    assert(lightTankRestored.occupied && lightTankRestored.integrity===tankDamage.max,JSON.stringify(lightTankRestored));
+    assert.deepEqual(errors,[]);
+    await writeFile(join(evidence,'browser-results.json'),JSON.stringify({jeep:{damage:jeepDamage,offer:jeepOffer,
+      restored:{integrity:jeepRestored.integrity,max:jeepDamage.max,marks:jeepRestored.marks,glass:jeepRestored.glass}},
+      lightTank:{damage:tankDamage,interrupted,restored:{integrity:lightTankRestored.integrity,max:tankDamage.max,
+        marks:lightTankRestored.marks,glass:lightTankRestored.glass}},runtimeErrors:errors},null,2)+'\n');
+    console.log('Any active damaged vehicle can be repaired in the bay; Jeep R, click, touch, outside-bay rejection, interruption and repair completion passed.');
+    break verification;
+  }
+  if (eastRoadGate) {
+    stage = 'east road gate';
+    let state = await until(() => snapshot(), 'east road gate startup');
+    const closed = await evaluate(`(() => {
+      const id='field-east-road-arm';
+      const crossings=[2150,2240,2330].map(y => solidContact.trace(-2780,y,1,0,100)?.fixture ?? null);
+      const north=solidContact.trace(-2780,2040,1,0,100)?.fixture ?? null;
+      const south=solidContact.trace(-2780,2440,1,0,100)?.fixture ?? null;
+      const shacks=['field-guard-shack-east-road','field-guard-shack-depot'].map(id => {
+        const prop=battlefield.placements.find(item=>item.id===id);
+        return prop ? {id:prop.id,x:prop.x,y:prop.y} : null;
+      });
+      return {gate:checkpointGates.find(g=>g.id===id)?.fixture?.id ?? null,crossings,north,south,
+        shacks,checkpointGates:checkpointGates.map(g=>g.id)};
+    })()`);
+    assert.deepEqual(closed.crossings, ['field-east-road-arm','field-east-road-arm','field-east-road-arm'],JSON.stringify(closed));
+    assert(closed.north?.startsWith('field-wall-') && closed.south?.startsWith('field-wall-'),JSON.stringify(closed));
+    assert.deepEqual(closed.shacks,[
+      {id:'field-guard-shack-east-road',x:-2780,y:2070},
+      {id:'field-guard-shack-depot',x:-3225,y:2855},
+    ],JSON.stringify(closed));
+    await layout(1280,800,false);
+    await evaluate(`Object.assign(tank,{x:-2930,y:2240,heading:Math.PI/2,speed:0});
+      camera.x=-2730; camera.y=2240; view.zoom=.72; fleet.sync(); render();`);
+    await screenshot('east-road-gate-closed');
+    await key('w',true);
+    let raised;
+    try {
+      state=await until(async()=>{
+        const current=await snapshot();
+        if(!raised && !current.checkpointGates['field-east-road-arm'].blocking && current.checkpointGates['field-east-road-arm'].height>.9){
+          raised=current; await screenshot('east-road-gate-open');
+        }
+        return current.tank.x>-2490 && current;
+      },'tank exiting through east road gate');
+    } finally { await key('w',false); }
+    assert(raised, 'Automatic east gate must rise for an approaching vehicle.');
+    await until(async()=>{const current=await snapshot(); const g=current.checkpointGates['field-east-road-arm'];
+      return g.blocking && g.height===0 && current;},'east road gate closing after exit');
+    await key('s',true);
+    let returned;
+    try {
+      returned=await until(async()=>{const current=await snapshot();
+        return current.tank.x<-2780 && !current.checkpointGates['field-east-road-arm'].blocking && current;},
+      'tank returning through east road gate');
+    } finally { await key('s',false); }
+    assert(!returned.checkpointGates['field-east-road-arm'].blocking);
+    await key('s',true);
+    try { await until(async()=>{const current=await snapshot(); return current.tank.x<-2930 && current;},'tank clearing the east gate on return'); }
+    finally { await key('s',false); }
+    await until(async()=>{const current=await snapshot(); const g=current.checkpointGates['field-east-road-arm'];
+      return g.blocking && g.height===0 && current;},'east road gate closing after return');
+    await evaluate('camera.x=-2730; camera.y=2240; fleet.sync(); render()');
+    await screenshot('east-road-gate-gameplay');
+    await writeFile(join(evidence,'browser-results.json'),JSON.stringify({closed,exited:state.tank,raised:raised.checkpointGates['field-east-road-arm'],returned:returned.tank},null,2)+'\n');
+    console.log('East road gate spans the road, opens for vehicles in both directions, and closes after each crossing.');
+    break verification;
+  }
+  if (fuelDepot) {
+    const state = await until(() => snapshot(), 'fuel depot runtime startup');
+    assert.equal(state.tank.x, -3040);
+    assert.equal(state.tank.y, 2550);
+    const depot = await evaluate(`(() => {
+      const bay = map.fuelDepot.bay;
+      const footprint = vehicleProfiles['field-recovery-rig'].collisionFootprint;
+      const poses = [{ x:bay.x,y:bay.y,heading:0 },{ x:bay.x,y:bay.y-170,heading:0 },{ x:bay.x,y:bay.y+170,heading:0 }];
+      const maneuver = [{x:bay.x,y:bay.y-280,heading:0},{x:bay.x,y:bay.y,heading:0},
+        {x:bay.x+35,y:bay.y+25,heading:Math.PI/2},{x:bay.x,y:bay.y,heading:0},{x:bay.x,y:bay.y+280,heading:0}];
+      const swept = maneuver.slice(1).map((pose,index) => solidContact.sweep(maneuver[index],pose,footprint,{bounds:worldBounds}));
+      const tents=['service-bay-large-tent','fuel-depot-large-tent','fuel-depot-large-tent-south']
+        .map(id => battlefield.placements.find(p=>p.id===id));
+      const depotTents=tents.slice(1);
+      return { surface:battlefield.handling.fuelClass(poses[0],fleet.active.prop.footprint),
+        clear:poses.map(p=>solidContact.canOccupy(p,worldBounds,footprint)),
+        maneuverClear:swept.every(result=>result===null),maneuverSegments:swept,
+        bulkTanks:battlefield.placements.filter(p=>p.type.id==='field-bulk-fuel-tank').length,
+        pump:battlefield.placements.some(p=>p.type.id==='field-fuel-pump'),fuelTruck:fleet.vehicles.has('fuel-depot-truck'),
+        tents:tents.map(p=>p&&{id:p.id,x:p.x,y:p.y,angle:p.angle}),
+        depotTentsClear:depotTents.every(tent=>tent && solidContact.canOccupy({x:tent.x,y:tent.y,heading:tent.angle},worldBounds,tent.footprint,tent.id)) };
+    })()`);
+    assert.equal(depot.surface, 'unpaved');
+    assert(depot.clear.every(Boolean), 'Largest recovery vehicle must clear the depot approach, bay and exit.');
+    assert(depot.maneuverClear, JSON.stringify(depot.maneuverSegments));
+    assert.equal(depot.bulkTanks, 2);
+    assert(depot.pump && depot.fuelTruck);
+    assert.deepEqual(depot.tents,[
+      {id:'service-bay-large-tent',x:-3325,y:2000,angle:0},
+      {id:'fuel-depot-large-tent',x:-3410,y:2550,angle:Math.PI/2},
+      {id:'fuel-depot-large-tent-south',x:-3410,y:2675,angle:Math.PI/2},
+    ],JSON.stringify(depot.tents));
+    assert(depot.depotTentsClear,'Rotated depot tents must fit between the west wall and storage tanks and stay clear of each other.');
+    const summaryRect = await evaluate(`(() => { const r=document.querySelector('.fuel-menu > summary').getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`);
+    await mouse('mousePressed',summaryRect.x,summaryRect.y); await mouse('mouseReleased',summaryRect.x,summaryRect.y);
+    const desktopMenu = await evaluate(`(() => { const menu=document.querySelector('.fuel-menu'),r=menu.querySelector('.fuel-menu-options').getBoundingClientRect();
+      return {open:menu.open,actions:menu.querySelectorAll('button').length,inside:r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight}; })()`);
+    assert(desktopMenu.open && desktopMenu.actions===7 && desktopMenu.inside,JSON.stringify(desktopMenu));
+    await screenshot('fuel-menu-open');
+    await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+    await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+    assert.equal(await evaluate("document.querySelector('.fuel-menu').open"),false);
+    await evaluate('document.activeElement.blur()');
+    await screenshot('fuel-depot-gameplay');
+    await layout(390,844,true);
+    const mobileSummary = await evaluate(`(() => { const r=document.querySelector('.fuel-menu > summary').getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`);
+    await touch('touchStart',[point(4,mobileSummary.x,mobileSummary.y)]); await touch('touchEnd',[]);
+    const mobileMenu = await evaluate(`(() => { const menu=document.querySelector('.fuel-menu'),r=menu.querySelector('.fuel-menu-options').getBoundingClientRect();
+      return {open:menu.open,inside:r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,
+        buttonHeights:[...menu.querySelectorAll('button')].map(b=>b.getBoundingClientRect().height)}; })()`);
+    assert(mobileMenu.open && mobileMenu.inside && mobileMenu.buttonHeights.every(height=>height>=44),JSON.stringify(mobileMenu));
+    const mobileDepot = await evaluate(`(() => { const r=document.querySelector('[data-fuel-depot]').getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`);
+    await touch('touchStart',[point(5,mobileDepot.x,mobileDepot.y)]); await touch('touchEnd',[]);
+    assert.equal(await evaluate("document.querySelector('.fuel-menu').open"),false);
+    await layout(844,390,true);
+    const landscapeSummary = await evaluate(`(() => { const r=document.querySelector('.fuel-menu > summary').getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`);
+    await touch('touchStart',[point(6,landscapeSummary.x,landscapeSummary.y)]); await touch('touchEnd',[]);
+    const landscapeMenu = await evaluate(`(() => { const menu=document.querySelector('.fuel-menu'),r=menu.querySelector('.fuel-menu-options').getBoundingClientRect();
+      return {open:menu.open,inside:r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,
+        buttonHeights:[...menu.querySelectorAll('button')].map(b=>b.getBoundingClientRect().height)}; })()`);
+    assert(landscapeMenu.open && landscapeMenu.inside && landscapeMenu.buttonHeights.every(height=>height>=44),JSON.stringify(landscapeMenu));
+    await touch('touchStart',[point(7,20,200)]); await touch('touchEnd',[]);
+    assert.equal(await evaluate("document.querySelector('.fuel-menu').open"),false);
+    await layout(1280,800,false);
+    await layout(332,189,true);
+    await until(() => snapshot().then(state => state.view.width === 332 && state.view.height === 189 && state), 'compact recovery HUD viewport');
+    const towFuelLayout = await evaluate(`(() => {
+      const panel=document.querySelector('.tow-actions'), coupling=panel.querySelector('[data-tow-coupling]');
+      const service=panel.querySelector('[data-tow-service]'), status=document.querySelector('#fuel-status');
+      const old={panelHidden:panel.hidden,couplingHidden:coupling.hidden,serviceHidden:service.hidden,statusText:status.textContent};
+      panel.hidden=false; coupling.hidden=false; coupling.textContent='Winch in'; service.hidden=true;
+      status.textContent='Practice Rig 1 (heavy) · Engine 299.9 / 300 gal';
+      const a=status.getBoundingClientRect(), b=panel.getBoundingClientRect();
+      panel.hidden=old.panelHidden; coupling.hidden=old.couplingHidden; service.hidden=old.serviceHidden; status.textContent=old.statusText;
+      return {fuel:{top:a.top,bottom:a.bottom},tow:{top:b.top,bottom:b.bottom},overlap:a.bottom>b.top&&b.bottom>a.top};
+    })()`);
+    assert.equal(towFuelLayout.overlap,false,JSON.stringify(towFuelLayout));
+    await layout(1280,800,false);
+    await evaluate(`fleet.active.profile.auxiliaryFuelCapacityGallons=5; fleet.active.auxiliaryFuel=2;
+      fleet.active.engineFuel=12; tank.speed=0; fleet.sync();`);
+    const dumpBefore = await snapshot();
+    await evaluate("document.querySelector('.fuel-menu > summary').click()");
+    const dumpRect = await evaluate(`(() => { const b=document.querySelector('[data-fuel-dump]'),r=b.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2,disabled:b.disabled}; })()`);
+    assert.equal(dumpRect.disabled,false);
+    await mouse('mousePressed',dumpRect.x,dumpRect.y); await mouse('mouseReleased',dumpRect.x,dumpRect.y);
+    const dumpedState = await until(async () => { const s=await snapshot(); return s.vehicles.find(v=>v.id==='player-tank').engineFuel===0 && s; },'engine tank dump action');
+    assert.equal(dumpedState.tank.speed,0);
+    assert.equal(dumpedState.vehicles.find(v=>v.id==='player-tank').auxiliaryFuel,2);
+    assert.equal(dumpedState.vehicles.find(v=>v.id==='field-post-duty-jeep').engineFuel,
+      dumpBefore.vehicles.find(v=>v.id==='field-post-duty-jeep').engineFuel);
+    const dumpDisabled = await until(() => evaluate("document.querySelector('[data-fuel-dump]').disabled"),'empty-tank dump button state');
+    assert.equal(dumpDisabled,true);
+    await evaluate("document.querySelector('.fuel-menu > summary').click()");
+    const dumpAuxRect = await evaluate(`(() => { const b=document.querySelector('[data-fuel-dump-aux]'),r=b.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2,disabled:b.disabled}; })()`);
+    assert.equal(dumpAuxRect.disabled,false);
+    const otherAuxBeforeDump = (await snapshot()).vehicles.find(v=>v.id==='field-post-duty-jeep').auxiliaryFuel;
+    await mouse('mousePressed',dumpAuxRect.x,dumpAuxRect.y); await mouse('mouseReleased',dumpAuxRect.x,dumpAuxRect.y);
+    const dumpedAuxState = await until(async () => { const s=await snapshot(); return s.vehicles.find(v=>v.id==='player-tank').auxiliaryFuel===0 && s; },'auxiliary tank dump action');
+    const dumpAuxDisabled = await until(() => evaluate("document.querySelector('[data-fuel-dump-aux]').disabled"),'empty auxiliary tank dump button state');
+    assert.equal(dumpedAuxState.vehicles.find(v=>v.id==='player-tank').engineFuel,0);
+    assert.equal(dumpedAuxState.vehicles.find(v=>v.id==='field-post-duty-jeep').auxiliaryFuel,otherAuxBeforeDump);
+    assert.equal(dumpAuxDisabled,true);
+    await evaluate("document.querySelector('.fuel-menu > summary').click()");
+    const depotRect = await evaluate(`(() => { const r=document.querySelector('[data-fuel-depot]').getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`);
+    await mouse('mousePressed',depotRect.x,depotRect.y); await mouse('mouseReleased',depotRect.x,depotRect.y);
+    const dumpRefuelState = await snapshot();
+    assert(dumpRefuelState.vehicles.find(v=>v.id==='player-tank').engineFuel>0);
+    const dumpTest = {engineFuelAfterDump:dumpedState.vehicles.find(v=>v.id==='player-tank').engineFuel,
+      auxiliaryFuelAfterDump:dumpedState.vehicles.find(v=>v.id==='player-tank').auxiliaryFuel,
+      auxiliaryFuelAfterAuxDump:dumpedAuxState.vehicles.find(v=>v.id==='player-tank').auxiliaryFuel,
+      otherVehicleEngineFuelUnchanged:true,
+      otherVehicleAuxiliaryFuelUnchanged:true,stoppedSpeed:dumpedState.tank.speed,dumpDisabled,dumpAuxDisabled,
+      restoredEngineFuel:dumpRefuelState.vehicles.find(v=>v.id==='player-tank').engineFuel};
+    await evaluate(`fleet.active.profile.auxiliaryFuelCapacityGallons=0; fleet.active.auxiliaryFuel=0;
+      fleet.active.engineFuel=fleet.active.profile.fuelTankCapacityGallons; fleet.sync();`);
+    const driveFuel = await evaluate(`fleet.active.engineFuel=fleet.active.profile.fuelTankCapacityGallons; fleet.sync(); ({start:{x:tank.x,y:tank.y},fuel:fleet.active.engineFuel})`);
+    await key('w', true);
+    const forwardFuel = await until(async () => {
+      const s = await snapshot();
+      return Math.hypot(s.tank.x-driveFuel.start.x,s.tank.y-driveFuel.start.y) >= 80 && s;
+    }, 'forward-drive fuel sample');
+    await key('w', false);
+    const forwardRest = await still();
+    await key('s', true);
+    const reverseFuel = await until(async () => {
+      const s = await snapshot();
+      return Math.hypot(s.tank.x-forwardRest.tank.x,s.tank.y-forwardRest.tank.y) >= 80 && s;
+    }, 'reverse-drive fuel sample');
+    await key('s', false);
+    const reverseRest = await still();
+    const drivenFuel = {
+      forwardWorldUnits: Math.hypot(forwardRest.tank.x-driveFuel.start.x,forwardRest.tank.y-driveFuel.start.y),
+      forwardGallons: driveFuel.fuel-forwardRest.vehicles.find(v=>v.id==='player-tank').engineFuel,
+      reverseWorldUnits: Math.hypot(reverseRest.tank.x-forwardRest.tank.x,reverseRest.tank.y-forwardRest.tank.y),
+      reverseGallons: forwardRest.vehicles.find(v=>v.id==='player-tank').engineFuel-reverseRest.vehicles.find(v=>v.id==='player-tank').engineFuel,
+    };
+    assert(drivenFuel.forwardGallons>0 && drivenFuel.reverseGallons>0, JSON.stringify(drivenFuel));
+    await evaluate(`Object.assign(tank,{x:-3040,y:2550,heading:0,speed:0}); camera.x=-3040; camera.y=2550; fleet.sync(); render();`);
+    const audit = await evaluate(`(() => {
+      const required = ['fuelTankCapacityGallons','pavedRoadMPG','unpavedRoadMPG','offRoadMPG',
+        'auxiliaryFuelCapacityGallons','allowAuxiliaryRefillFromVehicles','fuelTransferRateGPM','fuelTransferReachFeet'];
+      const missing = fleet.inspect().filter(v => required.some(k => typeof fleet.vehicles.get(v.id).profile[k] === 'undefined')).map(v => v.id);
+      return { profiles:fleet.inspect().length, missing };
+    })()`);
+    assert.deepEqual(audit.missing, []);
+    const fuelSurfaces = await evaluate(`({road:battlefield.handling.fuelClass({x:-870,y:1209,heading:0},fleet.active.prop.footprint),
+      yard:battlefield.handling.fuelClass({x:960,y:690,heading:0},fleet.active.prop.footprint),
+      grass:battlefield.handling.fuelClass({x:-870,y:1320,heading:0},fleet.active.prop.footprint)})`);
+    assert.deepEqual(fuelSurfaces, {road:'paved',yard:'unpaved',grass:'offRoad'});
+    const mpgRuns = await evaluate(`fleet.inspect().filter((v,i,all)=>all.findIndex(x=>x.type===v.type)===i).flatMap(v => {
+      const vehicle=fleet.vehicles.get(v.id);
+      return [['pavedRoadMPG','paved'],['unpavedRoadMPG','unpaved'],['offRoadMPG','offRoad']].map(([field,surface]) => {
+        const capacity=vehicle.profile.fuelTankCapacityGallons, mpg=vehicle.profile[field]; vehicle.engineFuel=capacity;
+        const consumed=fleet.consumeFuelForTest(v.id,capacity*mpg*5280*6.2,mpg);
+        return {id:v.id,surface,capacity,mpg,consumed,empty:vehicle.engineFuel===0};
+      });
+    })`);
+    assert.equal(mpgRuns.length, 42);
+    assert(mpgRuns.every(v=>v.empty && Math.abs(v.consumed-v.capacity)<1e-8));
+    const vehicleFuelRuns = await evaluate(`fleet.inspect().filter((v,i,all)=>all.findIndex(x=>x.type===v.type)===i).map(v => {
+      const vehicle=fleet.vehicles.get(v.id), mpg=vehicle.profile.offRoadMPG;
+      vehicle.engineFuel=vehicle.profile.fuelTankCapacityGallons;
+      const full=vehicle.engineFuel, miles=full*mpg;
+      const consumed=fleet.consumeFuelForTest(v.id,miles*5280*6.2,mpg);
+      return {id:v.id,capacity:full,mpg,consumed,empty:vehicle.engineFuel===0};
+    })`);
+    assert.equal(vehicleFuelRuns.length, 14);
+    assert(vehicleFuelRuns.every(v=>v.empty && Math.abs(v.consumed-v.capacity)<1e-9));
+    const initial = await snapshot();
+    await evaluate('fleet.active.engineFuel=0.000001;');
+    await key('w', true);
+    const empty = await until(async () => {
+      const state = await snapshot();
+      return state.vehicles.find(v=>v.id==='player-tank').engineFuel === 0 && state;
+    }, 'powered fuel exhaustion', 10000);
+    await key('w', false);
+    await new Promise(resolve => setTimeout(resolve, 500));
+    const stopped = await snapshot();
+    assert.equal(stopped.tank.speed, 0);
+    assert(empty.vehicles.find(v=>v.id==='player-tank').engineFuel === 0);
+    await evaluate("document.querySelector('[data-fuel-depot]').click()");
+    const refueled = await snapshot();
+    assert(refueled.vehicles.find(v=>v.id==='player-tank').engineFuel > 0);
+    const transfers = await evaluate(`(() => {
+      const source=fleet.active, jeep=fleet.vehicles.get('field-post-duty-jeep'), tankTarget=fleet.vehicles.get('field-post-pool-tank-1');
+      const jeepHome={x:jeep.prop.x,y:jeep.prop.y,heading:jeep.prop.angle}, tankHome={x:tankTarget.prop.x,y:tankTarget.prop.y,heading:tankTarget.prop.angle};
+      fleet.moveParkedVehicle(jeep,{x:-2920,y:2550,heading:0});
+      fleet.moveParkedVehicle(tankTarget,{x:-2800,y:2670,heading:0});
+      jeep.collisionMotion=null; tankTarget.collisionMotion=null;
+      source.profile.auxiliaryFuelCapacityGallons=5; source.auxiliaryFuel=1; source.engineFuel=0;
+      const selfBefore=source.auxiliaryFuel+source.engineFuel; fleet.refuelSelf(1);
+      const selfMoved=source.engineFuel; const selfConserved=Math.abs(selfBefore-source.auxiliaryFuel-source.engineFuel)<1e-9;
+      source.auxiliaryFuel=1; jeep.engineFuel=jeep.profile.fuelTankCapacityGallons-1;
+      const engineBefore=source.auxiliaryFuel+jeep.engineFuel;
+      const nearest=fleet.nearestFuelTarget();
+      const engineButton=document.querySelector('[data-fuel-transfer]'); engineButton.disabled=false;
+      const engineMoved=fleet.transferFuel(jeep.prop.id,'engine',1);
+      const engineConserved=Math.abs(engineBefore-source.auxiliaryFuel-jeep.engineFuel)<1e-9;
+      source.auxiliaryFuel=1; jeep.profile.auxiliaryFuelCapacityGallons=5; jeep.profile.allowAuxiliaryRefillFromVehicles=true; jeep.auxiliaryFuel=0;
+      const auxiliaryButton=document.querySelector('[data-fuel-transfer-aux]'); auxiliaryButton.disabled=false;
+      const auxMoved=fleet.transferFuel(jeep.prop.id,'auxiliary',1);
+      fleet.moveParkedVehicle(tankTarget,{x:-2920,y:2550,heading:0}); tankTarget.collisionMotion=null;
+      tankTarget.profile.auxiliaryFuelCapacityGallons=5; tankTarget.profile.allowAuxiliaryRefillFromVehicles=false; tankTarget.auxiliaryFuel=0;
+      const prohibited=fleet.transferFuel(tankTarget.prop.id,'auxiliary',1);
+      source.auxiliaryFuel=0; const emptySource=fleet.transferFuel(jeep.prop.id,'engine',1);
+      source.auxiliaryFuel=1; jeep.engineFuel=jeep.profile.fuelTankCapacityGallons; const fullTank=fleet.transferFuel(jeep.prop.id,'engine',1);
+      jeep.engineFuel=0; fleet.moveParkedVehicle(jeep,{x:-2700,y:2550,heading:0}); const outOfReach=fleet.transferFuel(jeep.prop.id,'engine',1);
+      fleet.moveParkedVehicle(jeep,{x:-2920,y:2550,heading:0}); jeep.collisionMotion=null; tank.speed=1; const moving= fleet.transferFuel(jeep.prop.id,'engine',1); tank.speed=0;
+      source.profile.auxiliaryFuelCapacityGallons=5; source.auxiliaryFuel=0;
+      const auxButton=document.querySelector('[data-fuel-depot-aux]'); auxButton.disabled=false; auxButton.click();
+      const depotAux=source.auxiliaryFuel;
+      fleet.moveParkedVehicle(jeep,jeepHome); fleet.moveParkedVehicle(tankTarget,tankHome);
+      source.profile.auxiliaryFuelCapacityGallons=0; source.auxiliaryFuel=0; source.engineFuel=source.profile.fuelTankCapacityGallons;
+      return {selfMoved,selfConserved,engineMoved,engineConserved,auxMoved,prohibited,emptySource,fullTank,outOfReach,moving,depotAux,nearest,
+        receiverMovementMarker:jeep.prop.moving,buttonDisabled:engineButton.disabled};
+    })()`);
+    assert(Math.abs(transfers.selfMoved-1)<1e-9 && transfers.selfConserved);
+    assert(Math.abs(transfers.engineMoved-1)<1e-9 && transfers.engineConserved, JSON.stringify(transfers));
+    assert.equal(transfers.receiverMovementMarker,true,'A parked receiver retains its spatial-index movement marker without being treated as physically moving.');
+    assert(Math.abs(transfers.auxMoved-1)<1e-9);
+    assert.equal(transfers.prohibited,0); assert.equal(transfers.emptySource,0); assert.equal(transfers.fullTank,0);
+    assert.equal(transfers.outOfReach,0); assert.equal(transfers.moving,0); assert.equal(transfers.depotAux,2);
+    const fieldTruck = await evaluate(`(() => { const truck=fleet.vehicles.get('fuel-depot-truck');
+      fleet.moveParkedVehicle(truck,{x:-2930,y:2550,heading:Math.PI/2});
+      const tankVehicle=fleet.vehicles.get('player-tank'); tankVehicle.engineFuel=0; tankVehicle.auxiliaryFuel=0;
+      return {switchStarted:fleet.begin(),truckAuxiliary:truck.auxiliaryFuel,truckId:truck.prop.id}; })()`);
+    assert(fieldTruck.switchStarted,JSON.stringify(fieldTruck));
+    await until(() => evaluate("fleet.active.prop.id==='fuel-depot-truck'"),'board the staged fuel truck');
+    const activeFuelLabel = await until(() => evaluate("fuelStatus.textContent"),'fuel gauge names the active fuel truck');
+    assert(activeFuelLabel.includes('Fuel Truck'),activeFuelLabel);
+    const fieldTransferButtons = await evaluate(`({engine:document.querySelector('[data-fuel-transfer]').disabled,
+      auxiliary:document.querySelector('[data-fuel-transfer-aux]').disabled})`);
+    assert.deepEqual(fieldTransferButtons,{engine:false,auxiliary:true});
+    const fieldSource = await evaluate(`({active:fleet.active.prop.id,sourceAux:fleet.active.auxiliaryFuel,target:fleet.nearestFuelTarget()})`);
+    assert.equal(fieldSource.active,'fuel-depot-truck');
+    assert.equal(fieldSource.target,'player-tank',JSON.stringify(fieldSource));
+    await evaluate("document.querySelector('.fuel-menu > summary').click(); document.querySelector('[data-fuel-transfer]').click(); true");
+    const partialTransfer = await until(() => evaluate(`({fuel:fleet.vehicles.get('player-tank').engineFuel,
+      progress:document.querySelector('[data-fuel-transfer-progress]').value,
+      active:!!fuelTransferAction})`).then(result => result.fuel > .1 ? result : false),
+      'field transfer progress after starting with one click', 2500);
+    await evaluate("document.querySelector('[data-fuel-transfer]').click(); true");
+    const cancelledTransfer = await evaluate(`({fuel:fleet.vehicles.get('player-tank').engineFuel,
+      source:fleet.active.auxiliaryFuel,active:!!fuelTransferAction})`);
+    assert(partialTransfer.active && partialTransfer.progress > 0 && !cancelledTransfer.active && cancelledTransfer.fuel > 0,
+      JSON.stringify({fieldTruck,fieldSource,partialTransfer,cancelledTransfer}));
+    await evaluate(`fleet.vehicles.get('player-tank').engineFuel=0; fleet.active.auxiliaryFuel=800;
+      window.__fuelTransferStartedAt=performance.now(); document.querySelector('[data-fuel-transfer]').click(); true`);
+    const midTransfer = await until(() => evaluate(`({fuel:fleet.vehicles.get('player-tank').engineFuel,
+      progress:document.querySelector('[data-fuel-transfer-progress]').value,
+      status:document.querySelector('[data-fuel-transfer-status]').textContent,
+      source:fleet.active.auxiliaryFuel,active:!!fuelTransferAction})`).then(result => result.fuel >= 45 ? result : false),
+      'visible transfer progress near half full', 25000);
+    await screenshot('field-transfer-progress');
+    const completedTransfer = await until(() => evaluate(`({fuel:fleet.vehicles.get('player-tank').engineFuel,
+      source:fleet.active.auxiliaryFuel,active:!!fuelTransferAction,
+      elapsed:(performance.now()-window.__fuelTransferStartedAt)/1000})`).then(result => result.fuel >= 89.999 && !result.active ? result : false),
+      'single-click refill to full at game-paced rate', 55000);
+    const engineFromTruck = completedTransfer.fuel;
+    assert(midTransfer.active && midTransfer.progress >= .49 && midTransfer.status.includes('140 gal/min'),JSON.stringify(midTransfer));
+    assert(engineFromTruck >= 89.999 && completedTransfer.elapsed >= 35 && completedTransfer.elapsed <= 45,
+      JSON.stringify({fieldTruck,fieldSource,midTransfer,completedTransfer}));
+    assert(Math.abs(engineFromTruck - (fieldSource.sourceAux - completedTransfer.source)) < 1e-8,
+      'Continuous field transfer conserves fuel between the truck auxiliary tank and receiver engine tank.');
+    const auxiliaryToTank = await evaluate(`fleet.transferFuel('player-tank','auxiliary',1)`);
+    assert.equal(auxiliaryToTank,0,'The player tank has no configured auxiliary tank; its engine is filled by engine transfer.');
+    const fieldTruckTransfer = {sourceId:fieldSource.active,activeFuelLabel,sourceAuxiliary:fieldSource.sourceAux,targetId:fieldSource.target,
+      buttons:fieldTransferButtons,
+      engineGallonsAfterButton:engineFromTruck,sourceAuxiliaryAfterButton:completedTransfer.source,
+      elapsedSeconds:completedTransfer.elapsed,midTransferProgress:midTransfer.progress,
+      manualCancellationGallons:cancelledTransfer.fuel,activeAfterStop:completedTransfer.active,
+      auxiliaryGallonsAccepted:auxiliaryToTank};
+    await evaluate('fleet.begin()');
+    await until(() => evaluate("fleet.active.prop.id==='player-tank'"),'return to the staged tank');
+    await evaluate(`Object.assign(tank,{x:-3040,y:2550,heading:0,speed:0}); camera.x=-3040; camera.y=2550; fleet.sync(); render();`);
+    await key('w', true);
+    const moving = await until(async () => { const s=await snapshot(); return Math.hypot(s.tank.x-refueled.tank.x,s.tank.y-refueled.tank.y)>2 && s; }, 'mobility restoration after depot refuel', 5000);
+    await key('w', false);
+    await evaluate(`fleet.moveParkedVehicle(fleet.vehicles.get('fuel-depot-truck'), {x:-3040,y:2550,heading:0});
+      Object.assign(tank,{x:-3040,y:2720,heading:0,speed:0}); fleet.sync(); render();`);
+    await screenshot('fuel-truck-in-refueling-square');
+    await evaluate("document.querySelector('.fuel-menu').open=false");
+    await send('Emulation.setTouchEmulationEnabled',{enabled:false});
+    await layout(1280,800,false);
+    await until(() => snapshot().then(current => current.view.width===1280 && current.view.height===800 && current), 'desktop depot overview layout');
+    await evaluate('camera.x=-2970; camera.y=1905; view.zoom=.3; render();');
+    await screenshot('fuel-depot-base-overview');
+    await writeFile(join(evidence, 'browser-results.json'), JSON.stringify({ state, depot, fuelMenu:{desktop:desktopMenu,mobile:mobileMenu,landscape:landscapeMenu}, towFuelLayout, dumpTest, fieldTruckTransfer, audit, fuelSurfaces, mpgRuns, vehicleFuelRuns, drivenFuel, initial, transfers,
+      empty: { fuel: empty.vehicles.find(v=>v.id==='player-tank').engineFuel, stoppedSpeed: stopped.tank.speed },
+      refueledFuel: refueled.vehicles.find(v=>v.id==='player-tank').engineFuel,
+      restoredDisplacement: Math.hypot(moving.tank.x-refueled.tank.x,moving.tank.y-refueled.tank.y) }, null, 2) + '\n');
+    console.log('Fuel depot runtime geometry, largest-vehicle swept maneuver, all-profile tuning, exhaustion, depot refueling and mobility restoration passed.');
+    break verification;
+  }
   if (mudRecovery) {
     const { verifyMudRecovery } = await import('./mud-recovery-check.mjs');
     const check = { evaluate, snapshot, until, key, screenshot };
@@ -487,7 +1209,7 @@ verification: try {
     assert.deepEqual([initial.tank.x, initial.tank.y], [-2905, 1260]);
     const fixtures = await evaluate(`battlefield.placements.filter(prop => prop.id.startsWith('field-post-'))
       .map(({id, x, y, width, height}) => ({id, x, y, width, height}))`);
-    assert.equal(fixtures.length, 16);
+    assert.equal(fixtures.length, 17);
     const southernTents = fixtures.filter(({id}) =>
       ['field-post-medical', 'field-post-billets', 'field-post-mess', 'field-post-crew-tent'].includes(id));
     assert.equal(southernTents.length, 4);
@@ -517,11 +1239,11 @@ verification: try {
         solidContact.canOccupy({x,y:1960,heading:Math.PI / 2}, worldBounds, {width:72,length:220})),
       westAisleClear: !solidContact.sweep({x:-3425,y:1110,heading:Math.PI},
         {x:-3425,y:1880,heading:Math.PI}, {width:72,length:150}, {bounds:worldBounds}),
-      eastAisleClear: !solidContact.sweep({x:-2800,y:1150,heading:Math.PI},
-        {x:-2800,y:1870,heading:Math.PI}, {width:88,length:150}, {bounds:worldBounds}),
+      eastAisleSweep: solidContact.sweep({x:-2800,y:1150,heading:Math.PI},
+        {x:-2800,y:1870,heading:Math.PI}, {width:88,length:150}, {bounds:worldBounds})?.fixture ?? null,
     })`);
     const authoredWallCount = await evaluate('fieldPostSandbags().length');
-    assert.deepEqual(perimeter, { walls: authoredWallCount, missing: [], gate: 3, guards: 2, expansionClear: true, westAisleClear: true, eastAisleClear: true });
+    assert.deepEqual(perimeter, { walls: authoredWallCount, missing: [], gate: 4, guards: 3, expansionClear: true, westAisleClear: true, eastAisleSweep: 'field-post-bridgelayer' });
     observations.perimeter = perimeter;
     const mainGate = state => state.checkpointGates['field-checkpoint-arm'];
     const poolGate = state => state.checkpointGates['field-motor-pool-arm'];
@@ -529,8 +1251,8 @@ verification: try {
     assert.deepEqual(poolGate(initial), { height: 0, blocking: true });
     assert(await evaluate(`[1211,1260,1314].every(y =>
       solidContact.trace(-2700,y,1,0,92)?.fixture === 'field-checkpoint-arm')`), 'closed boom spans the entrance');
-    assert(await evaluate(`[-3248,-3158,-3067].every(x =>
-      solidContact.trace(x,2075,0,1,50)?.fixture === 'field-motor-pool-arm')`), 'motor-pool boom spans the south opening');
+    assert(await evaluate(`[-3128,-3040,-2952].every(x =>
+      solidContact.trace(x,2875,0,1,50)?.fixture === 'field-motor-pool-arm')`), 'motor-pool boom spans the south opening around the depot access');
     assert(await evaluate(`solidContact.trace(-2760,1650,1,0,100)?.fixture.startsWith('field-wall-')`),
       'solid sandbags close the old opening');
     await layout(1400, 900, false);
@@ -577,8 +1299,8 @@ verification: try {
       await key('s', false);
     }
     observations.checkpointGate = { closed: mainGate(initial), raised: mainGate(raised), afterDeparture: closed };
-    await evaluate(`Object.assign(tank, {x: -3158, y: 1930, heading: Math.PI, speed: 0});
-      Object.assign(camera, {x: -3158, y: 2040});`);
+    await evaluate(`Object.assign(tank, {x: -3040, y: 2730, heading: Math.PI, speed: 0});
+      Object.assign(camera, {x: -3040, y: 2820});`);
     await until(async () => (await snapshot())?.terrain.buffered, 'motor pool terrain');
     await screenshot('motor-pool');
     await key('w', true);
@@ -590,12 +1312,12 @@ verification: try {
           motorPoolRaised = state;
           await screenshot('motor-pool-gate-raised');
         }
-        return state.tank.y > 2230 && state.tank;
+        return state.tank.y > 3030 && state.tank;
       }, 'tank driving south out of the motor pool');
     } finally {
       await key('w', false);
     }
-    assert(motorPoolRaised && motorPoolRaised.tank.y < 2100);
+    assert(motorPoolRaised && motorPoolRaised.tank.y < 2900);
     const poolClosed = await until(async () => {
       const state = await snapshot();
       return poolGate(state).height === 0 && poolGate(state).blocking && poolGate(state);
@@ -604,7 +1326,7 @@ verification: try {
     try {
       await until(async () => {
         const state = await snapshot();
-        return state.tank.y < 2050 && !poolGate(state).blocking;
+        return state.tank.y < 2850 && !poolGate(state).blocking;
       }, 'motor-pool boom lifts for the returning tank');
     } finally {
       await key('s', false);
@@ -992,14 +1714,17 @@ verification: try {
   const northEnvironment = await environment();
   assert.deepEqual(northEnvironment.roadClearance.overlaps, []);
   assert.deepEqual(northEnvironment.roadClearance.blockedAuthored, [], 'Authored scenery blocks a road or path');
-  assert.equal(northEnvironment.roadClearance.buildingTypes.length, 19);
+  assert.equal(northEnvironment.roadClearance.buildingTypes.length, 20);
   console.log(`Battlefield ready in ${Math.round(performance.now() - navigationStarted)} ms; application startup ${Math.round(start.startupMs)} ms.`);
   observations.browser = await evaluate('navigator.userAgent');
   observations.start = start;
   assert.equal(start.camera.mode, 'north');
   assert.equal(start.camera.angle, 0);
   assert.equal(northEnvironment.bridge.angle, 0);
-  assert(northEnvironment.buildings.length > 0 && northEnvironment.buildings.every(angle => angle === 0));
+  const rotatedBuildings = northEnvironment.buildings.filter(({ angle }) => Math.abs(angle) > .001);
+  assert.deepEqual(rotatedBuildings.map(({ id }) => id).sort(),
+    ['fuel-depot-large-tent', 'fuel-depot-large-tent-south']);
+  assert(northEnvironment.buildings.filter(({ angle }) => Math.abs(angle) <= .001).length > 0);
   assert(northEnvironment.trees.length > 0 && northEnvironment.trees.every(angle => angle === 0));
   assert(northEnvironment.approaches.every(entrance => entrance.onRoad));
   await screenshot('desktop-north');
@@ -1085,13 +1810,16 @@ verification: try {
       const shell = parked(await snapshot(), obstacleId);
       assert(shell.impacts.some(mark => mark.cause === 'shell' && !mark.face));
 
-      stage = 'keyboard repair takes time and interrupts when the truck moves';
+      stage = 'repair-truck action takes time and interrupts when the truck moves';
       await fleetPose(2422, 1275);
       const repairButton = '[data-repair-vehicle]';
+      await until(async () => parked(await snapshot(), sedanId).collisionVelocity === null,
+        'damaged sedan settles before maintenance');
+      const repairStartState = parked(await snapshot(), sedanId);
       await until(() => evaluate(`!document.querySelector('${repairButton}').hidden`), 'repair offer');
-      await useKey('r');
-      const started = await until(async () => { const state = await snapshot(); return state.vehicleRepair.startsWith('Repairing') && state; }, 'keyboard starts timed field repair');
-      assert.equal(parked(started, sedanId).integrity, damaged.integrity);
+      await evaluate(`document.querySelector('${repairButton}').click()`);
+      const started = await until(async () => { const state = await snapshot(); return state.vehicleRepair.startsWith('Repairing') && state; }, 'click starts timed field repair');
+      assert.equal(parked(started, sedanId).integrity, repairStartState.integrity);
       const interrupted = await travel('w', state => state.vehicleRepair === 'Repair interrupted', 'driving interrupts repair');
       assert.equal(parked(interrupted, sedanId).integrity, damaged.integrity);
 
@@ -1109,8 +1837,8 @@ verification: try {
       assert.equal(restored.stage, 'intact');
       assert.deepEqual(restored.impacts, []);
       assert.deepEqual(restored.glass, []);
-      assert.equal(distance(restored, damaged), 0);
-      assert.equal(restored.heading, damaged.heading);
+      assert.equal(distance(restored, repairStartState), 0);
+      assert.equal(restored.heading, repairStartState.heading);
       assert.equal(parked(completed, obstacleId).integrity, shell.integrity);
       await screenshot('repaired');
       assert.deepEqual(errors, []);
@@ -3121,4 +3849,3 @@ verification: try {
   siteServer?.close();
   await rm(profile, { recursive: true, force: true, maxRetries: 8, retryDelay: 160 }).catch(() => {});
 }
-

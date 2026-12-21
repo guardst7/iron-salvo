@@ -1,0 +1,268 @@
+{
+  "desktopViews": [
+    {
+      "name": "16x9",
+      "width": 1280,
+      "height": 720,
+      "display": "flex",
+      "left": 1145,
+      "right": 12,
+      "top": 647,
+      "bottom": 12,
+      "engine": "Engine fuel 90.0 of 90 gallons",
+      "auxiliary": "Auxiliary fuel not available",
+      "forbiddenText": false
+    },
+    {
+      "name": "4x3",
+      "width": 1280,
+      "height": 960,
+      "display": "flex",
+      "left": 1145,
+      "right": 12,
+      "top": 887,
+      "bottom": 12,
+      "engine": "Engine fuel 90.0 of 90 gallons",
+      "auxiliary": "Auxiliary fuel not available",
+      "forbiddenText": false
+    },
+    {
+      "name": "ultrawide",
+      "width": 2560,
+      "height": 1080,
+      "display": "flex",
+      "left": 2425,
+      "right": 12,
+      "top": 1007,
+      "bottom": 12,
+      "engine": "Engine fuel 90.0 of 90 gallons",
+      "auxiliary": "Auxiliary fuel not available",
+      "forbiddenText": false
+    }
+  ],
+  "fullFuelTruck": {
+    "engine": "Engine fuel 120.0 of 120 gallons",
+    "auxiliary": "Auxiliary fuel 800.0 of 800 gallons"
+  },
+  "lowFuelTruck": {
+    "engine": "Engine fuel 12.0 of 120 gallons",
+    "auxiliary": "Auxiliary fuel 80.0 of 800 gallons",
+    "engineLow": true,
+    "auxiliaryLow": true
+  },
+  "readings": {
+    "full": [
+      {
+        "fraction": 1,
+        "width": 6,
+        "pivotError": 0,
+        "angle": 90,
+        "fill": 1,
+        "empty": false,
+        "low": false
+      },
+      {
+        "fraction": 1,
+        "width": 6,
+        "pivotError": 0,
+        "angle": 90,
+        "fill": 1,
+        "empty": false,
+        "low": false
+      }
+    ],
+    "mixed": [
+      {
+        "fraction": 0.5,
+        "width": 6,
+        "pivotError": 0,
+        "angle": 0,
+        "fill": 0.5,
+        "empty": false,
+        "low": false
+      },
+      {
+        "fraction": 0.1,
+        "width": 6,
+        "pivotError": 0,
+        "angle": -72.0000000000005,
+        "fill": 0.09999999999999998,
+        "empty": false,
+        "low": true
+      }
+    ],
+    "low": [
+      {
+        "fraction": 0.1,
+        "width": 6,
+        "pivotError": 0,
+        "angle": -72.0000000000005,
+        "fill": 0.09999999999999998,
+        "empty": false,
+        "low": true
+      },
+      {
+        "fraction": 0.1,
+        "width": 6,
+        "pivotError": 0,
+        "angle": -72.0000000000005,
+        "fill": 0.09999999999999998,
+        "empty": false,
+        "low": true
+      }
+    ],
+    "emptyEngine": [
+      {
+        "fraction": 0,
+        "width": 6,
+        "pivotError": 0,
+        "angle": -90,
+        "fill": 0,
+        "empty": true,
+        "low": false
+      },
+      {
+        "fraction": 0.1,
+        "width": 6,
+        "pivotError": 0,
+        "angle": -72.0000000000005,
+        "fill": 0.09999999999999998,
+        "empty": false,
+        "low": true
+      }
+    ],
+    "refueled": [
+      {
+        "fraction": 0.009722222222222222,
+        "width": 6,
+        "pivotError": 0,
+        "angle": -88.24999999999974,
+        "fill": 0.009722222222222188,
+        "empty": false,
+        "low": true
+      },
+      {
+        "fraction": 0.09854166666666667,
+        "width": 6,
+        "pivotError": 0,
+        "angle": -72.26249694824206,
+        "fill": 0.09854166666666664,
+        "empty": false,
+        "low": true
+      }
+    ],
+    "emptyAux": [
+      {
+        "fraction": 0.009722222222222222,
+        "width": 6,
+        "pivotError": 0,
+        "angle": -88.24999999999974,
+        "fill": 0.009722222222222188,
+        "empty": false,
+        "low": true
+      },
+      {
+        "fraction": 0,
+        "width": 6,
+        "pivotError": 0,
+        "angle": -90,
+        "fill": 0,
+        "empty": true,
+        "low": false
+      }
+    ]
+  },
+  "touchViews": [
+    {
+      "name": "portrait",
+      "width": 390,
+      "height": 844,
+      "left": 137.5,
+      "right": 252.5,
+      "gaugeWidth": 115,
+      "gaugeHeight": 58,
+      "absent": true,
+      "display": "flex",
+      "driveRight": 123,
+      "aimLeft": 267,
+      "clearOfControls": true,
+      "overlapsAction": false
+    },
+    {
+      "name": "narrow-portrait",
+      "width": 320,
+      "height": 568,
+      "left": 102.5,
+      "right": 217.5,
+      "gaugeWidth": 115,
+      "gaugeHeight": 58,
+      "absent": true,
+      "display": "flex",
+      "driveRight": 92,
+      "aimLeft": 228,
+      "clearOfControls": true,
+      "overlapsAction": false
+    },
+    {
+      "name": "landscape",
+      "width": 844,
+      "height": 390,
+      "left": 360.5,
+      "right": 483.5,
+      "gaugeWidth": 123,
+      "gaugeHeight": 61,
+      "absent": true,
+      "display": "flex",
+      "driveRight": 123,
+      "aimLeft": 721,
+      "clearOfControls": true,
+      "overlapsAction": false
+    },
+    {
+      "name": "truck",
+      "width": 320,
+      "height": 568,
+      "left": 98,
+      "right": 222,
+      "gaugeWidth": 124,
+      "gaugeHeight": 53.21875,
+      "absent": false,
+      "display": "flex",
+      "driveRight": 92,
+      "aimLeft": 0,
+      "clearOfControls": true,
+      "overlapsAction": false
+    },
+    {
+      "name": "truck-tight",
+      "width": 351,
+      "height": 640,
+      "left": 129,
+      "right": 222,
+      "gaugeWidth": 93,
+      "gaugeHeight": 44.984375,
+      "absent": false,
+      "display": "flex",
+      "driveRight": 123,
+      "aimLeft": 0,
+      "clearOfControls": true,
+      "overlapsAction": false
+    },
+    {
+      "name": "truck-landscape",
+      "width": 844,
+      "height": 390,
+      "left": 347,
+      "right": 497,
+      "gaugeWidth": 150,
+      "gaugeHeight": 61,
+      "absent": false,
+      "display": "flex",
+      "driveRight": 123,
+      "aimLeft": 0,
+      "clearOfControls": true,
+      "overlapsAction": false
+    }
+  ],
+  "runtimeErrors": []
+}

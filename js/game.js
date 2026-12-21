@@ -2,6 +2,28 @@ const canvas = document.querySelector('#field');
 const context = canvas.getContext('2d', { alpha: false });
 const cameraControl = document.querySelector('#camera');
 const status = document.querySelector('#status');
+const fuelStatus = document.querySelector('#fuel-status');
+const updateEngineGauge = createFuelGauge('Engine');
+const updateAuxiliaryGauge = createFuelGauge('Auxiliary');
+const fuelSelfButton = document.querySelector('[data-fuel-self]');
+const fuelTransferButton = document.querySelector('[data-fuel-transfer]');
+const fuelTransferAuxButton = document.querySelector('[data-fuel-transfer-aux]');
+const fuelTransferStatus = document.querySelector('[data-fuel-transfer-status]');
+const fuelTransferProgress = document.querySelector('[data-fuel-transfer-progress]');
+const fuelDepotButton = document.querySelector('[data-fuel-depot]');
+const fuelDepotAuxButton = document.querySelector('[data-fuel-depot-aux]');
+const fuelDumpButton = document.querySelector('[data-fuel-dump]');
+const fuelDumpAuxButton = document.querySelector('[data-fuel-dump-aux]');
+const fuelMenu = document.querySelector('.fuel-menu');
+const debugMenu = document.querySelector('[data-debug-menu]');
+const debugMenuItems = debugMenu.querySelector('[data-debug-menu-items]');
+const debugMenuStatus = debugMenu.querySelector('[data-debug-status]');
+const debugMenuClose = debugMenu.querySelector('[data-debug-close]');
+let debugTeleportSelect;
+let debugVehicleSelect;
+let debugSwapSelect;
+const debugMenuSequence = ['KeyU', 'KeyI', 'KeyO'];
+let debugMenuSequenceIndex = 0;
 const recoveryDialog = document.querySelector('#vehicle-recovery');
 const recoverVehicle = recoveryDialog.querySelector('[data-recover-vehicle]');
 const recoveryTitle = recoveryDialog.querySelector('h2');
@@ -32,7 +54,10 @@ const checkpointGates = (map?.checkpointGates ?? []).map(gate => {
 });
 
 // +X is east, +Y is south. Zero headings point north and increase clockwise.
-const spawn = launchParams.get('spawn') === 'field-post' ? map?.spawns[0] : map?.mudRecoverySpawn ?? map?.spawns[0];
+const spawn = launchParams.get('spawn') === 'field-post' ? map?.spawns[0] :
+  launchParams.get('spawn') === 'fuel-depot' && map?.fuelDepot?.bay
+    ? { x: map.fuelDepot.bay.x, y: map.fuelDepot.bay.y, heading: 0, turret: 0 }
+    : map?.mudRecoverySpawn ?? map?.spawns[0];
 const tank = { ...(spawn ?? battlefields.get('river-farms').spawns[0]), speed: 0 };
 const view = { width: 0, height: 0, dpr: 1, zoom: 1 };
 const camera = { x: tank.x, y: tank.y, angle: 0, cos: 1, sin: 0 };
@@ -56,6 +81,7 @@ let rememberedTerrain;
 let tankShadows;
 let riverTraversal;
 let fleet;
+let fuelTransferAction = null;
 let exploration;
 let vehicleRoster;
 let vehicleRecovery;
@@ -180,6 +206,227 @@ function resetInput() {
   aim.release();
 }
 
+function registerDebugMenuItem(title, build) {
+  const section = document.createElement('details');
+  section.className = 'debug-menu-item';
+  section.dataset.debugMenuItem = title.toLowerCase().replaceAll(' ', '-');
+  const summary = document.createElement('summary');
+  summary.textContent = title;
+  const controls = document.createElement('div');
+  controls.className = 'debug-menu-controls';
+  section.append(summary, controls);
+  debugMenuItems.append(section);
+  build(controls);
+  return controls;
+}
+
+function debugTeleportLocations() {
+  const locations = [];
+  const add = (id, label, point) => {
+    if (point && Number.isFinite(point.x) && Number.isFinite(point.y)) {
+      locations.push({ id, label, x: point.x, y: point.y, heading: point.heading });
+    }
+  };
+  (map.spawns ?? []).forEach((point, index) => add(`field-post-${index + 1}`,
+    index ? `Field Repair Post spawn ${index + 1}` : 'Field Repair Post', point));
+  add('service-bay', 'Service Bay', map.recoveryBay);
+  add('fuel-depot', 'Fuel Depot', map.fuelDepot?.bay);
+  add('mud-proving-ground', 'Mud Proving Ground', map.mudRecoverySpawn);
+  for (const ford of map.fords ?? []) {
+    const label = ford.id.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
+    add(ford.id, label, ford);
+  }
+  const bridges = [map.bridge, ...(map.bridges ?? [])].filter(Boolean);
+  const bridgeCounts = new Map();
+  for (const bridge of bridges) {
+    const material = bridge.material ?? 'bridge';
+    const index = (bridgeCounts.get(material) ?? 0) + 1;
+    bridgeCounts.set(material, index);
+    const materialName = material[0].toUpperCase() + material.slice(1);
+    add(`${material}-bridge-${index}`, index === 1 ? `${materialName} Bridge` : `${materialName} Bridge ${index}`, bridge);
+  }
+  return locations;
+}
+
+function createDebugSelect(parent, labelText, ariaLabel) {
+  const label = document.createElement('label');
+  label.append(document.createTextNode(labelText));
+  const select = document.createElement('select');
+  select.setAttribute('aria-label', ariaLabel);
+  label.append(select);
+  parent.append(label);
+  return select;
+}
+
+const teleportLocations = debugTeleportLocations();
+registerDebugMenuItem('Teleport location', controls => {
+  debugTeleportSelect = createDebugSelect(controls, 'Location', 'Teleport location');
+  for (const location of teleportLocations) {
+    const option = document.createElement('option');
+    option.value = location.id;
+    option.textContent = location.label;
+    debugTeleportSelect.append(option);
+  }
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Teleport vehicle';
+  button.addEventListener('click', () => {
+    const location = teleportLocations.find(item => item.id === debugTeleportSelect.value);
+    if (!location || !fleet) return;
+    if (vehicleRecovery?.winching || vehicleRecovery?.load) {
+      debugMenuStatus.textContent = 'Release the winch or detach the tow before teleporting.';
+      return;
+    }
+    const heading = Number.isFinite(location.heading) ? location.heading : tank.heading;
+    const footprint = fleet.active.prop.footprint;
+    let destination = null;
+    for (const radius of [0, 24, 48, 72, 96, 120, 144, 168, 192]) {
+      const count = radius ? 16 : 1;
+      for (let step = 0; step < count; step++) {
+        const angle = step * Math.PI * 2 / count;
+        const candidate = { x: location.x + Math.cos(angle) * radius,
+          y: location.y + Math.sin(angle) * radius, heading };
+        if (solidContact.canOccupy(candidate, worldBounds, footprint, fleet.active.prop.id)) {
+          destination = candidate;
+          break;
+        }
+      }
+      if (destination) break;
+    }
+    if (!destination) {
+      debugMenuStatus.textContent = `No clear vehicle-sized space near ${location.label}.`;
+      return;
+    }
+    resetInput();
+    Object.assign(tank, { x: destination.x, y: destination.y, heading: destination.heading, speed: 0 });
+    fleet.sync();
+    Object.assign(camera, { x: tank.x, y: tank.y });
+    riverTraversal?.reset(tank);
+    pointerTarget = null;
+    updateCheckpointGates(.2);
+    debugMenuStatus.textContent = `Teleported ${fleet.active.profile.label} to ${location.label}.`;
+    render();
+  });
+  controls.append(button);
+});
+
+registerDebugMenuItem('Change vehicle', controls => {
+  debugVehicleSelect = createDebugSelect(controls, 'Vehicle', 'Debug vehicle selection');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Change vehicle';
+  button.addEventListener('click', () => {
+    if (!fleet) return;
+    if (vehicleRecovery?.winching || vehicleRecovery?.load) {
+      debugMenuStatus.textContent = 'Release the winch or detach the tow before changing vehicles.';
+      return;
+    }
+    const result = fleet.debugTakeControl(debugVehicleSelect.value);
+    if (!result.ok) {
+      debugMenuStatus.textContent = result.reason;
+      return;
+    }
+    resetInput();
+    pointerTarget = null;
+    configureActiveVehicle();
+    riverTraversal?.reset(tank);
+    Object.assign(camera, { x: tank.x, y: tank.y });
+    updateCheckpointGates(.2);
+    debugMenuStatus.textContent = result.current ? `Already driving ${fleet.active.profile.label}.` :
+      `Now driving ${fleet.active.profile.label}.`;
+    populateDebugVehicles();
+    populateDebugSwapTypes();
+    showVehicleAction();
+    render();
+  });
+  controls.append(button);
+});
+
+registerDebugMenuItem('Swap vehicle', controls => {
+  debugSwapSelect = createDebugSelect(controls, 'Vehicle type', 'Vehicle type to swap into');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Swap vehicle';
+  button.addEventListener('click', () => {
+    if (!fleet) return;
+    if (vehicleRecovery?.winching || vehicleRecovery?.load) {
+      debugMenuStatus.textContent = 'Release the winch or detach the tow before swapping vehicle type.';
+      return;
+    }
+    const result = fleet.debugSwapType(debugSwapSelect.value);
+    if (!result.ok) {
+      debugMenuStatus.textContent = result.reason;
+      return;
+    }
+    resetInput();
+    pointerTarget = null;
+    configureActiveVehicle();
+    riverTraversal?.reset(tank);
+    Object.assign(camera, { x: tank.x, y: tank.y });
+    updateCheckpointGates(.2);
+    if (map.exploration?.rosterNames) map.exploration.rosterNames[fleet.active.prop.id] = fleet.active.profile.label;
+    debugMenuStatus.textContent = result.current ? `Already driving ${fleet.active.profile.label}.` :
+      `Swapped vehicle to ${fleet.active.profile.label} at the current location.`;
+    populateDebugSwapTypes();
+    showVehicleAction();
+    render();
+  });
+  controls.append(button);
+});
+
+function populateDebugVehicles() {
+  if (!fleet || !debugVehicleSelect) return;
+  const previous = debugVehicleSelect.value;
+  const vehicles = [...fleet.vehicles.values()].sort((a, b) =>
+    (a === fleet.active ? a.profile.label : map.exploration?.rosterNames?.[a.prop.id] ?? a.profile.label).localeCompare(
+      b === fleet.active ? b.profile.label : map.exploration?.rosterNames?.[b.prop.id] ?? b.profile.label));
+  debugVehicleSelect.replaceChildren();
+  for (const vehicle of vehicles) {
+    const current = vehicle === fleet.active;
+    const plan = current ? null : fleet.previewTransfer(vehicle.prop.id, true);
+    const option = document.createElement('option');
+    option.value = vehicle.prop.id;
+    const label = current ? vehicle.profile.label : map.exploration?.rosterNames?.[vehicle.prop.id] ?? vehicle.profile.label;
+    option.textContent = `${label} · ${vehicle.prop.id}${
+      current ? ' (current)' : plan?.reason ? ` — ${plan.reason}` : ''}`;
+    option.disabled = Boolean(!current && plan?.reason);
+    debugVehicleSelect.append(option);
+  }
+  debugVehicleSelect.value = vehicles.some(vehicle => vehicle.prop.id === previous) ? previous : fleet.active.prop.id;
+}
+
+function populateDebugSwapTypes() {
+  if (!fleet || !debugSwapSelect) return;
+  const previous = debugSwapSelect.value;
+  debugSwapSelect.replaceChildren();
+  for (const vehicle of fleet.debugVehicleTypes()) {
+    const option = document.createElement('option');
+    option.value = vehicle.id;
+    option.textContent = `${vehicle.label} · ${vehicle.id}${vehicle.id === fleet.active.prop.type.id ? ' (current)' : ''}`;
+    debugSwapSelect.append(option);
+  }
+  debugSwapSelect.value = fleet.debugVehicleTypes().some(vehicle => vehicle.id === previous) ? previous : fleet.active.prop.type.id;
+}
+
+function openDebugMenu() {
+  if (debugMenu.open) return;
+  if (document.querySelector('dialog[open]') && !recoveryDialog.open) return;
+  if (recoveryDialog.open) recoveryDialog.close();
+  resetInput();
+  if (fleet) {
+    if (fleet.switching) fleet.cancelTransfer('Developer debug menu opened.');
+    tank.speed = 0;
+    fleet.sync();
+  }
+  populateDebugVehicles();
+  populateDebugSwapTypes();
+  debugMenuStatus.textContent = '';
+  debugMenu.showModal();
+}
+
+debugMenuClose.addEventListener('click', () => debugMenu.close());
+debugMenu.addEventListener('close', resetInput);
+
 function requestSwitch() {
   if (vehicleRecovery?.winching) { vehicleRecovery.report('Release the active winch before switching vehicles.'); return; }
   if (!fleet || riverTraversal?.sunk || !fleet.begin()) return;
@@ -205,7 +452,12 @@ function openVehicleRoster(id) {
 }
 
 function requestRepair() {
-  if (!fleet || riverTraversal?.sunk || !fleet.beginRepair()) return;
+  if (!fleet || riverTraversal?.sunk) return;
+  if (vehicleRecovery?.canRepairActive()) {
+    requestTow('serviceAction');
+    return;
+  }
+  if (!fleet.beginRepair()) return;
   resetInput();
 }
 
@@ -306,6 +558,47 @@ function configureActiveVehicle() {
 
 vehicleSwitch.addEventListener('click', requestSwitch);
 vehicleRepair.addEventListener('click', requestRepair);
+const closeFuelMenu = () => { fuelMenu.open = false; };
+function requestFuelTransfer(tank) {
+  if (!fleet) return;
+  if (fuelTransferAction?.tank === tank) {
+    fuelTransferAction = null;
+    return;
+  }
+  const targetId = fleet.nearestFuelTarget();
+  if (!targetId) return;
+  fuelTransferAction = { targetId, tank, sourceId: fleet.active.prop.id };
+}
+fuelMenu.addEventListener('toggle', () => document.body.classList.toggle('fuel-menu-open', fuelMenu.open));
+document.addEventListener('pointerdown', event => {
+  if (fuelMenu.open && !fuelMenu.contains(event.target)) closeFuelMenu();
+});
+document.addEventListener('keydown', event => {
+  if (event.code === 'Escape' && (fuelMenu.open || fuelTransferAction)) {
+    fuelTransferAction = null;
+    closeFuelMenu();
+  }
+});
+fuelSelfButton.addEventListener('click', () => { fleet?.refuelSelf(.5); closeFuelMenu(); });
+fuelTransferButton.addEventListener('click', () => {
+  requestFuelTransfer('engine');
+});
+fuelTransferAuxButton.addEventListener('click', () => {
+  requestFuelTransfer('auxiliary');
+});
+fuelDepotButton.addEventListener('click', () => { fleet?.depotRefuel(1, false); closeFuelMenu(); });
+fuelDepotAuxButton.addEventListener('click', () => { fleet?.depotRefuel(1, true); closeFuelMenu(); });
+fuelDumpButton.addEventListener('click', () => {
+  if (fleet?.active) {
+    fleet.active.engineFuel = 0;
+    tank.speed = 0;
+  }
+  closeFuelMenu();
+});
+fuelDumpAuxButton.addEventListener('click', () => {
+  if (fleet?.active) fleet.active.auxiliaryFuel = 0;
+  closeFuelMenu();
+});
 cancelVehicleSwitch.addEventListener('click', () => fleet?.cancelTransfer());
 document.querySelector('[data-open-roster]').addEventListener('click', () => openVehicleRoster());
 recoveryRosterButton.addEventListener('click', () => openVehicleRoster());
@@ -341,6 +634,22 @@ window.addEventListener('resize', () => {
 window.addEventListener('blur', resetInput);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInput(); });
 window.addEventListener('keydown', event => {
+  if (!event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey &&
+      !event.target.closest?.('input, select, textarea, [contenteditable="true"]')) {
+    const expected = debugMenuSequence[debugMenuSequenceIndex];
+    if (event.code === expected) {
+      debugMenuSequenceIndex += 1;
+      if (debugMenuSequenceIndex === debugMenuSequence.length) {
+        event.preventDefault();
+        debugMenuSequenceIndex = 0;
+        openDebugMenu();
+        return;
+      }
+    } else {
+      debugMenuSequenceIndex = event.code === debugMenuSequence[0] ? 1 : 0;
+    }
+  }
+  if (debugMenu.open) return;
   if (exploration?.panelOpen || vehicleRoster?.isOpen) return;
   if (event.code === 'Escape' && fleet?.switching) {
     event.preventDefault();
@@ -355,6 +664,17 @@ window.addEventListener('keydown', event => {
   if ((event.code === 'KeyE' || event.code === 'KeyR') && !event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey) {
     if (event.code === 'KeyE') requestSwitch();
     else requestRepair();
+    return;
+  }
+  if (event.code === 'KeyF' && !event.repeat && fleet?.active.auxiliaryFuel > 0) {
+    event.preventDefault(); fleet.refuelSelf(.5); closeFuelMenu(); return;
+  }
+  if ((event.code === 'KeyX' || event.code === 'KeyH') && !event.repeat && fleet) {
+    event.preventDefault();
+    if (event.code === 'KeyH') fleet.depotRefuel(1, event.shiftKey);
+    else {
+      requestFuelTransfer(event.shiftKey ? 'auxiliary' : 'engine');
+    }
     return;
   }
   if (event.code === 'KeyG' && !event.repeat && fleet?.active.profile.id === 'bridgelayer') {
@@ -380,6 +700,27 @@ canvas.addEventListener('pointerdown', event => {
 
 function pressed(key, alternate) {
   return Number(keys.has(key) || keys.has(alternate));
+}
+
+function createFuelGauge(tankName) {
+  const element = document.querySelector(`[data-fuel-gauge="${tankName.toLowerCase()}"]`);
+  element.prepend(document.querySelector('#fuel-dial').content.cloneNode(true));
+  const needle = element.querySelector('[data-fuel-needle]');
+  const level = element.querySelector('.fuel-level');
+  let lastGallons, lastCapacity;
+  return (gallons, capacity) => {
+    if (gallons === lastGallons && capacity === lastCapacity) return;
+    lastGallons = gallons;
+    lastCapacity = capacity;
+    const fraction = capacity > 0 ? Math.max(0, Math.min(1, gallons / capacity)) : 0;
+    element.classList.toggle('unavailable', capacity <= 0);
+    element.classList.toggle('empty', capacity > 0 && fraction === 0);
+    element.classList.toggle('low', fraction > 0 && fraction <= .2);
+    element.setAttribute('aria-label', capacity <= 0 ? `${tankName} fuel not available` :
+      `${tankName} fuel ${gallons.toFixed(1)} of ${capacity} gallons`);
+    needle.setAttribute('transform', `rotate(${fraction * 180 - 90} 32 30)`);
+    level.setAttribute('stroke-dashoffset', 1 - fraction);
+  };
 }
 
 function updateCheckpointGates(dt) {
@@ -411,6 +752,12 @@ function update(dt) {
   objectDamage.update(dt);
   bridgeDamage?.update(dt);
   fleet.updateDamage(dt);
+  if (fuelTransferAction) {
+    if (fleet.active.prop.id !== fuelTransferAction.sourceId ||
+        fleet.transferFuel(fuelTransferAction.targetId, fuelTransferAction.tank, dt) <= 0) {
+      fuelTransferAction = null;
+    }
+  }
   vehicleRecovery?.update(dt);
   if (!fleet.active.integrity) tank.speed = 0;
   tractorInteraction.update(dt, tank, fleet.active.prop.footprint);
@@ -423,9 +770,53 @@ function update(dt) {
     recoveryDialog.close();
   }
   const { prop, mudTraction } = fleet.active;
+  const engineFuel = fleet.active.engineFuel;
+  const engineCapacity = fleet.active.profile.fuelTankCapacityGallons;
+  const activeVehicleName = fleet.active.profile.label ?? fleet.active.prop.type.id.replaceAll('-', ' ');
+  if (engineFuel <= 0) tank.speed = 0;
+  const fuelDescription = `${activeVehicleName} · Engine ${engineFuel.toFixed(1)} / ${engineCapacity} gal` +
+    (fleet.active.profile.auxiliaryFuelCapacityGallons > 0 ? ` · Auxiliary ${fleet.active.auxiliaryFuel.toFixed(1)} / ${fleet.active.profile.auxiliaryFuelCapacityGallons} gal` : '');
+  if (fuelStatus.textContent !== fuelDescription) fuelStatus.textContent = fuelDescription;
+  const auxiliaryCapacity = fleet.active.profile.auxiliaryFuelCapacityGallons;
+  fuelStatus.classList.toggle('low', (engineCapacity > 0 && engineFuel / engineCapacity <= .2) ||
+    (auxiliaryCapacity > 0 && fleet.active.auxiliaryFuel / auxiliaryCapacity <= .2));
+  fuelStatus.classList.toggle('empty', engineFuel <= 0);
+  fuelSelfButton.disabled = auxiliaryCapacity <= 0 || fleet.active.auxiliaryFuel <= 0;
+  const transferTargetId = fleet.nearestFuelTarget();
+  const transferTarget = transferTargetId ? fleet.vehicles.get(transferTargetId) : null;
+  const targetStopped = transferTarget &&
+    Math.abs(transferTarget.prop.speed ?? 0) <= .1 &&
+    Math.hypot(transferTarget.collisionMotion?.vx ?? 0, transferTarget.collisionMotion?.vy ?? 0) <= .1;
+  const canTransferFromActive = auxiliaryCapacity > 0 && fleet.active.auxiliaryFuel > 0 &&
+    transferTarget && targetStopped && transferTarget.integrity > 0 && transferTarget.fire === null;
+  const targetName = transferTarget?.profile.label ?? transferTarget?.prop.type.id.replaceAll('-', ' ') ?? 'vehicle';
+  const activeEngineTransfer = fuelTransferAction?.tank === 'engine';
+  const activeAuxTransfer = fuelTransferAction?.tank === 'auxiliary';
+  fuelTransferButton.textContent = activeEngineTransfer ? `Stop transfer to ${targetName}` : 'Transfer to engine tank';
+  fuelTransferAuxButton.textContent = activeAuxTransfer ? `Stop transfer to ${targetName}` : 'Transfer to auxiliary tank';
+  fuelTransferStatus.hidden = !fuelTransferAction;
+  fuelTransferProgress.hidden = !fuelTransferAction;
+  if (fuelTransferAction) {
+    const receiving = fleet.vehicles.get(fuelTransferAction.targetId);
+    const auxiliary = fuelTransferAction.tank === 'auxiliary';
+    const amount = auxiliary ? receiving?.auxiliaryFuel ?? 0 : receiving?.engineFuel ?? 0;
+    const capacity = auxiliary ? receiving?.profile.auxiliaryFuelCapacityGallons ?? 0 : receiving?.profile.fuelTankCapacityGallons ?? 0;
+    fuelTransferStatus.textContent = `Transferring at ${fleet.active.profile.fuelTransferRateGPM} gal/min: ${amount.toFixed(1)} / ${capacity} gal. Tap the transfer button again or press Esc to stop.`;
+    fuelTransferProgress.value = capacity > 0 ? amount / capacity : 0;
+  }
+  fuelTransferButton.disabled = !canTransferFromActive ||
+    (!activeEngineTransfer && transferTarget.engineFuel >= transferTarget.profile.fuelTankCapacityGallons);
+  fuelTransferAuxButton.disabled = !canTransferFromActive ||
+    (!activeAuxTransfer && (transferTarget.profile.auxiliaryFuelCapacityGallons <= transferTarget.auxiliaryFuel ||
+      !transferTarget.profile.allowAuxiliaryRefillFromVehicles));
+  fuelDepotAuxButton.disabled = auxiliaryCapacity <= 0;
+  fuelDumpButton.disabled = engineFuel <= 0;
+  fuelDumpAuxButton.disabled = fleet.active.auxiliaryFuel <= 0;
   groundHandling = battlefield.handling?.sample(tank, battlefield.water?.revision, prop.footprint, mudTraction) ?? firmHandling;
-  if (!riverTraversal?.sunk && !fleet.switching && fleet.active.integrity && !vehicleRecovery?.winching) driveTank(dt);
+  if (!riverTraversal?.sunk && !fleet.switching && fleet.active.integrity && fleet.active.engineFuel > 0 && !vehicleRecovery?.winching) driveTank(dt);
   else updateCamera(dt);
+  updateEngineGauge(fleet.active.engineFuel, engineCapacity);
+  updateAuxiliaryGauge(fleet.active.auxiliaryFuel, auxiliaryCapacity);
   fleet.sync();
   advanceShots(dt);
   if (riverTraversal) {
@@ -470,7 +861,7 @@ function driveTank(dt) {
   const towing = Boolean(vehicleRecovery?.load);
   const towSpeed = towing ? (throttle < 0 ? .30 : .56) : 1;
   const speedLimit = fleet.speedMultiplier * waterScale * groundHandling.speed * towSpeed * (throttle < 0 ? tune.reverse : tune.forward);
-  const speedTarget = groundHandling.bogged ? 0 : throttle * speedLimit;
+  const speedTarget = groundHandling.bogged || fleet.active.engineFuel <= 0 ? 0 : throttle * speedLimit;
   const accelerating = speedTarget && Math.abs(tank.speed) <= speedLimit &&
     (tank.speed === 0 || Math.sign(throttle) === Math.sign(tank.speed));
   const rate = accelerating ? waterScale * tune.acceleration * groundHandling.acceleration * (towing ? .55 : 1) :
@@ -512,6 +903,11 @@ function driveTank(dt) {
       if (!blocked.limited) tank.speed = 0;
       contactFixture = blocked.fixture ?? null;
     } else {
+      const poweredDistance = Math.hypot(accepted.x - tank.x, accepted.y - tank.y);
+      if (poweredDistance > 0) {
+        const category = battlefield.handling?.fuelClass(accepted, footprint) ?? 'offRoad';
+        fleet.consumeFuel(poweredDistance, profile[category === 'paved' ? 'pavedRoadMPG' : category === 'unpaved' ? 'unpavedRoadMPG' : 'offRoadMPG']);
+      }
       Object.assign(tank, accepted, { heading: wrap(accepted.heading) });
       contactFixture = null;
     }
@@ -529,6 +925,11 @@ function driveTank(dt) {
   if (typeof pushResult === 'object' && Number.isFinite(pushResult?.sourceSpeed)) tank.speed = pushResult.sourceSpeed;
   if (yielded) hit = solidContact.sweep(hit.pose, targetPose, footprint, sweepOptions);
   const accepted = hit?.pose ?? targetPose;
+  const poweredDistance = Math.hypot(accepted.x - tank.x, accepted.y - tank.y);
+  if (poweredDistance > 0 && !vehicleRecovery?.winching) {
+    const category = battlefield.handling?.fuelClass(accepted, footprint) ?? 'offRoad';
+    fleet.consumeFuel(poweredDistance, profile[category === 'paved' ? 'pavedRoadMPG' : category === 'unpaved' ? 'unpavedRoadMPG' : 'offRoadMPG']);
+  }
   tank.x = accepted.x;
   tank.y = accepted.y;
   tank.heading = wrap(accepted.heading);
@@ -719,6 +1120,22 @@ function drawGate(g, { x, y, angle, length, height }) {
 function drawLiveWorld(g, visibleBounds, depth) {
   const speed = tank.speed * 1.5;
   terrain.draw(g, camera, view, Math.sin(tank.heading) * speed, -Math.cos(tank.heading) * speed);
+  if (map.fuelDepot) {
+    const { bay } = map.fuelDepot;
+    g.save();
+    const markerWidth = 152, markerLength = 140;
+    g.translate(bay.x, bay.y);
+    g.lineWidth = 3;
+    g.strokeStyle = '#d6bb76b8';
+    g.setLineDash([13, 8]);
+    g.strokeRect(-markerWidth / 2, -markerLength / 2, markerWidth, markerLength);
+    g.setLineDash([]);
+    g.fillStyle = '#ebd8a5';
+    g.font = 'bold 10px system-ui';
+    g.textAlign = 'center';
+    g.fillText('FUEL DEPOT', 0, markerLength / 2 - 7);
+    g.restore();
+  }
   vehicleRecovery?.draw(g);
   const visible = battlefield.visibleProps(visibleBounds).filter(prop => {
     if (prop.driven || fleet.vehicles.get(prop.id)?.submerged) return false;
@@ -828,6 +1245,11 @@ async function start() {
     if (deck?.material) for (const name of bridgeArtwork(deck.material)) extraAssets.add(name);
   }
   for (const name of bridgeArtwork('portable')) extraAssets.add(name);
+  for (const profile of Object.values(vehicleProfiles)) {
+    if (profile.asset) extraAssets.add(profile.asset);
+    if (profile.emptyAsset) extraAssets.add(profile.emptyAsset);
+    if (profile.turretAsset) extraAssets.add(profile.turretAsset);
+  }
   for (const name of ['barn-flame', 'barn-smoke', 'vehicle-shell-hit', 'vehicle-car-shell-hit', 'vehicle-armor-shell-hit', 'vehicle-shell-debris',
     'vehicle-end-crush', 'vehicle-side-crush', 'vehicle-glass-cracks']) extraAssets.add(name);
   if (checkpointGates.length) extraAssets.add('field-gate-arm');
@@ -855,7 +1277,7 @@ async function start() {
   objectDamage = createObjectDamage(battlefield.placements, art, solidContact, bounds => terrain.refresh(bounds));
   tractorInteraction = createTractorInteraction(interactivePlacements, art, solidContact, map, bounds => terrain.refresh(bounds));
   fleet = createVehicleFleet({ props: battlefield.placements, art, pose: tank, contact: solidContact,
-    bounds: worldBounds, water: battlefield.water, tractorInteraction, objectDamage, refresh: bounds => terrain.refresh(bounds),
+    bounds: worldBounds, water: battlefield.water, map, tractorInteraction, objectDamage, refresh: bounds => terrain.refresh(bounds),
     gateIds: new Set(checkpointGates.map(gate => gate.id)),
     onScreen: vehicleOnScreen, evacuationPoint: () => riverTraversal?.recoveryPose(), alliedIds: map.exploration?.alliedVehicles });
   if (map.exploration) {
@@ -944,7 +1366,7 @@ async function start() {
         bridge: sample(bridge), approaches,
         house: sample(placements.find(prop => prop.type.id === 'house')),
         trees: placements.filter(prop => ['oak', 'gold-tree', 'conifer'].includes(prop.type.id)).map(prop => prop.angle),
-        buildings: placements.filter(prop => prop.type.building).map(prop => prop.angle),
+        buildings: placements.filter(prop => prop.type.building).map(({ id, angle }) => ({ id, angle })),
         roadClearance: battlefield.inspectRoadClearance(),
       };
     };
