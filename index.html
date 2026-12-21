@@ -18,11 +18,20 @@
     <h1>Iron Salvo</h1>
     <div class="hud-tools">
       <div class="field-tools" hidden>
-        <button type="button" data-open-map>Map</button>
-        <button type="button" data-open-roster>Vehicles</button>
-        <button type="button" data-open-settings>Settings</button>
+        <div id="field-actions">
+        <button type="button" data-open-map aria-label="Map" title="Map">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M13 5 8 7 2 4v15l6 3 8-3 6 3v-9M8 7v15m8-8v5"/><path fill-rule="evenodd" d="M18 14C17 12 13 8 13 6a5 5 0 1 1 10 0c0 2-4 6-5 8Zm0-10a2 2 0 1 0 0 4 2 2 0 1 0 0-4"/></svg>
+        </button>
+        <button type="button" data-open-roster aria-label="Vehicles" title="Vehicles">
+          <svg aria-hidden="true" viewBox="0 0 32 24"><path fill-rule="evenodd" d="M1 16v-5l4-1 4-4q2-1 8-1 3 0 8 5l5 1 1 2v3h-3a4 4 0 0 0-8 0h-9a4 4 0 0 0-8 0Zm7-6h6V7h-3Zm8 0h6l-4-3h-2Z"/><circle cx="7" cy="16" r="3"/><circle cx="24" cy="16" r="3"/></svg>
+        </button>
+        <button type="button" data-open-settings aria-label="Settings" title="Settings">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.6" fill="none" stroke="currentColor" stroke-width="5"/><path id="gear-teeth" d="M10 1h4v4h-4zM10 19h4v4h-4zM1 10h4v4H1zM19 10h4v4h-4z"/><use href="#gear-teeth" transform="rotate(45 12 12)"/></svg>
+        </button>
         <details class="fuel-menu">
-          <summary>Fuel</summary>
+          <summary aria-label="Fuel" title="Fuel">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1 22v-2h2V4q0-2 2-2h8q2 0 2 2v16h2v2ZM5 5v6h8V5Z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M14 12h2q2 0 2 2v3a2 2 0 0 0 4 0V8l-5-5m2 2v3q0 2 3 2"/></svg>
+          </summary>
           <div class="fuel-menu-options" aria-label="Fuel actions">
             <p class="fuel-menu-hint">Transfers draw from the current vehicle’s auxiliary tank.</p>
             <p class="fuel-transfer-status" data-fuel-transfer-status aria-live="polite" hidden></p>
@@ -36,6 +45,10 @@
             <button type="button" class="fuel-dump" data-fuel-dump-aux>Dump auxiliary fuel</button>
           </div>
         </details>
+        </div>
+        <button type="button" class="menu-toggle" aria-controls="field-actions" aria-expanded="true" aria-label="Collapse menu" title="Collapse menu">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" d="m9 5 7 7-7 7"/></svg>
+        </button>
       </div>
     </div>
   </header>
@@ -143,6 +156,7 @@
     <p>Hide ground outside areas your Allied vehicles and structures have seen.</p>
     <label class="fog-option"><input type="checkbox" data-fog checked> Fog of War</label>
     <p>Outside Allied sight, show the world as it was last seen.</p>
+    <button type="button" data-open-debug aria-haspopup="dialog">Developer Debug Menu</button>
   </dialog>
   <dialog class="field-dialog debug-menu" data-debug-menu aria-labelledby="debug-menu-title">
     <header><h2 id="debug-menu-title">Developer Debug Menu</h2><button type="button" data-debug-close autofocus>Close</button></header>

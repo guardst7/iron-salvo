@@ -16,6 +16,7 @@ body { margin: 0; overflow: hidden; touch-action: none; overscroll-behavior: non
   right: max(14px, env(safe-area-inset-right));
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 10px;
   pointer-events: none;
@@ -30,7 +31,7 @@ h1 { margin: 0; padding: 8px 13px; font: 700 clamp(15px, 3vw, 22px) Georgia, ser
 .camera { display: flex; gap: 7px; align-items: center; padding: 4px 6px 4px 9px; pointer-events: auto; }
 .camera label { font-size: 12px; color: #ccd1bc; }
 select { font: inherit; font-size: 13px; color: inherit; background: #29372b; min-height: 34px; border: 1px solid var(--edge); border-radius: 3px; }
-.hud-tools { display: grid; justify-items: end; gap: 5px; }
+.hud-tools { display: grid; justify-items: end; gap: 5px; margin-left: auto; }
 .debug-menu { width: min(430px, calc(100% - 24px)); }
 .debug-menu-items { display: grid; gap: 8px; }
 .debug-menu-item { border: 1px solid var(--edge); border-radius: 5px; background: #142017b8; }
@@ -53,6 +54,24 @@ select { font: inherit; font-size: 13px; color: inherit; background: #29372b; mi
   -webkit-tap-highlight-color: transparent;
 }
 .fuel-menu { position: relative; pointer-events: auto; }
+.field-tools { margin-right: min(0px, calc(env(safe-area-inset-right) - 14px)); }
+#field-actions { display: flex; gap: 4px; }
+#field-actions > button, #field-actions summary, .field-tools .menu-toggle {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+}
+#field-actions summary { display: flex; gap: 2px; width: 50px; }
+.field-tools svg { fill: currentColor; width: 24px; pointer-events: none; }
+.field-tools [data-open-roster] svg { width: 32px; }
+.field-tools .menu-toggle { position: relative; border-radius: 6px 0 0 6px; width: 36px; }
+.menu-toggle[aria-expanded="false"] svg { transform: rotate(180deg); }
+#field-actions[inert] { transform: translateX(calc(100% + 41px + env(safe-area-inset-right))); visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  #field-actions { transition: transform 180ms ease, visibility 180ms; }
+}
 .fuel-menu > summary {
   display: flex;
   align-items: center;
@@ -133,6 +152,7 @@ select { font: inherit; font-size: 13px; color: inherit; background: #29372b; mi
 .map-contacts small { flex-shrink: 0; color: #ced6be; }
 .map-contacts .map-selected { background: #394632; }
 #field-settings { max-width: 410px; }
+#field-settings [data-open-debug] { width: 100%; min-height: 44px; margin-top: 16px; }
 #field-settings p { margin: 8px 0 0; max-width: 34ch; color: #ced6be; }
 .fog-option { display: flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; }
 .fog-option input { width: 20px; height: 20px; accent-color: #9eba87; }

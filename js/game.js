@@ -18,6 +18,15 @@ const fuelDepotAuxButton = document.querySelector('[data-fuel-depot-aux]');
 const fuelDumpButton = document.querySelector('[data-fuel-dump]');
 const fuelDumpAuxButton = document.querySelector('[data-fuel-dump-aux]');
 const fuelMenu = document.querySelector('.fuel-menu');
+const fieldActions = document.getElementById('field-actions');
+const menuToggle = document.querySelector('.menu-toggle');
+menuToggle.addEventListener('click', () => {
+  fuelMenu.open = false;
+  fieldActions.inert = !fieldActions.inert;
+  menuToggle.setAttribute('aria-expanded', String(!fieldActions.inert));
+  menuToggle.title = fieldActions.inert ? 'Show menu' : 'Collapse menu';
+  menuToggle.setAttribute('aria-label', menuToggle.title);
+});
 const debugMenu = document.querySelector('[data-debug-menu]');
 const debugMenuItems = debugMenu.querySelector('[data-debug-menu-items]');
 const debugMenuStatus = debugMenu.querySelector('[data-debug-status]');
@@ -60,7 +69,9 @@ const checkpointGates = (map?.checkpointGates ?? []).map(gate => {
 const spawn = launchParams.get('spawn') === 'field-post' ? map?.spawns[0] :
   launchParams.get('spawn') === 'fuel-depot' && map?.fuelDepot?.bay
     ? { x: map.fuelDepot.bay.x, y: map.fuelDepot.bay.y, heading: 0, turret: 0 }
-    : map?.mudRecoverySpawn ?? map?.spawns[0];
+    : map?.fuelDepot?.bay
+      ? { x: map.fuelDepot.bay.x, y: map.fuelDepot.bay.y, heading: 0, turret: 0 }
+      : map?.mudRecoverySpawn ?? map?.spawns[0];
 const tank = { ...(spawn ?? battlefields.get('river-farms').spawns[0]), speed: 0 };
 const view = { width: 0, height: 0, dpr: 1, zoom: 1 };
 const camera = { x: tank.x, y: tank.y, angle: 0, cos: 1, sin: 0 };
@@ -427,6 +438,10 @@ function openDebugMenu() {
   debugMenu.showModal();
 }
 
+document.querySelector('[data-open-debug]').addEventListener('click', () => {
+  document.querySelector('#field-settings').close();
+  openDebugMenu();
+});
 debugMenuClose.addEventListener('click', () => debugMenu.close());
 debugMenu.addEventListener('close', resetInput);
 
@@ -1145,7 +1160,9 @@ function drawLiveWorld(g, visibleBounds, depth) {
   const speed = tank.speed * 1.5;
   terrain.draw(g, camera, view, Math.sin(tank.heading) * speed, -Math.cos(tank.heading) * speed);
   if (map.fuelDepot) {
-    const { bay } = map.fuelDepot;
+    const { bay, storage } = map.fuelDepot;
+    // Render below the equipment so all three pipe ends disappear under their fittings.
+    if (storage) g.drawImage(art['field-fuel-pipes'], storage.x + 16.5, storage.y - 37, 33, 80);
     g.save();
     const markerWidth = 152, markerLength = 140;
     g.translate(bay.x, bay.y);
@@ -1277,6 +1294,7 @@ async function start() {
   for (const name of ['barn-flame', 'barn-smoke', 'vehicle-shell-hit', 'vehicle-car-shell-hit', 'vehicle-armor-shell-hit', 'vehicle-shell-debris',
     'vehicle-end-crush', 'vehicle-side-crush', 'vehicle-glass-cracks']) extraAssets.add(name);
   if (checkpointGates.length) extraAssets.add('field-gate-arm');
+  if (map.fuelDepot?.storage) extraAssets.add('field-fuel-pipes');
   if (placedVehicles.length) {
     for (const vehicle of placedVehicles) {
       extraAssets.add(vehicleProfiles[vehicle.type]?.asset ?? vehicle.type);

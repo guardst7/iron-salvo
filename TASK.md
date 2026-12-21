@@ -1,6 +1,34 @@
 
 # Iron Salvo — Git Publish CLI
 
+## Owner-authorized follow-up — Collapsible icon menu
+
+Implement the approved two-state mockup. Show Map (folded map and pin), Vehicles (side-view car), Settings (gear), and Fuel (pump with dropdown arrow) as ivory icons on dark olive controls. The right-edge chevron slides the row away and remains available to restore it. Verify both states and existing actions on desktop and emulated portrait and landscape mobile layouts. Visual approval remains with the owner.
+
+**PARTIAL — visual approval pending.** Chromium mouse and emulated touch checks opened the three dialogs and Fuel dropdown, collapsed the menu with Fuel open, confirmed the row was inert and offscreen, and restored it. Tested at 1280×720, 390×844, 844×390 and 320×640, including rotation while collapsed. [Gameplay captures](evidence/icon-menu/).
+
+## Owner-authorized follow-up — Debug menu under Settings
+
+Expose the existing Developer Debug Menu through Settings on desktop and mobile. This supersedes the earlier hidden-only access requirement. Keep the U, I, O shortcut and existing debug actions. Verify both entry points and closing back to gameplay.
+
+**SUCCESS.** Chromium opened all three existing menu sections as options via Settings on 1280×720 desktop and emulated 390×844 portrait and 844×390 landscape screens. Close returned to gameplay and U, I, O also opened the menu. [Browser captures](evidence/settings-debug/).
+
+## Owner-authorized follow-up — Fuel depot pipes
+
+Connect both River Farms storage tanks to the pump with weathered overhead pipe artwork. Inspect the joins and readability in game at gameplay scale. This is a visual change only.
+
+**SUCCESS — Owner approved the in-game appearance.** The game draws the pipe assembly beneath the equipment at gameplay resolution. Inspected [desktop](evidence/fuel-pipes/depot.png) and [portrait](evidence/fuel-pipes/portrait.png) Chromium captures. All three ends meet the equipment. Default launch placed the tank at the depot (−3040, 2550).
+
+## Owner-authorized follow-up — Default fuel depot spawn
+
+Set the default River Farms new-game spawn at the fuel depot bay. Preserve explicit `?spawn=field-post` and other map-specific spawn options.
+
+**Status:** Implemented in `js/game.js`. The default uses the map's fuel depot bay when present. Explicit Field Repair Post selection remains available.
+
+## Deployment checks for future Git CLI guidance
+
+When the owner next asks for Git CLI commands after a push, include `gh run list --limit 5` and `gh run view <run-id>` to check the Pages deployment. GitHub CLI is installed through `winget install --id GitHub.cli`; if the current PowerShell session cannot find `gh`, reopen PowerShell or invoke `& "$env:ProgramFiles\GitHub CLI\gh.exe"`. A successful workflow run confirms deployment workflow completion. Live visual inspection may require browser access, which was denied for the open Brave window during the damage-indicator deployment check. Do not claim live appearance was verified unless it was inspected.
+
 ## Owner-authorized follow-up — Vehicle damage indicator
 
 Implement the approved crashed-car mockup beneath the fuel gauges. Show the active vehicle's remaining integrity proportionally in a thin, unlabeled green, yellow, orange or red bar. At zero the vehicle must be undrivable, the track empty and only the icon blinking red. Preserve both fuel layouts and touch clearance. Verify live values, switching vehicles, disabled behavior and desktop and mobile presentation. Final visual approval remains with the owner.
