@@ -53,7 +53,7 @@ select { font: inherit; font-size: 13px; color: inherit; background: #29372b; mi
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
 }
-.fuel-menu { position: relative; pointer-events: auto; }
+.fuel-menu, .ammunition-menu { position: relative; pointer-events: auto; }
 .field-tools { margin-right: min(0px, calc(env(safe-area-inset-right) - 14px)); }
 #field-actions { display: flex; gap: 4px; }
 #field-actions > button, #field-actions summary, .field-tools .menu-toggle {
@@ -72,7 +72,7 @@ select { font: inherit; font-size: 13px; color: inherit; background: #29372b; mi
 @media (prefers-reduced-motion: no-preference) {
   #field-actions { transition: transform 180ms ease, visibility 180ms; }
 }
-.fuel-menu > summary {
+:is(.fuel-menu, .ammunition-menu) > summary {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -87,10 +87,10 @@ select { font: inherit; font-size: 13px; color: inherit; background: #29372b; mi
   list-style: none;
   -webkit-tap-highlight-color: transparent;
 }
-.fuel-menu > summary::-webkit-details-marker { display: none; }
-.fuel-menu > summary::after { content: ' ▾'; color: #cbd3b9; font-size: 12px; }
-.fuel-menu[open] > summary { background: #344537; }
-.fuel-menu-options {
+:is(.fuel-menu, .ammunition-menu) > summary::-webkit-details-marker { display: none; }
+:is(.fuel-menu, .ammunition-menu) > summary::after { content: ' ▾'; color: #cbd3b9; font-size: 12px; }
+:is(.fuel-menu, .ammunition-menu)[open] > summary { background: #344537; }
+.fuel-menu-options, .ammunition-menu-options {
   position: absolute;
   top: calc(100% + 48px);
   right: 0;
@@ -104,14 +104,15 @@ select { font: inherit; font-size: 13px; color: inherit; background: #29372b; mi
   background: var(--panel);
   box-shadow: 0 5px 18px #080d09b8;
 }
-.fuel-menu-options button { width: 100%; min-height: 42px; text-align: left; }
-.fuel-menu-hint { margin: 1px 4px 3px; color: #c2c9b5; font-size: 12px; line-height: 1.35; }
-.fuel-transfer-status { margin: 2px 4px 5px; color: #e9d89a; font-size: 12px; line-height: 1.35; }
+:is(.fuel-menu-options, .ammunition-menu-options) button { width: 100%; min-height: 42px; text-align: left; }
+.fuel-menu-hint, .ammunition-status { margin: 1px 4px 3px; color: #c2c9b5; font-size: 12px; line-height: 1.35; }
+.fuel-transfer-status, .ammunition-feedback { margin: 2px 4px 5px; color: #e9d89a; font-size: 12px; line-height: 1.35; }
 .fuel-transfer-progress { width: calc(100% - 8px); height: 12px; margin: 0 4px 4px; accent-color: #d3bd68; }
-.fuel-menu-options button:disabled { opacity: .52; cursor: default; }
+:is(.fuel-menu-options, .ammunition-menu-options) button:disabled { opacity: .52; cursor: default; }
 .fuel-menu-options .fuel-dump { margin-top: 3px; border-color: #ba765b80; background: #432c25; color: #f1c2a8; }
 .fuel-menu-options .fuel-dump:disabled { color: #c4a99d; }
-.fuel-menu > summary:focus-visible, .fuel-menu-options button:focus-visible { outline: 2px solid #e4d6a2; outline-offset: 2px; }
+:is(.fuel-menu, .ammunition-menu) > summary:focus-visible,
+:is(.fuel-menu-options, .ammunition-menu-options) button:focus-visible { outline: 2px solid #e4d6a2; outline-offset: 2px; }
 .field-dialog {
   width: min(780px, calc(100% - 24px));
   max-height: calc(100dvh - 24px);
@@ -205,10 +206,10 @@ select { font: inherit; font-size: 13px; color: inherit; background: #29372b; mi
 }
 @media (pointer: coarse) {
   .field-tools button, .field-dialog button { min-height: 44px; }
-  .fuel-menu > summary { min-height: 44px; }
+  :is(.fuel-menu, .ammunition-menu) > summary { min-height: 44px; }
 }
 .touch .field-tools button, .touch .field-dialog button { min-height: 44px; }
-.touch .fuel-menu > summary { min-height: 44px; }
+.touch :is(.fuel-menu, .ammunition-menu) > summary { min-height: 44px; }
 .controls { position: fixed; left: 14px; bottom: 14px; padding: 8px 11px; font-size: 12px; }
 #status { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 12px 17px; margin: 0; }
 .app-panel {
@@ -375,6 +376,7 @@ body.vehicle-unarmed [data-armament-keys] { display: none; }
   white-space: nowrap;
   border: 0;
 }
+#fuel-status { top: 0; left: 0; }
 .fuel-dashboard {
   position: fixed;
   right: max(12px, env(safe-area-inset-right));
@@ -391,9 +393,7 @@ body.vehicle-unarmed [data-armament-keys] { display: none; }
   pointer-events: none;
 }
 .fuel-gauges { display: flex; gap: 6px; }
-.ammunition-status { margin: 0; color: #eae2c5; font-size: 10px; line-height: 1.2; text-align: center; }
-.ammunition-status.empty { color: #ff8274; font-weight: 700; }
-.damage-gauge {
+.damage-gauge:not([hidden]) {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -417,7 +417,8 @@ body.vehicle-unarmed [data-armament-keys] { display: none; }
 .damage-gauge[data-level="yellow"] .damage-fill { background: #ffdc2f; }
 .damage-gauge[data-level="orange"] .damage-fill { background: #ff8b21; }
 .damage-gauge[data-level="red"] .damage-fill { background: #ff4038; }
-.damage-gauge[data-level="disabled"] svg {
+.damage-gauge[data-level="disabled"] svg,
+[data-ammunition-gauge][data-level="empty"] svg {
   color: #ff332e;
   animation: crash-warning 1.2s steps(1) infinite;
 }
@@ -496,11 +497,13 @@ body.touch .fuel-dashboard {
   .fuel-gauge-label::before, .fuel-gauge-label::after { font-size: 9px; }
 }
 @media (max-width: 350px) {
+  /* Align the ammunition popup with Fuel to keep its left edge on screen. */
+  .ammunition-menu-options { right: -54px; }
   .stick { width: 82px; height: 82px; }
   #drive { left: max(10px, env(safe-area-inset-left)); }
   #aim { right: max(10px, env(safe-area-inset-right)); }
   .fuel-dashboard { --fuel-gap: calc(100vw - 196px); }
 }
 @media (max-height: 520px) {
-  .fuel-menu-options { top: calc(100% + 6px); max-height: calc(100dvh - 120px); overflow-y: auto; }
+  .fuel-menu-options, .ammunition-menu-options { top: calc(100% + 6px); max-height: calc(100dvh - 120px); overflow-y: auto; }
 }

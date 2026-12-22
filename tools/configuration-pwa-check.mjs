@@ -30,7 +30,8 @@ try {
     cwd: root, stdio: 'inherit',
   });
   const resultsDirectory = lightTank ? 'configuration/light-tank-pwa' : allEntities ? 'configuration/phase3-pwa' : 'configuration-infrastructure';
-  const results = JSON.parse(readFileSync(join(root, 'evidence', resultsDirectory, 'browser-results.json'), 'utf8'));
+  const evidenceDirectory = process.env.IRON_SALVO_EVIDENCE || join(root, 'evidence', resultsDirectory);
+  const results = JSON.parse(readFileSync(join(evidenceDirectory, 'browser-results.json'), 'utf8'));
   if (lightTank) {
     for (const name of ['tuning', 'definition']) {
       const path = `config/vehicles/light-tank/${name}.json`;

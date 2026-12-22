@@ -89,7 +89,8 @@ const intactBaseline = existsSync(riverVisualBaseline) ? riverVisualBaseline :
 const visualRoot = roadWidthTuning || existsSync(newVisualBaseline) ? roadWidthRoot :
   join(root, 'evidence', buildingContact ? 'building-contact' : 'map-visual');
 const trailRoot = join(root, 'evidence', 'farm-trail');
-const evidence = towPractice ? join(root, 'evidence', 'tow-practice') :
+const evidence = process.env.IRON_SALVO_EVIDENCE || (ammunitionTest ? join(root, 'evidence', 'compact-ammunition') :
+  towPractice ? join(root, 'evidence', 'tow-practice') :
   eastRoadGate ? join(root, 'evidence', 'field-repair-post', 'east-road-gate') :
   debugMenuTest ? join(root, 'evidence', 'debug-menu') :
   settingsCameraTest ? join(root, 'evidence', 'menu-cleanup', 'camera-selector') :
@@ -131,7 +132,7 @@ const evidence = towPractice ? join(root, 'evidence', 'tow-practice') :
   mobileTractor ? join(root, 'evidence', 'tractor-interaction') :
   barnRegression ? join(root, 'evidence', 'tractor-interaction', 'barn-regression') :
   damage ? join(root, 'evidence', 'barn-damage') : contact ? join(root, 'evidence', 'solid-contact') :
-  join(visual ? visualRoot : join(root, 'evidence', 'phase-1'), baseline ? 'baseline' : 'verified');
+  join(visual ? visualRoot : join(root, 'evidence', 'phase-1'), baseline ? 'baseline' : 'verified'));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 // The approved Field Repair Post spawn replaced the older farm-bridge startup view.
 const fieldPostStartupHash = hash(await readFile(join(root, 'evidence', 'fuel-logistics', 'terrain-startup-baseline.png')));
@@ -901,7 +902,7 @@ verification: try {
     await mouse('mousePressed',summaryRect.x,summaryRect.y); await mouse('mouseReleased',summaryRect.x,summaryRect.y);
     const desktopMenu = await evaluate(`(() => { const menu=document.querySelector('.fuel-menu'),r=menu.querySelector('.fuel-menu-options').getBoundingClientRect();
       return {open:menu.open,actions:menu.querySelectorAll('button').length,inside:r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight}; })()`);
-    assert(desktopMenu.open && desktopMenu.actions===8 && desktopMenu.inside,JSON.stringify(desktopMenu));
+    assert(desktopMenu.open && desktopMenu.actions===7 && desktopMenu.inside,JSON.stringify(desktopMenu));
     await screenshot('fuel-menu-open');
     await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
     await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
@@ -937,10 +938,14 @@ verification: try {
       panel.hidden=false; coupling.hidden=false; coupling.textContent='Winch in'; service.hidden=true;
       status.textContent='Practice Rig 1 (heavy) · Engine 299.9 / 300 gal';
       const a=status.getBoundingClientRect(), b=panel.getBoundingClientRect();
+      const dashboard=document.querySelector('#fuel-dashboard').getBoundingClientRect();
       panel.hidden=old.panelHidden; coupling.hidden=old.couplingHidden; service.hidden=old.serviceHidden; status.textContent=old.statusText;
-      return {fuel:{top:a.top,bottom:a.bottom},tow:{top:b.top,bottom:b.bottom},overlap:a.bottom>b.top&&b.bottom>a.top};
+      return {fuel:{top:a.top,bottom:a.bottom}, dashboard:dashboard.toJSON(), tow:b.toJSON(),
+        overlap:a.bottom>b.top&&b.bottom>a.top,
+        dashboardOverlap:dashboard.left<b.right&&dashboard.right>b.left&&dashboard.top<b.bottom&&dashboard.bottom>b.top};
     })()`);
     assert.equal(towFuelLayout.overlap,false,JSON.stringify(towFuelLayout));
+    assert.equal(towFuelLayout.dashboardOverlap,false,JSON.stringify(towFuelLayout));
     await layout(1280,800,false);
     await evaluate(`fleet.active.profile.auxiliaryFuelCapacityGallons=5; fleet.active.auxiliaryFuel=2;
       fleet.active.engineFuel=12; tank.speed=0; fleet.sync();`);
@@ -1021,7 +1026,7 @@ verification: try {
         return {id:v.id,surface,capacity,mpg,consumed,empty:vehicle.engineFuel===0};
       });
     })`);
-    assert.equal(mpgRuns.length, 42);
+    assert.equal(mpgRuns.length, 45);
     assert(mpgRuns.every(v=>v.empty && Math.abs(v.consumed-v.capacity)<1e-8));
     const vehicleFuelRuns = await evaluate(`fleet.inspect().filter((v,i,all)=>all.findIndex(x=>x.type===v.type)===i).map(v => {
       const vehicle=fleet.vehicles.get(v.id), mpg=vehicle.profile.offRoadMPG;
@@ -1030,7 +1035,7 @@ verification: try {
       const consumed=fleet.consumeFuelForTest(v.id,miles*5280*6.2,mpg);
       return {id:v.id,capacity:full,mpg,consumed,empty:vehicle.engineFuel===0};
     })`);
-    assert.equal(vehicleFuelRuns.length, 14);
+    assert.equal(vehicleFuelRuns.length, 15);
     assert(vehicleFuelRuns.every(v=>v.empty && Math.abs(v.consumed-v.capacity)<1e-9));
     const initial = await snapshot();
     await evaluate('fleet.active.engineFuel=0.000001;');
@@ -1599,101 +1604,279 @@ verification: try {
   }, 'battlefield startup', 150000);
   assert.equal(start.map.id, 'river-farms');
   if (ammunitionTest) {
-    stage = 'ammunition depletion and Armory resupply';
+    const summary = '.ammunition-menu > summary';
+    const resupply = '[data-ammunition-resupply]';
+    const gauge = '[data-ammunition-gauge]';
+    const select = selector => `document.querySelector(${JSON.stringify(selector)})`;
+    const rect = selector => evaluate(`${select(selector)}.getBoundingClientRect().toJSON()`);
+    const isOpen = selector => evaluate(`${select(selector)}.open`);
+    const click = async (selector, mobile = false) => {
+      const { x, y, width, height } = await rect(selector);
+      assert(width > 0 && height > 0, `${selector} must be visible`);
+      const cx = x + width / 2, cy = y + height / 2;
+      if (mobile) {
+        await touch('touchStart', [point(5, cx, cy)]);
+        await touch('touchEnd', []);
+      } else {
+        await mouse('mousePressed', cx, cy);
+        await mouse('mouseReleased', cx, cy);
+      }
+    };
+    const clickResupply = async (mobile = false) => {
+      if (!await isOpen('.ammunition-menu')) await click(summary, mobile);
+      await click(resupply, mobile);
+    };
+    const meter = () => evaluate(`(() => {
+      const row = ${select(gauge)}, fill = row.querySelector('.damage-fill'), icon = row.querySelector('svg');
+      const track = row.querySelector('.damage-track'), integrity = document.querySelector('.damage-gauge:not([data-ammunition-gauge])');
+      const rect = node => node.getBoundingClientRect().toJSON();
+      const style = getComputedStyle(icon);
+      return { percent: Number(row.getAttribute('aria-valuenow')), level: row.dataset.level,
+        width: rect(fill).width, color: getComputedStyle(fill).backgroundColor,
+        icon: { ...rect(icon), color: style.color, opacity: Number(style.opacity),
+          animation: style.animationName, duration: style.animationDuration, timing: style.animationTimingFunction },
+        track: rect(track), integrity: rect(integrity.querySelector('.damage-track')) };
+    })()`);
+    const expectPercent = (percent, label) => until(async () => {
+      const current = await meter();
+      return Math.abs(current.percent - percent) < .01 && current;
+    }, label);
+
+    stage = 'desktop compact ammunition interface';
+    assert.equal(await evaluate("document.querySelectorAll('.ammunition-panel').length"), 0);
+    assert.equal(await isOpen('.ammunition-menu'), false);
+    assert.equal(await evaluate(`${select(resupply)}.checkVisibility()`), false);
+    assert.equal(await evaluate(`${select('[data-ammunition-status]')}.checkVisibility()`), false);
+    const fuelButton = await rect('.fuel-menu > summary');
+    const ammoButton = await rect(summary);
+    assert.equal(ammoButton.width, fuelButton.width);
+    assert.equal(ammoButton.height, fuelButton.height);
+    assert.equal(await evaluate(`${select(summary)}.getAttribute('aria-label')`), 'Ammunition');
+    const full = await expectPercent(100, 'full ammunition meter');
+    assert.equal(full.track.left, full.integrity.left);
+    assert.equal(full.track.width, full.integrity.width);
+    assert.equal(full.track.height, full.integrity.height);
+    assert(full.track.top > full.integrity.bottom && full.icon.right < full.track.left);
+    assert(Math.abs(full.width - (full.track.width - 2)) < .05);
+    await screenshot('desktop-full-menu-closed');
+    await click(summary);
+    assert.equal(await isOpen('.ammunition-menu'), true);
+    assert.match(await evaluate('ammunitionStatus.textContent'), /48\s*\/\s*48/);
+    await screenshot('desktop-ammunition-menu-open');
+    await click(summary);
+    assert.equal(await isOpen('.ammunition-menu'), false);
+    await click(summary);
+    await click('.fuel-menu > summary');
+    assert.equal(await isOpen('.ammunition-menu'), false);
+    assert.equal(await isOpen('.fuel-menu'), true);
+    await click(summary);
+    assert.equal(await isOpen('.fuel-menu'), false);
+    assert.equal(await isOpen('.ammunition-menu'), true);
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    assert.equal(await isOpen('.ammunition-menu'), false);
+    await click(summary);
+    await click('canvas');
+    assert.equal(await isOpen('.ammunition-menu'), false);
+    await expectPercent(47 / 48 * 100, 'inventory updates after actual desktop mouse shot');
+    await evaluate("fleet.active.ammunition['tank-shell'] = 31");
+    const partial = await expectPercent(31 / 48 * 100, 'partially depleted inventory');
+    assert.equal(partial.level, 'yellow');
+    assert(Math.abs(partial.width - full.width * 31 / 48) < .05);
+    await screenshot('desktop-partial-ammunition');
+
+    stage = 'ammunition depletion and Armory access';
     const firing = await evaluate(`(() => {
-      const id = weaponProfiles[fleet.active.profile.weaponId].ammunitionType;
-      fleet.active.ammunition[id] = 1;
+      fleet.active.ammunition['tank-shell'] = 2;
       const before = shotCount;
+      const integrity = fleet.active.integrity;
+      fleet.active.integrity = 0;
       fire();
-      const afterShot = { count: shotCount, ammunition: fleet.active.ammunition[id] };
+      const blocked = { count: shotCount, rounds: fleet.active.ammunition['tank-shell'] };
+      fleet.active.integrity = integrity;
       fire();
-      return { before, afterShot, emptyCount: shotCount, emptyAmmunition: fleet.active.ammunition[id] };
+      const first = { count: shotCount, rounds: fleet.active.ammunition['tank-shell'] };
+      fire();
+      fire();
+      return { before, blocked, first, empty: { count: shotCount, rounds: fleet.active.ammunition['tank-shell'] } };
     })()`);
-    assert.equal(firing.afterShot.count, firing.before + 1);
-    assert.equal(firing.afterShot.ammunition, 0);
-    assert.equal(firing.emptyCount, firing.afterShot.count);
-    assert.equal(firing.emptyAmmunition, 0);
-    const armory = await evaluate(`(() => {
-      const bay = map.armoryDepot.bay;
-      const clear = solidContact.canOccupy({x:bay.x,y:bay.y,heading:0}, worldBounds, fleet.active.prop.footprint, fleet.active.prop.id);
-      Object.assign(tank, {x: map.armoryDepot.bay.x, y: map.armoryDepot.bay.y, speed: 0});
-      Object.assign(camera, {x:tank.x, y:tank.y});
-      fleet.active.ammunition['tank-shell'] = 0;
-      document.querySelector('.fuel-menu').open = true;
-      ammunitionResupplyButton.disabled = false;
-      ammunitionResupplyButton.click();
-      document.querySelector('.fuel-menu').open = false;
-      return {ammunition: fleet.active.ammunition['tank-shell'], clear, message:ammunitionMessage};
+    assert.deepEqual(firing.blocked, { count: firing.before, rounds: 2 });
+    assert.deepEqual(firing.first, { count: firing.before + 1, rounds: 1 });
+    assert.deepEqual(firing.empty, { count: firing.before + 2, rounds: 0 });
+    const empty = await expectPercent(0, 'depleted ammunition meter');
+    assert.equal(empty.width, 0);
+    assert.equal(empty.icon.color, 'rgb(255, 51, 46)');
+    assert.equal(empty.icon.animation, 'crash-warning');
+    assert.equal(empty.icon.duration, '1.2s');
+    assert.equal(empty.icon.timing, 'steps(1)');
+    const flash = [];
+    for (const opacity of [1, 0, 1]) {
+      await until(async () => (await meter()).icon.opacity === opacity, 'live red shell flash');
+      flash.push({ opacity, time: await evaluate('performance.now()') });
+    }
+    await screenshot('desktop-empty-ammunition');
+    await evaluate(`Object.assign(tank, {x:-2570,y:2240,heading:-Math.PI/2,speed:0});
+      Object.assign(camera,{x:tank.x,y:tank.y}); fleet.sync();`);
+    await clickResupply();
+    await until(() => evaluate("!ammunitionFeedback.hidden && ammunitionFeedback.textContent.includes('Move into the Armory Depot bay.')"),
+      'resupply failure feedback');
+    await key('w', true);
+    await until(() => evaluate('tank.x < -2820'), 'drive through the east gate');
+    await until(() => evaluate('tank.x < map.armoryDepot.bay.x + 35'), 'drive into the Armory bay');
+    await key('w', false);
+    const bayStop = await still();
+    assert(Math.abs(bayStop.tank.x + 3260) < 78 && Math.abs(bayStop.tank.y - 2240) < 73);
+    await screenshot('armory-bay');
+    await clickResupply();
+    await until(() => evaluate("fleet.active.ammunition['tank-shell'] >= 2"), 'Armory refill over live frames');
+    const replenished = await expectPercent(2 / 48 * 100, 'meter follows live Armory resupply');
+    assert(replenished.width > 0);
+    assert.equal(replenished.icon.animation, 'none');
+    assert.equal(replenished.icon.opacity, 1);
+    const refill = await evaluate(`(() => {
+      const before = fleet.active.ammunition['tank-shell'], shots = shotCount;
+      fire();
+      return {before, after:fleet.active.ammunition['tank-shell'], fired:shotCount-shots};
     })()`);
-    assert.equal(armory.clear, true);
-    assert.equal(armory.ammunition, 3);
-    assert(armory.message.includes('Armory resupplied 3 rounds.'), JSON.stringify(armory));
-    const armoryFeedback = await until(async () => {
-      const text = await evaluate('ammunitionStatus.textContent');
-      return text.includes('Armory resupplied 3 rounds.') && text;
-    }, 'Armory success feedback');
-    const truck = await evaluate(`(() => {
-      const switched = fleet.debugTakeControl('field-post-maintenance');
+    assert.deepEqual(refill, {before:2,after:1,fired:1});
+    await clickResupply();
+    assert(await evaluate("ammunitionAction === null && ammunitionMessage.includes('canceled')"));
+
+    stage = 'dedicated truck field transfer and interruption';
+    assert(await evaluate("fleet.debugTakeControl('field-post-maintenance').ok"));
+    await evaluate('configureActiveVehicle()');
+    await until(async () => (await rect(gauge)).height === 0, 'hide meter for maintenance truck');
+    if (!await isOpen('.ammunition-menu')) await click(summary);
+    assert.equal(await evaluate('ammunitionStatus.textContent'), 'This vehicle carries no ammunition.');
+    assert.equal((await rect(resupply)).height, 0);
+    await click(summary);
+    const boarded = await evaluate(`(() => {
+      const result = fleet.debugTakeControl('field-post-ammunition');
+      configureActiveVehicle();
+      return {result,x:tank.x};
+    })()`);
+    assert(boarded.result.ok, JSON.stringify(boarded));
+    await expectPercent(100, 'supply-truck inventory on switch');
+    await key('w', true);
+    await until(() => evaluate(`tank.x > ${boarded.x+12}`), 'drive the dedicated truck away from its parking spot');
+    await key('w', false);
+    const drivenTruck = await still();
+    const field = await evaluate(`(() => {
+      const maintenance = fleet.vehicles.get('field-post-maintenance');
       const tankVehicle = fleet.vehicles.get('player-tank');
-      tankVehicle.prop.x = tank.x + 36;
-      tankVehicle.prop.y = tank.y;
-      const before = fleet.active.ammunitionSupply['tank-shell'];
-      const moved = fleet.resupplyAmmunition(1, false);
-      return {switched, moved, stock: fleet.active.ammunitionSupply['tank-shell'], recipient: tankVehicle.ammunition['tank-shell'], before};
+      Object.assign(tank,{x:tankVehicle.prop.x,y:tankVehicle.prop.y+98,heading:-Math.PI/2,speed:0});
+      fleet.sync();
+      tankVehicle.ammunition['tank-shell'] = 46;
+      const truck = fleet.active, stock = truck.ammunitionSupply['tank-shell'];
+      const box = v => footprintBox(v.prop.x,v.prop.y,v.prop.angle,v.prop.footprint);
+      return {stock,gap:footprintSeparation(box(truck),box(tankVehicle)),
+        maintenance:maintenance.ammunitionSupply};
     })()`);
-    assert.equal(truck.switched.ok, true);
-    assert.equal(truck.moved.moved, 2);
-    assert.equal(truck.stock, truck.before - 2);
-    assert.equal(truck.recipient, 5);
-    const eligibility = await evaluate(`(() => {
-      const source = fleet.active, target = fleet.vehicles.get('player-tank');
-      source.collisionMotion = {vx:1,vy:0};
-      const sourceMoving = fleet.resupplyAmmunition(1, false);
-      source.collisionMotion = null;
-      source.fire = {};
-      const sourceBurning = fleet.resupplyAmmunition(1, false);
-      source.fire = null;
-      target.prop.speed = 1;
-      const targetMoving = fleet.resupplyAmmunition(1, false);
-      target.prop.speed = 0;
-      return {sourceMoving:sourceMoving.moved,sourceBurning:sourceBurning.moved,targetMoving:targetMoving.moved,
-        stock:source.ammunitionSupply['tank-shell'],recipient:target.ammunition['tank-shell']};
+    assert.deepEqual(field.maintenance, {});
+    assert(field.gap > 0 && field.gap <= 62, JSON.stringify(field));
+    await clickResupply();
+    await until(() => evaluate("ammunitionFeedback.textContent.includes('Transferred 2 rounds')"), 'field transfer completion');
+    const after = await evaluate(`({stock:fleet.active.ammunitionSupply['tank-shell'],
+      recipient:fleet.vehicles.get('player-tank').ammunition['tank-shell']})`);
+    assert.deepEqual(after,{stock:field.stock-2, recipient:48});
+
+    const interruption = await evaluate(`(() => {
+      const source=fleet.active, target=fleet.vehicles.get('player-tank');
+      target.ammunition['tank-shell']=0;
+      source.fire=0;
+      const burned=fleet.beginAmmunitionResupply();
+      source.fire=null;
+      const {action}=fleet.beginAmmunitionResupply();
+      for (let i=0;i<25;i++) fleet.tickAmmunitionResupply(action,.02);
+      target.prop.speed=1;
+      const message=fleet.tickAmmunitionResupply(action,.02);
+      target.prop.speed=0;
+      return {moved:action.moved, message, burned:!burned.action,
+        stock:source.ammunitionSupply['tank-shell'], recipient:target.ammunition['tank-shell']};
     })()`);
-    assert.deepEqual([eligibility.sourceMoving, eligibility.sourceBurning, eligibility.targetMoving], [0, 0, 0]);
-    assert.equal(eligibility.stock, truck.stock);
-    assert.equal(eligibility.recipient, truck.recipient);
+    assert.deepEqual(interruption,{moved:1,message:'Ammunition resupply interrupted.',
+      burned:true,stock:field.stock-3,recipient:1});
+
+    const colors = [];
+    for (const [rounds, level, color] of [
+      [85, 'green', 'rgb(123, 227, 43)'], [84, 'yellow', 'rgb(255, 220, 47)'],
+      [49, 'yellow', 'rgb(255, 220, 47)'], [48, 'orange', 'rgb(255, 139, 33)'],
+      [19, 'orange', 'rgb(255, 139, 33)'], [18, 'red', 'rgb(255, 64, 56)'],
+    ]) {
+      await evaluate(`fleet.active.ammunitionSupply['tank-shell'] = ${rounds}`);
+      const current = await expectPercent(rounds / 120 * 100, 'supply meter percentage');
+      assert.equal(current.level, level);
+      assert.equal(current.color, color);
+      colors.push({ rounds, level, color });
+    }
+    await evaluate("fleet.active.ammunitionSupply['tank-shell'] = 0");
+    const emptySupply = await expectPercent(0, 'empty supply truck meter');
+    assert.equal(emptySupply.icon.animation, empty.icon.animation);
+
+    stage = 'truck replenishment and mobile controls';
+    await evaluate(`(() => {
+      const recipient=fleet.vehicles.get('player-tank'), bay=map.armoryDepot.bay;
+      fleet.moveParkedVehicle(recipient,{x:bay.x+160,y:bay.y,heading:-Math.PI/2});
+      Object.assign(tank,{x:bay.x,y:bay.y,heading:-Math.PI/2,speed:0});
+      Object.assign(camera,{x:tank.x,y:tank.y}); fleet.sync();
+      fleet.active.ammunitionSupply['tank-shell']=119;
+    })()`);
+    const disjoint = (a,b) => a.right<=b.left || b.right<=a.left || a.bottom<=b.top || b.bottom<=a.top;
     await layout(390, 844, true);
     await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
-    const mobileState = await snapshot();
-    const mobileHud = await evaluate(`(() => {
-      const ammo = document.querySelector('[data-ammunition-status]').getBoundingClientRect();
-      const dashboard = document.querySelector('#fuel-dashboard').getBoundingClientRect();
-      const drive = document.querySelector('#drive').getBoundingClientRect();
-      const aim = document.querySelector('#aim').getBoundingClientRect();
-      return {ammo:{left:ammo.left,right:ammo.right,top:ammo.top,bottom:ammo.bottom}, dashboard:{left:dashboard.left,right:dashboard.right},
-        controls:{driveRight:drive.right,aimLeft:aim.left}, text:document.querySelector('[data-ammunition-status]').textContent};
-    })()`);
-    assert(mobileHud.ammo.left >= mobileHud.dashboard.left && mobileHud.ammo.right <= mobileHud.dashboard.right);
-    assert(mobileHud.dashboard.right < mobileHud.controls.aimLeft && mobileHud.dashboard.left > mobileHud.controls.driveRight, JSON.stringify(mobileHud));
-    const truckDepot = await evaluate(`(() => { fleet.active.ammunitionSupply['tank-shell'] = 0;
-      Object.assign(tank, {x: map.armoryDepot.bay.x, y: map.armoryDepot.bay.y, speed: 0});
-      return fleet.resupplyAmmunition(1, true); })()`);
-    assert.equal(truckDepot.moved, 3);
-    await layout(844, 390, true);
-    const landscapeState = await snapshot();
-    const landscapeHud = await evaluate(`(() => {
-      const ammo = document.querySelector('[data-ammunition-status]').getBoundingClientRect();
-      const dashboard = document.querySelector('#fuel-dashboard').getBoundingClientRect();
-      const drive = document.querySelector('#drive').getBoundingClientRect();
-      const aim = document.querySelector('#aim').getBoundingClientRect();
-      return {ammo:{left:ammo.left,right:ammo.right,top:ammo.top,bottom:ammo.bottom}, dashboard:{left:dashboard.left,right:dashboard.right},
-        controls:{driveRight:drive.right,aimLeft:aim.left}};
-    })()`);
-    assert.equal(landscapeState.view.width, 844);
-    assert(landscapeHud.ammo.left >= landscapeHud.dashboard.left && landscapeHud.ammo.right <= landscapeHud.dashboard.right);
-    assert(landscapeHud.dashboard.right < landscapeHud.controls.aimLeft && landscapeHud.dashboard.left > landscapeHud.controls.driveRight, JSON.stringify(landscapeHud));
+    if (await isOpen('.ammunition-menu')) await click(summary, true);
+    await click(summary, true);
+    assert.match(await evaluate('ammunitionStatus.textContent'), /119\s*\/\s*120/);
+    await click(resupply, true);
+    await until(() => evaluate("fleet.active.ammunitionSupply['tank-shell'] === 120 && !ammunitionFeedback.hidden && ammunitionFeedback.textContent.includes('Armory supplied')"),
+      'touch-initiated supply replenishment and confirmation');
+    await expectPercent(100, 'truck meter refreshed to full');
+    await screenshot('portrait-supply-truck');
+    await click(summary, true);
+
+    assert(await evaluate(`fleet.debugTakeControl('player-tank').ok`));
+    await evaluate('configureActiveVehicle()');
+    await expectPercent(100 / 48, 'switch back to tank inventory');
+    const mobileLayouts = [];
+    for (const [width,height] of [[320,640],[390,844],[844,390]]) {
+      await layout(width,height,true);
+      await until(() => snapshot().then(state => state.view.width === width), 'armed mobile resize');
+      await evaluate("fleet.active.ammunition['tank-shell'] = 1");
+      await click(summary, true);
+      assert.equal(await isOpen('.ammunition-menu'), true);
+      const hud = await evaluate(`(() => {
+        const box = selector => document.querySelector(selector).getBoundingClientRect().toJSON();
+        return {toolbar:[...document.querySelectorAll('#field-actions > button, #field-actions summary, .menu-toggle')].map(node =>
+          node.getBoundingClientRect().toJSON()), summary:box(${JSON.stringify(summary)}), menu:box('.ammunition-menu-options'),
+          action:box(${JSON.stringify(resupply)}), ammo:box(${JSON.stringify(gauge)}),
+          drive:box('#drive'),aim:box('#aim'),dashboard:box('#fuel-dashboard'),shots:shotCount};
+      })()`);
+      const inViewport = box => box.left >= 0 && box.top >= 0 && box.right <= width && box.bottom <= height;
+      assert(hud.aim.width > 0 && hud.summary.height >= 44 && hud.action.height >= 42, JSON.stringify(hud));
+      assert([hud.menu, hud.ammo, hud.dashboard, ...hud.toolbar].every(inViewport), JSON.stringify(hud));
+      assert([hud.menu, hud.dashboard].every(box => [hud.drive, hud.aim].every(control => disjoint(box, control))), JSON.stringify(hud));
+      assert(hud.toolbar.every((box, i) => hud.toolbar.slice(i + 1).every(other => disjoint(box, other))), JSON.stringify(hud));
+      await screenshot(`mobile-${width}x${height}-menu-open`);
+      await click(summary, true);
+      assert.equal(await isOpen('.ammunition-menu'), false);
+      assert.equal(await evaluate(`${select(resupply)}.checkVisibility()`), false);
+      await screenshot(`mobile-${width}x${height}-gameplay`);
+      await click('.fuel-menu > summary', true);
+      assert.equal(await isOpen('.fuel-menu'), true);
+      const fuelMenuBounds = await rect('.fuel-menu-options');
+      assert(inViewport(fuelMenuBounds), 'Fuel menu fits alongside Ammunition');
+      await click('.fuel-menu > summary', true);
+      await touch('touchStart',[point(5,hud.aim.x+hud.aim.width/2,hud.aim.y+hud.aim.height/2)]);
+      await touch('touchEnd',[]);
+      await until(() => evaluate(`shotCount === ${hud.shots+1}`), 'armed touch shot');
+      await expectPercent(0, 'mobile depletion');
+      mobileLayouts.push({width,height,...hud,fuelMenuBounds});
+    }
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({ firing, armory, truck, eligibility, truckDepot, mobile:mobileState.view, mobileHud, landscape:landscapeState.view, landscapeHud }));
+    const results = {full,partial,empty,flash,replenished,colors,firing,bayStop:bayStop.tank,refill,
+      truckDrive:{startX:boarded.x,stop:drivenTruck.tank},field,after,interruption,mobileLayouts,errors};
+    await mkdir(evidence,{recursive:true});
+    await writeFile(join(evidence,'browser-results.json'),JSON.stringify(results,null,2));
+    console.log(JSON.stringify(results));
     break verification;
   }
   if (driveSmokeTest) {
@@ -1909,7 +2092,7 @@ verification: try {
   const northEnvironment = await environment();
   assert.deepEqual(northEnvironment.roadClearance.overlaps, []);
   assert.deepEqual(northEnvironment.roadClearance.blockedAuthored, [], 'Authored scenery blocks a road or path');
-  assert.equal(northEnvironment.roadClearance.buildingTypes.length, 20);
+  assert.equal(northEnvironment.roadClearance.buildingTypes.length, 21);
   console.log(`Battlefield ready in ${Math.round(performance.now() - navigationStarted)} ms; application startup ${Math.round(start.startupMs)} ms.`);
   observations.browser = await evaluate('navigator.userAgent');
   observations.start = start;

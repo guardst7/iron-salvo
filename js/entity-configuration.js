@@ -3,6 +3,7 @@
 
   const terrainIds = ['grass', 'road', 'mud', 'water'];
   const weaponIds = ['tank-cannon'];
+  const ammunitionIds = ['tank-shell'];
   const buildingDamageProfileIds = Object.freeze([
     'field-canvas', 'corrugated-barn', 'red-barn', 'town-cottage', 'inn', 'market-shed', 'store', 'chapel',
     'slate-farmhouse', 'granary', 'workshop', 'machine-shed', 'cabin', 'privy', 'shed', 'house',
@@ -23,6 +24,10 @@
       ...positive(value.integrity, 'integrity'), ...positive(value.ignition, 'ignition', true),
       ...positive(value.wadingDepth, 'wadingDepth', true));
     for (const key of ['fuelTankCapacityGallons', 'pavedRoadMPG', 'unpavedRoadMPG', 'offRoadMPG']) errors.push(...positive(value[key], key));
+    errors.push(...positive(value.fuelConsumptionMultiplier, 'fuelConsumptionMultiplier'));
+    for (const key of ['ammunitionTransferRateRoundsPerSecond', 'ammunitionTransferReachFeet']) {
+      if (key in value) errors.push(...positive(value[key], key));
+    }
     for (const key of ['auxiliaryFuelCapacityGallons', 'fuelTransferRateGPM', 'fuelTransferReachFeet']) errors.push(...positive(value[key], key, true));
     if (typeof value.allowAuxiliaryRefillFromVehicles !== 'boolean') errors.push('allowAuxiliaryRefillFromVehicles must be boolean');
     if (value.ignition > 1 || value.wadingDepth > 1) errors.push('ignition and wadingDepth must not exceed 1');
@@ -35,6 +40,11 @@
     return errors;
   }
 
+  function validateGameplayTuning(value) {
+    if (!record(value)) return ['expected a JSON object'];
+    return positive(value.fuelConsumptionMultiplier, 'fuelConsumptionMultiplier');
+  }
+
   function validateVehicleDefinition(value, id) {
     const errors = validateId(value, id);
     if (!record(value)) return errors;
@@ -44,6 +54,11 @@
     if (typeof value.mudClass !== 'string' || !value.mudClass) errors.push('mudClass must be a non-empty string');
     if (typeof value.track !== 'boolean' || typeof value.armed !== 'boolean') errors.push('track and armed must be booleans');
     if (value.armed && (typeof value.weaponId !== 'string' || typeof value.turretAsset !== 'string')) errors.push('armed vehicles require weaponId and turretAsset');
+    for (const key of ['ammunitionCapacity', 'ammunitionSupply']) {
+      if (value[key] !== undefined && (!record(value[key]) || Object.entries(value[key]).some(([ammoId, amount]) => !ammoId || !Number.isSafeInteger(amount) || amount < 0))) {
+        errors.push(`${key} must map ammunition ids to non-negative integer amounts`);
+      }
+    }
     if (id === 'player-tank' && (!record(value.hullGeometry) || !record(value.collisionFootprint) || !record(value.turretGeometry))) {
       errors.push('medium tank requires hull, collision, and turret geometry definitions');
     }
@@ -104,7 +119,8 @@
   }
 
   async function loadEntityConfigurations(loader) {
-    const [terrain, weapons, vehiclePairs, buildingDefinitions, objectDefinitions, bridges, pushObjects] = await Promise.all([
+    const [gameplayTuning, terrain, weapons, ammunition, vehiclePairs, buildingDefinitions, objectDefinitions, bridges, pushObjects] = await Promise.all([
+      load(loader, 'config/gameplay/tuning.json', 'gameplay tuning', validateGameplayTuning),
       Promise.all(terrainIds.map(async id => {
         const pair = await loadPair(loader, 'terrain', id, value => {
           if (!record(value)) return ['expected a JSON object'];
@@ -192,15 +208,22 @@
         return [id, { ...pair.definition, ...pair.tuning }];
       })),
     ]);
+    globalThis.fuelConsumptionMultiplier = gameplayTuning.fuelConsumptionMultiplier;
 
     for (const [id, profile] of terrain) terrainProfiles[id] = profile;
     for (const [id, profile] of weapons) weaponProfiles[id] = profile;
     for (const [id, profile] of ammunition) ammunitionProfiles[id] = profile;
+    for (const [id, profile] of weapons) {
+      if (!ammunitionProfiles[profile.ammunitionType].compatibleWeapons.includes(id)) {
+        throw new Error(`Weapon "${id}": ammunition "${profile.ammunitionType}" must list this weapon as compatible.`);
+      }
+    }
     const weapon = weaponProfiles['tank-cannon'];
 
     for (const pair of vehiclePairs) {
       const { id, definition, tuning: vehicleTuning } = pair;
-      if (definition.armed && !weaponProfiles[definition.weaponId]) throw new Error(`Vehicle "${id}": missing weapon configuration "${definition.weaponId}".`);
+      const configuredWeapon = weaponProfiles[definition.weaponId];
+      if (definition.armed && !configuredWeapon) throw new Error(`Vehicle "${id}": missing weapon configuration "${definition.weaponId}".`);
       for (const [ammoId, count] of Object.entries(definition.ammunitionCapacity ?? {})) {
         const max = ammunitionProfiles[ammoId]?.maximumVehicleLoad;
         if (!max || count > max) throw new Error(`Vehicle "${id}": ammunition capacity for "${ammoId}" exceeds its configured maximum.`);
@@ -209,8 +232,8 @@
         const max = ammunitionProfiles[ammoId]?.supplyTruckStock;
         if (!max || count > max) throw new Error(`Vehicle "${id}": ammunition supply for "${ammoId}" exceeds its configured maximum.`);
       }
-      if (definition.armed && !(definition.ammunitionCapacity?.[weaponProfiles[definition.weaponId].ammunitionType] > 0)) {
-        throw new Error(`Vehicle "${id}": armed vehicles require ammunition capacity for their weapon.`);
+      if (definition.armed && !(definition.ammunitionCapacity?.[configuredWeapon.ammunitionType] >= configuredWeapon.roundsPerShot)) {
+        throw new Error(`Vehicle "${id}": ammunition capacity must cover at least one shot for its weapon.`);
       }
       const profile = {
         ...definition,

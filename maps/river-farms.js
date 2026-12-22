@@ -45,6 +45,7 @@ registerBattlefield({
         'field-post-pool-tank-3': 'Motor Pool Tank 3',
         'east-bridge-light-tank': 'East Bridge Light Tank',
         'field-post-maintenance': 'Post Maintenance Truck',
+        'field-post-ammunition': 'Ammunition Supply Truck',
         'east-bridge-maintenance': 'East Bridge Maintenance Truck',
         'field-post-pool-fuel': 'Motor Pool Fuel Truck',
         'east-bridge-fuel-truck': 'East Bridge Fuel Truck',
@@ -57,7 +58,7 @@ registerBattlefield({
       alliedVehicles: [
         'player-tank', 'field-engineer-truck', 'field-engineer-truck-spare', 'field-post-duty-jeep',
         'field-post-medical-jeep', 'field-post-wrecker', 'field-post-recovery-rig', 'field-post-service-tank',
-        'field-post-bridgelayer',
+        'field-post-bridgelayer', 'field-post-ammunition',
         'field-post-maintenance', 'field-post-pool-tank-1', 'field-post-pool-tank-2', 'field-post-pool-tank-3',
         'field-post-pool-fuel', 'east-bridge-fuel-truck', 'east-bridge-light-tank', 'east-bridge-maintenance',
         'train-practice-rig-1', 'train-practice-rig-2', 'train-practice-rig-3',
@@ -67,7 +68,7 @@ registerBattlefield({
         'field-guard-shack', 'field-post-workshop', 'field-post-stores',
         'field-guard-shack-east-road', 'field-guard-shack-depot',
         'field-post-medical', 'field-post-billets', 'field-post-mess', 'field-post-crew-tent',
-        'service-bay-large-tent', 'fuel-depot-large-tent', 'fuel-depot-large-tent-south',
+        'service-bay-large-tent', 'fuel-depot-large-tent', 'fuel-depot-large-tent-south', 'field-armory',
       ],
     },
     checkpointGates: [
@@ -81,7 +82,7 @@ registerBattlefield({
     fuelDepot: { bay: { x: -3040, y: 2550, width: 180, length: 180 },
       bounds: [-3300, 2390, -2740, 2740], storage: { x: -3210, y: 2550 }, pump: { x: -3130, y: 2550 },
       parking: { x: -2810, y: 2580 } },
-    armoryDepot: { bay: { x: -2800, y: 1115, width: 150, length: 135 } },
+    armoryDepot: { bay: { x: -3260, y: 2240, width: 156, length: 146 } },
     terrain: { seed: 31819, tintCount: 180, detailCount: 470, tintMargin: 900, baseSize: [2380, 1730] },
     waterway: {
       deepWidth: 102,
@@ -192,7 +193,6 @@ registerBattlefield({
       // Allied Field Repair Post. Keep the east access apron and the lane between pads clear.
       { id: 'field-post-workshop', type: 'field-workshop-tent', x: -3180, y: 1165, width: 110, height: 180 },
       { id: 'field-post-stores', type: 'field-canvas-tent', x: -3057, y: 1125, width: 65, height: 91 },
-      { id: 'armory-depot-tent', type: 'field-canvas-tent', x: -2800, y: 990, width: 65, height: 91 },
       { id: 'field-post-medical', type: 'field-medical-tent', x: -3225, y: 1418, width: 84, height: 128 },
       { id: 'field-post-billets', type: 'field-canvas-tent', x: -3060, y: 1400, width: 77, height: 109 },
       { id: 'field-post-mess', type: 'field-canvas-tent', x: -3055, y: 1550, width: 82, height: 115 },
@@ -218,6 +218,10 @@ registerBattlefield({
       { id: 'field-post-crew-tent', type: 'field-canvas-tent', x: -3270, y: 1550, width: 61, height: 86 },
       // Keep the original large tent beside the service bay.
       { id: 'service-bay-large-tent', type: 'field-large-tent', x: -3325, y: 2000, width: 110, height: 170 },
+      // The east-road gate lines up with the Armory apron. Keep parked stock clear of its through lane.
+      { id: 'field-armory', type: 'field-armory', x: -3430, y: 2240, width: 91, height: 163 },
+      { id: 'field-post-ammunition', type: 'ammunition-truck', x: -3425, y: 2365,
+        width: 44, height: 116, angle: Math.PI / 2, footprint: { width: 41, length: 111 } },
       // Add a matching tent west of the depot tanks with its long axis east-west.
       { id: 'fuel-depot-large-tent', type: 'field-large-tent', x: -3410, y: 2550, width: 110, height: 170, angle: Math.PI / 2 },
       // A second tent is placed just south of the first, aligned the same way.
@@ -345,6 +349,8 @@ registerBattlefield({
         path: 'M -3325 1707 Q -3280 1650 -3180 1640 L -2960 1620 Q -2800 1615 -2744 1638 L -2744 1705 L -2820 1850 Q -2990 1866 -3270 1850 Q -3330 1800 -3325 1707 Z' },
       { material: 'dirt', handling: 'firm', bounds: [-3240, 1815, -2400, 2310],
         path: 'M -3225 1818 Q -3180 1835 -3097 1850 L -3095 2150 Q -3090 2220 -2970 2228 Q -2640 2240 -2470 2188 L -2420 2262 Q -2580 2324 -2980 2305 Q -3225 2300 -3225 2140 Z' },
+      { material: 'dirt', handling: 'firm', bounds: [-3390, 2150, -3090, 2330],
+        path: 'M -3380 2190 Q -3360 2157 -3300 2158 L -3210 2160 Q -3160 2163 -3130 2205 L -3098 2270 Q -3160 2315 -3250 2321 L -3350 2315 Q -3382 2302 -3380 2190 Z' },
       { material: 'dirt', tint: '#92713e32', bounds: [-3370, 950, -2250, 1750],
         path: 'M -3260 1120 Q -3090 1050 -2820 1115 L -2790 1290 Q -3070 1305 -3250 1260 Z M -3340 1370 Q -3200 1330 -3060 1346 L -2835 1375 Q -2800 1450 -2860 1550 Q -2900 1605 -3020 1618 L -3320 1620 Q -3355 1575 -3350 1500 Z M -2580 1530 L -2330 1500 L -2270 1665 L -2520 1710 Z' },
       { material: 'bank', tint: '#8e806a24', bounds: [-560, -1720, -80, -1570],

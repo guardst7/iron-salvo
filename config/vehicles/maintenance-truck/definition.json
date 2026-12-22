@@ -7,7 +7,6 @@
   "mudClass": "truck",
   "track": false,
   "armed": false,
-  "ammunitionSupply": { "tank-shell": 120 },
   "glass": [
     [
       0.48,

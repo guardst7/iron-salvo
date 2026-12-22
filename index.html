@@ -28,6 +28,16 @@
         <button type="button" data-open-settings aria-label="Settings" title="Settings">
           <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.6" fill="none" stroke="currentColor" stroke-width="5"/><path id="gear-teeth" d="M10 1h4v4h-4zM10 19h4v4h-4zM1 10h4v4H1zM19 10h4v4h-4z"/><use href="#gear-teeth" transform="rotate(45 12 12)"/></svg>
         </button>
+        <details class="ammunition-menu">
+          <summary aria-label="Ammunition" title="Ammunition">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path id="ammunition-shell" d="M2 6h2v12H2zM5 7h9l2 2h1q3 0 6 3-3 3-6 3h-1l-2 2H5z"/></svg>
+          </summary>
+          <div class="ammunition-menu-options" aria-label="Ammunition actions">
+            <p class="ammunition-status" data-ammunition-status></p>
+            <button type="button" data-ammunition-resupply>Resupply ammunition</button>
+            <p class="ammunition-feedback" data-ammunition-feedback role="status" hidden></p>
+          </div>
+        </details>
         <details class="fuel-menu">
           <summary aria-label="Fuel" title="Fuel">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1 22v-2h2V4q0-2 2-2h8q2 0 2 2v16h2v2ZM5 5v6h8V5Z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M14 12h2q2 0 2 2v3a2 2 0 0 0 4 0V8l-5-5m2 2v3q0 2 3 2"/></svg>
@@ -41,7 +51,6 @@
             <button type="button" data-fuel-transfer-aux>Transfer to auxiliary tank</button>
             <button type="button" data-fuel-depot>Depot engine fuel</button>
             <button type="button" data-fuel-depot-aux>Depot auxiliary fuel</button>
-            <button type="button" data-ammunition-resupply>Resupply ammunition</button>
             <button type="button" class="fuel-dump" data-fuel-dump>Dump engine fuel</button>
             <button type="button" class="fuel-dump" data-fuel-dump-aux>Dump auxiliary fuel</button>
           </div>
@@ -85,8 +94,7 @@
       <circle class="fuel-hub" cx="32" cy="30" r="3"/>
     </svg>
   </template>
-  <section id="fuel-dashboard" class="fuel-dashboard" aria-label="Vehicle fuel and condition">
-    <p class="ammunition-status" data-ammunition-status aria-live="polite">Tank shells: 48 / 48 rounds</p>
+  <section id="fuel-dashboard" class="fuel-dashboard" aria-label="Vehicle dashboard">
     <div class="fuel-gauges">
       <div class="fuel-gauge" data-fuel-gauge="engine" role="img" aria-label="Engine fuel">
         <span class="fuel-gauge-label">ENG</span>
@@ -105,6 +113,12 @@
         <circle cx="9.4" cy="18" r="4.3"/>
         <circle cx="34.3" cy="19" r="4.3"/>
         <path d="M42 9L46 10 48 4 49 10 56 7 51 13 56 17 50 17 51 23 47 19 43 22 46 15Z"/>
+      </svg>
+      <span class="damage-track"><span class="damage-fill"></span></span>
+    </div>
+    <div class="damage-gauge" data-ammunition-gauge role="meter" aria-label="Remaining ammunition" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+      <svg viewBox="0 0 56 24" aria-hidden="true" fill="currentColor">
+        <use href="#ammunition-shell" transform="translate(3 -12) scale(2)"/>
       </svg>
       <span class="damage-track"><span class="damage-fill"></span></span>
     </div>

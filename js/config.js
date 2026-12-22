@@ -5,3 +5,4 @@ const tuning = {
 };
 const terrainProfiles = Object.create(null);
 const weaponProfiles = Object.create(null);
+const ammunitionProfiles = Object.create(null);

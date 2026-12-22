@@ -18,5 +18,6 @@
   "auxiliaryFuelCapacityGallons": 0,
   "allowAuxiliaryRefillFromVehicles": false,
   "fuelTransferRateGPM": 140,
-  "fuelTransferReachFeet": 10
+  "fuelTransferReachFeet": 10,
+  "fuelConsumptionMultiplier": 1.0
 }

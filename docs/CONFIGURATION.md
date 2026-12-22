@@ -21,9 +21,12 @@ Runtime JavaScript is organized under `js/`; `js/configuration-loader.js` expose
 
 ## Phase 3 production inventory
 
-The production configuration contains 99 non-empty JSON files:
+Global gameplay tuning lives in `config/gameplay/tuning.json`. Its `fuelConsumptionMultiplier` is required, finite and positive. Each of the 14 motorized vehicle tuning files likewise requires its own finite positive `fuelConsumptionMultiplier`. The engine fuel calculation multiplies its existing distance/terrain-MPG result by the global and active vehicle values; no fallback or MPG mutation is used. The build includes configuration JSON in the versioned offline inventory.
 
-- `config/vehicles/`: 13 pairs covering the medium and light tanks, military and civilian vehicles, and tractors.
+The production configuration currently contains 109 non-empty JSON files:
+
+- `config/vehicles/`: 14 pairs covering the medium and light tanks, military and civilian vehicles, and tractors.
+- `config/gameplay/tuning.json`: required global fuel consumption multiplier.
 - `config/buildings/`: 19 building/tent type definitions and 16 damage-profile pairs. Placement-specific barn damage remains on map entries.
 - `config/bridges/`: 3 material pairs.
 - `config/terrain/`: 4 movement and water-depth pairs.
@@ -65,3 +68,9 @@ Use a consistent unit convention (world units, seconds, radians; existing north-
 ## Change management
 
 Record approved mechanic changes in the authoritative design and task records. Ordinary tuning within delegated scope may be performed independently; material rule changes require approval. Do not silently lower graphical quality, simplify mechanics or modify test thresholds to make a build pass. Do not invent arbitrary token, swarm or global Codex configuration limits here.
+
+## Ammunition logistics
+
+The 2026-12-22 owner-authorized assignment adds `config/ammunition/<type>/definition.json` for compatibility and labels, and `tuning.json` for maximum vehicle load, supply-truck stock, transfer reach/rate, and depot replenishment rate. Weapon definitions identify an ammunition type and whole rounds consumed per shot. Vehicle definitions hold independent ammunition capacities or supply-stock capacities. Current configured ammunition is `tank-shell`, compatible with `tank-cannon`. Runtime inventory is owned by each vehicle instance and is not stored in static JSON. `js/ammunition-logistics.js` centralizes initialization, whole-round consumption, conserving transfer, and depot stock refill. All these JSON files are part of the existing offline configuration inventory.
+
+The Army ammunition truck has its own definition and tuning under `config/vehicles/ammunition-truck/`. It starts with 120 tank shells. The maintenance truck has its original service configuration. Drive an armed vehicle or the ammunition truck into the marked Armory Depot bay at the Field Repair Post, stop, and use **Resupply ammunition** beside the ammunition count. For field transfer, use that action from the ammunition truck while parked within the configured clearance of a compatible vehicle that needs rounds. The nearest eligible receiver stays selected for the session. Rounds move at the configured rate while the vehicles meet the transfer conditions. Tap the button again or press Escape to cancel. Movement, loss of eligibility or leaving range interrupts the transfer, and any whole rounds already moved stay with the receiver.

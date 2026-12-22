@@ -58,6 +58,16 @@ test('Armory replenishes supply stock up to configured capacity', () => {
   assert.equal(truck.ammunitionSupply['tank-shell'], 8);
 });
 
+test('Armory refills combat ammunition without changing its supply stock', () => {
+  const logistics = create(profiles);
+  const vehicle = logistics.initialize({}, { 'tank-shell': 3 }, { 'tank-shell': 8 });
+  vehicle.ammunition['tank-shell'] = 1;
+  assert.equal(logistics.refill(vehicle, 'tank-shell', 1.5), 0);
+  assert.equal(logistics.refill(vehicle, 'tank-shell', 5), 2);
+  assert.equal(vehicle.ammunition['tank-shell'], 3);
+  assert.equal(vehicle.ammunitionSupply['tank-shell'], 8);
+});
+
 test('rejects invalid configured inventory values', () => {
   const logistics = create(profiles);
   assert.throws(() => logistics.initialize({}, { 'tank-shell': -1 }));

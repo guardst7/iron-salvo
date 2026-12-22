@@ -11,6 +11,7 @@ Status: requirements elaboration; proposed implementation details are labeled. S
 | Mobile | Tap right joystick center | Fire. |
 | Desktop | Keyboard and mouse | Drive, aim and fire; exact bindings open. |
 | All | Camera setting | Select north-up or hull-heading-up. |
+| All | Ammunition (shell icon beside Fuel) | View current and maximum ammunition, or start or stop resupply. Select the icon again, select outside the menu, or press Escape to close it. Escape also cancels an active resupply. |
 | Mobile | Portrait or landscape | Player may use either; controls overlay battlefield. |
 
 The battlefield occupies the available viewport in both mobile orientations. A separate portrait control panel is superseded. Resize or rotation must preserve game state; reposition screen-space controls as needed. Exact layout and preference settings are open. Browser/OS orientation locking is not a guaranteed capability and is not necessary for responsive layout.

@@ -2,7 +2,6 @@
   'use strict';
 
   function createAmmunitionLogistics(profiles) {
-    const ammunition = new Map();
     const supported = value => Object.entries(value ?? {}).every(([id, amount]) =>
       profiles[id] && Number.isSafeInteger(amount) && amount >= 0);
 
@@ -35,16 +34,19 @@
       return amount;
     }
 
-    function refillSupply(vehicle, ammunitionId, requested) {
-      const capacity = vehicle?.ammunitionSupplyCapacity?.[ammunitionId] ?? 0;
-      const current = vehicle?.ammunitionSupply?.[ammunitionId] ?? 0;
+    function refill(vehicle, ammunitionId, requested, supply = false) {
+      const inventory = supply ? vehicle?.ammunitionSupply : vehicle?.ammunition;
+      const capacity = (supply ? vehicle?.ammunitionSupplyCapacity : vehicle?.ammunitionCapacity)?.[ammunitionId] ?? 0;
+      const current = inventory?.[ammunitionId] ?? 0;
+      if (!Number.isSafeInteger(requested) || requested <= 0) return 0;
       const amount = Math.max(0, Math.min(requested, capacity - current));
-      if (!Number.isSafeInteger(amount) || amount <= 0) return 0;
-      vehicle.ammunitionSupply[ammunitionId] = current + amount;
+      if (!amount) return 0;
+      inventory[ammunitionId] = current + amount;
       return amount;
     }
 
-    return Object.freeze({ initialize, consume, transfer, refillSupply });
+    return Object.freeze({ initialize, consume, transfer, refill,
+      refillSupply: (vehicle, ammunitionId, requested) => refill(vehicle, ammunitionId, requested, true) });
   }
 
   globalThis.createAmmunitionLogistics = createAmmunitionLogistics;

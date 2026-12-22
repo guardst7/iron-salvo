@@ -18,12 +18,17 @@ const fuelDepotAuxButton = document.querySelector('[data-fuel-depot-aux]');
 const fuelDumpButton = document.querySelector('[data-fuel-dump]');
 const fuelDumpAuxButton = document.querySelector('[data-fuel-dump-aux]');
 const fuelMenu = document.querySelector('.fuel-menu');
+const ammunitionMenu = document.querySelector('.ammunition-menu');
+const ammunitionGauge = document.querySelector('[data-ammunition-gauge]');
+const ammunitionFill = ammunitionGauge.querySelector('.damage-fill');
 const ammunitionStatus = document.querySelector('[data-ammunition-status]');
 const ammunitionResupplyButton = document.querySelector('[data-ammunition-resupply]');
+const ammunitionFeedback = document.querySelector('[data-ammunition-feedback]');
 const fieldActions = document.getElementById('field-actions');
 const menuToggle = document.querySelector('.menu-toggle');
 menuToggle.addEventListener('click', () => {
   fuelMenu.open = false;
+  ammunitionMenu.open = false;
   fieldActions.inert = !fieldActions.inert;
   menuToggle.setAttribute('aria-expanded', String(!fieldActions.inert));
   menuToggle.title = fieldActions.inert ? 'Show menu' : 'Collapse menu';
@@ -98,8 +103,9 @@ let tankShadows;
 let riverTraversal;
 let fleet;
 let fuelTransferAction = null;
+let ammunitionAction = null;
 let ammunitionMessage = '';
-let ammunitionMessageTime = 0;
+let ammunitionVehicleId;
 let exploration;
 let vehicleRoster;
 let vehicleRecovery;
@@ -149,11 +155,6 @@ function fire() {
   if (!objectDamage || !fleet?.active.profile.armed || !fleet.active.integrity || fleet.switching || riverTraversal?.sunk) return;
   const weapon = weaponProfiles[fleet.active.profile.weaponId];
   if (!weapon) return;
-  if (!fleet.consumeAmmunition(fleet.active, weapon.roundsPerShot)) {
-    const ammoStatus = document.querySelector('[data-ammunition-status]');
-    if (ammoStatus) ammoStatus.textContent = `${ammunitionProfiles[weapon.ammunitionType]?.label ?? 'Ammunition'} depleted`;
-    return;
-  }
   const { mountY, muzzle } = vehicleGun(fleet.active);
   const angle = wrap(tank.heading + tank.turret);
   const sin = Math.sin(angle);
@@ -164,11 +165,10 @@ function fire() {
     projectileSpeed: weapon.projectileSpeed, maxFlightTime: weapon.maxFlightTime,
     firingVehicle: fleet.active.prop.id,
     firingDeck: bridgeDamage?.firingDeck(tank.x, tank.y) };
+  if (!fleet.consumeAmmunition(fleet.active, weapon.roundsPerShot)) return;
   tracers.push(shot);
   lastShot = { angle, heading: tank.heading, turret: tank.turret };
   shotCount++;
-  const ammoStatus = document.querySelector('[data-ammunition-status]');
-  if (ammoStatus) ammoStatus.textContent = `${fleet.active.ammunition[weapon.ammunitionType]} ${ammunitionProfiles[weapon.ammunitionType]?.label ?? 'rounds'} remaining`;
 }
 
 // Adapted from Blackwater Bay's captured pointer lifecycle and radial dead zone.
@@ -256,6 +256,7 @@ function debugTeleportLocations() {
     index ? `Field Repair Post spawn ${index + 1}` : 'Field Repair Post', point));
   add('service-bay', 'Service Bay', map.recoveryBay);
   add('fuel-depot', 'Fuel Depot', map.fuelDepot?.bay);
+  add('armory-depot', 'Armory Depot', map.armoryDepot?.bay);
   add('mud-proving-ground', 'Mud Proving Ground', map.mudRecoverySpawn);
   for (const ford of map.fords ?? []) {
     const label = ford.id.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
@@ -598,14 +599,25 @@ function requestFuelTransfer(tank) {
   if (!targetId) return;
   fuelTransferAction = { targetId, tank, sourceId: fleet.active.prop.id };
 }
-fuelMenu.addEventListener('toggle', () => document.body.classList.toggle('fuel-menu-open', fuelMenu.open));
+fuelMenu.addEventListener('toggle', () => {
+  if (fuelMenu.open) ammunitionMenu.open = false;
+});
+ammunitionMenu.addEventListener('toggle', () => {
+  if (ammunitionMenu.open) closeFuelMenu();
+});
 document.addEventListener('pointerdown', event => {
   if (fuelMenu.open && !fuelMenu.contains(event.target)) closeFuelMenu();
+  if (ammunitionMenu.open && !ammunitionMenu.contains(event.target)) ammunitionMenu.open = false;
 });
 document.addEventListener('keydown', event => {
   if (event.code === 'Escape' && (fuelMenu.open || fuelTransferAction)) {
     fuelTransferAction = null;
     closeFuelMenu();
+  }
+  if (event.code === 'Escape' && ammunitionAction) stopAmmunitionResupply('Ammunition resupply canceled.');
+  if (event.code === 'Escape' && ammunitionMenu.open) {
+    if (ammunitionMenu.contains(document.activeElement)) ammunitionMenu.querySelector('summary').focus();
+    ammunitionMenu.open = false;
   }
 });
 fuelSelfButton.addEventListener('click', () => { fleet?.refuelSelf(.5); closeFuelMenu(); });
@@ -628,12 +640,20 @@ fuelDumpAuxButton.addEventListener('click', () => {
   if (fleet?.active) fleet.active.auxiliaryFuel = 0;
   closeFuelMenu();
 });
+function stopAmmunitionResupply(message) {
+  ammunitionAction = null;
+  ammunitionMessage = message;
+}
+
 ammunitionResupplyButton.addEventListener('click', () => {
-  const inDepot = Boolean(map.armoryDepot?.bay && Math.abs(tank.x - map.armoryDepot.bay.x) <= map.armoryDepot.bay.width / 2 &&
-    Math.abs(tank.y - map.armoryDepot.bay.y) <= map.armoryDepot.bay.length / 2);
-  const result = fleet?.resupplyAmmunition(1, inDepot);
-  ammunitionMessage = result?.reason ?? 'Ammunition resupply unavailable.';
-  ammunitionMessageTime = 4;
+  if (ammunitionAction) {
+    stopAmmunitionResupply('Ammunition resupply canceled.');
+    return;
+  }
+  if (!fleet || riverTraversal?.sunk) return;
+  const result = fleet.beginAmmunitionResupply();
+  if (result.action) ammunitionAction = result.action;
+  else stopAmmunitionResupply(result.reason);
 });
 cancelVehicleSwitch.addEventListener('click', () => fleet?.cancelTransfer());
 document.querySelector('[data-open-roster]').addEventListener('click', () => openVehicleRoster());
@@ -764,11 +784,15 @@ function updateDamageGauge(vehicle) {
   if (fraction === lastIntegrityFraction) return;
   lastIntegrityFraction = fraction;
   damageFill.style.width = `${fraction * 100}%`;
-  damageGauge.dataset.level = fraction === 0 ? 'disabled' : fraction <= .15 ? 'red' :
-    fraction <= .4 ? 'orange' : fraction <= .7 ? 'yellow' : 'green';
+  damageGauge.dataset.level = meterLevel(fraction, 'disabled');
   damageGauge.setAttribute('aria-valuenow', fraction * 100);
   damageGauge.setAttribute('aria-valuetext', fraction === 0 ? 'Vehicle disabled' :
     `${Math.ceil(fraction * 100)}% remaining`);
+}
+
+function meterLevel(fraction, zeroLevel) {
+  return fraction === 0 ? zeroLevel : fraction <= .15 ? 'red' :
+    fraction <= .4 ? 'orange' : fraction <= .7 ? 'yellow' : 'green';
 }
 
 function updateCheckpointGates(dt) {
@@ -792,6 +816,52 @@ function updateCheckpointGates(dt) {
     if (blocking) solidContact.moveFixture(fixture, shape);
     else solidContact.removeFixture(fixture);
   }
+}
+
+function updateAmmunition(dt) {
+  if (ammunitionVehicleId !== fleet.active.prop.id) {
+    ammunitionVehicleId = fleet.active.prop.id;
+    ammunitionMessage = '';
+  }
+  if (ammunitionAction) {
+    const result = riverTraversal?.sunk ? 'Ammunition resupply interrupted.' : fleet.tickAmmunitionResupply(ammunitionAction, dt);
+    if (result) stopAmmunitionResupply(result);
+  }
+  const { ammunition, ammunitionCapacity, ammunitionSupply, ammunitionSupplyCapacity } = fleet.active;
+  const weaponStock = Object.keys(ammunitionCapacity).length > 0;
+  const capacity = weaponStock ? ammunitionCapacity : ammunitionSupplyCapacity;
+  const inventory = weaponStock ? ammunition : ammunitionSupply;
+  const types = Object.keys(capacity);
+  const maximum = types.reduce((sum, id) => sum + capacity[id], 0);
+  const amount = types.reduce((sum, id) => sum + inventory[id], 0);
+  ammunitionGauge.hidden = maximum === 0;
+  if (maximum > 0) {
+    const fraction = clamp(amount / maximum, 0, 1);
+    const percent = String(fraction * 100);
+    const valueText = `${amount} of ${maximum} rounds`;
+    if (ammunitionGauge.getAttribute('aria-valuetext') !== valueText) {
+      ammunitionFill.style.width = `${percent}%`;
+      ammunitionGauge.dataset.level = meterLevel(fraction, 'empty');
+      ammunitionGauge.setAttribute('aria-valuenow', percent);
+      ammunitionGauge.setAttribute('aria-valuetext', valueText);
+    }
+  }
+
+  const loads = (inventory, capacity, supply) => Object.keys(capacity).map(id => {
+    const amount = inventory[id];
+    const label = ammunitionProfiles[id].label;
+    return `${supply ? `${label} supply` : label}: ${amount} / ${capacity[id]} rounds`;
+  });
+  const statusText = [...loads(ammunition, ammunitionCapacity, false), ...loads(ammunitionSupply, ammunitionSupplyCapacity, true)].join(' · ') ||
+    'This vehicle carries no ammunition.';
+  if (ammunitionStatus.textContent !== statusText) ammunitionStatus.textContent = statusText;
+  ammunitionResupplyButton.hidden = maximum === 0;
+  const actionText = ammunitionAction ? 'Stop ammunition resupply' : 'Resupply ammunition';
+  if (ammunitionResupplyButton.textContent !== actionText) ammunitionResupplyButton.textContent = actionText;
+  const message = ammunitionAction ? (ammunitionAction.depot ? 'Resupplying at the Armory…' :
+    `Resupplying ${ammunitionAction.target.profile.label}…`) : maximum > 0 ? ammunitionMessage : '';
+  ammunitionFeedback.hidden = !message;
+  if (ammunitionFeedback.textContent !== message) ammunitionFeedback.textContent = message;
 }
 
 function update(dt) {
@@ -825,19 +895,6 @@ function update(dt) {
     fleet.active.engineFuel = Math.max(0, engineCapacity || 0);
   }
   if (!Number.isFinite(fleet.active.auxiliaryFuel) || fleet.active.auxiliaryFuel < 0) fleet.active.auxiliaryFuel = 0;
-  const activeWeapon = weaponProfiles[fleet.active.profile.weaponId];
-  if (ammunitionMessageTime > 0) ammunitionMessageTime = Math.max(0, ammunitionMessageTime - dt);
-  if (ammunitionStatus) {
-    const ammunitionType = activeWeapon?.ammunitionType ?? Object.keys(fleet.active.ammunitionSupplyCapacity ?? {})[0];
-    const supplyVehicle = !activeWeapon && Boolean(ammunitionType);
-    const amount = supplyVehicle ? fleet.active.ammunitionSupply[ammunitionType] : fleet.active.ammunition[ammunitionType];
-    const capacity = supplyVehicle ? fleet.active.ammunitionSupplyCapacity[ammunitionType] : fleet.active.ammunitionCapacity[ammunitionType];
-    const label = ammunitionProfiles[ammunitionType]?.label ?? 'Ammunition';
-    ammunitionStatus.textContent = ammunitionMessageTime > 0 ? ammunitionMessage : ammunitionType ?
-      `${supplyVehicle ? `${label} supply` : label}: ${!supplyVehicle && amount === 0 ? 'DEPLETED · ' : ''}${amount} / ${capacity} rounds` : 'No ammunition carried';
-    ammunitionStatus.classList.toggle('empty', !supplyVehicle && Boolean(ammunitionType) && amount === 0);
-  }
-  ammunitionResupplyButton.disabled = fleet.active.integrity <= 0 || fleet.active.fire !== null || Math.abs(tank.speed) > .1;
   const currentEngineFuel = fleet.active.engineFuel;
   const currentEngineCapacity = Number.isFinite(engineCapacity) && engineCapacity > 0 ? engineCapacity : 0;
   const engineFuel = currentEngineFuel;
@@ -905,6 +962,7 @@ function update(dt) {
       recoveryDialog.showModal();
     }
   }
+  updateAmmunition(dt);
   if (!fleet.active.integrity && !recoveryDialog.open && !riverTraversal?.sunk &&
       !exploration?.panelOpen && !vehicleRoster?.isOpen && !fleet.switching &&
       fleet.active.burst < (fleet.active.profile.fuel ? 2.8 : .72)) {
@@ -1206,6 +1264,19 @@ function drawLiveWorld(g, visibleBounds, depth) {
     g.font = 'bold 10px system-ui';
     g.textAlign = 'center';
     g.fillText('FUEL DEPOT', 0, markerLength / 2 - 7);
+    g.restore();
+  }
+  if (map.armoryDepot?.bay) {
+    const { x, y, width, length } = map.armoryDepot.bay;
+    g.save();
+    g.strokeStyle = '#dcd3a8bd';
+    g.lineWidth = 3;
+    g.setLineDash([9, 6]);
+    g.strokeRect(x - width / 2, y - length / 2, width, length);
+    g.fillStyle = '#f2e9c8';
+    g.font = 'bold 12px system-ui';
+    g.textAlign = 'center';
+    g.fillText('ARMORY DEPOT', x, y + length / 2 - 8);
     g.restore();
   }
   vehicleRecovery?.draw(g);

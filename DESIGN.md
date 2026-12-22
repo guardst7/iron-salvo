@@ -19,6 +19,10 @@ The name was selected by the owner after preliminary game-title screening. Trade
 
 ## 2. Established requirements
 
+### Owner-authorized fuel tuning addition (2026-12-22)
+
+The owner authorized a global fuel consumption multiplier, initially `10.0` in `config/gameplay/tuning.json`, and an individual multiplier, initially `1.0`, in every motorized vehicle tuning file. Both finite positive values multiply the existing distance-based, terrain-specific MPG calculation. Existing fuel capacities, MPG, movement, transfer and refueling behavior remain unchanged. The individual value tunes only its vehicle; the global value tunes all powered vehicles.
+
 | ID | Requirement |
 |---|---|
 | R-01 | Use a true top-down 2D world and rendering architecture, following the Blackwater Bay approach where practical. Full 3D is not the current direction. |
@@ -164,7 +168,7 @@ Reuse suitable installation, offline release, input and update patterns from Bla
 | Military era and factions | Owner is exploring WWII French countryside after D-Day; exact time, location, historical fidelity, factions and roster remain open. |
 | World structure | Separate map descriptors and a large River Farms battlefield exist; theater progression, future maps and handcrafted/procedural mix remain open. |
 | Tank movement | Existing demonstration implements acceleration, reverse, pivot turning; terrain and obstacle behavior to be designed as above; final tuning and realism level open. |
-| Combat | Current tracer/muzzle flash demonstration only. Environmental contact and real projectile-hit behavior are proposed ahead of hostile combat. Reload, ammunition, armor and detailed damage rules open. |
+| Combat | Current tracer/muzzle flash demonstration only. Environmental contact and real projectile-hit behavior are proposed ahead of hostile combat. Reload, armor, and broader combat rules remain open. Finite tank-shell inventories and ammunition logistics are authorized under the 2026-12-22 ammunition assignment. |
 | Engineering | Bolo-inspired engineering, bridges, pillboxes, mines and repairs discussed; specific mechanics not approved. |
 | Logistics and territory | Bases, resupply, resources and capture discussed; exact rules open. |
 | Opponents and objectives | The owner wants a separate design discussion for combat and objectives. Candidate enemies and a fortified objective are listed above. AI rules, victory conditions, modes, progression and balance remain open. |
@@ -188,3 +192,7 @@ The earlier dedicated portrait control panel has been superseded by overlay cont
 - The final art style and graphical quality acceptance decision remain with the owner.
 
 These gaps are not permission to change the project direction. Use direct, bounded evidence when the corresponding work is authorized.
+
+### Owner-authorized ammunition logistics assignment (2026-12-22)
+
+The owner authorized a bounded implementation of finite, configured ammunition, centralized consumption by successful firing, independent vehicle ammunition stores, compatible transfers from supply vehicles, and an Armory Depot for combat-vehicle resupply and supply-vehicle replenishment. These features must reuse existing firing, vehicle, configuration and logistics architecture where suitable. Existing fuel behavior remains independent and unchanged. The assignment does not resolve mission, territory, construction, resource-economy or other open gameplay decisions.

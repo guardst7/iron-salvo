@@ -1,6 +1,7 @@
 const vehicleProfileIds = Object.freeze([
   'player-tank', 'light-tank', 'field-jeep', 'field-wrecker', 'field-recovery-rig', 'engineer-truck',
-  'red-tractor', 'green-tractor', 'civilian-sedan', 'civilian-saloon', 'civilian-lorry', 'fuel-truck', 'maintenance-truck', 'bridgelayer',
+  'red-tractor', 'green-tractor', 'civilian-sedan', 'civilian-saloon', 'civilian-lorry', 'fuel-truck', 'maintenance-truck',
+  'ammunition-truck', 'bridgelayer',
 ]);
 const vehicleProfiles = Object.fromEntries(vehicleProfileIds.map(id => [id, null]));
 const ammunitionLogistics = createAmmunitionLogistics(ammunitionProfiles);
@@ -884,7 +885,8 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, map, tra
   function consumeFrom(vehicle, distanceUnits, mpg) {
     if (!vehicle || !(distanceUnits > 0) || !(mpg > 0)) return 0;
     const before = vehicle.engineFuel;
-    vehicle.engineFuel = Math.max(0, before - distanceUnits / (6.2 * 5280) / mpg);
+    vehicle.engineFuel = Math.max(0, before - distanceUnits / (6.2 * 5280) / mpg *
+      window.fuelConsumptionMultiplier * vehicle.profile.fuelConsumptionMultiplier);
     return before - vehicle.engineFuel;
   }
 
@@ -950,42 +952,86 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, map, tra
     return weapon ? ammunitionLogistics.consume(vehicle, weapon.ammunitionType, rounds ?? weapon.roundsPerShot) : false;
   }
 
-  function resupplyAmmunition(dt, depot = false) {
-    if (!active || Math.abs(pose.speed) > .1 || Math.abs(active.prop.speed ?? 0) > .1 ||
-        Math.hypot(active.collisionMotion?.vx ?? 0, active.collisionMotion?.vy ?? 0) > .1 ||
-        active.integrity <= 0 || active.fire !== null || active.submerged || active.inRecoveryService) {
-      return { moved: 0, reason: 'Stop and use an operable vehicle.' };
-    }
-    const entries = Object.entries(ammunitionProfiles);
-    if (depot) {
-      const bay = map.armoryDepot?.bay;
-      if (!bay || Math.abs(pose.x - bay.x) > bay.width / 2 || Math.abs(pose.y - bay.y) > bay.length / 2) return { moved: 0, reason: 'Move into the Armory Depot bay.' };
-      let moved = 0;
-      for (const [id, ammo] of entries) {
-        const requested = Math.floor(ammo.depotRateRoundsPerSecond * dt);
-        if (active.ammunitionCapacity?.[id]) {
-          const amount = Math.max(0, Math.min(requested, active.ammunitionCapacity[id] - active.ammunition[id]));
-          active.ammunition[id] += amount;
-          moved += amount;
-        } else if (active.ammunitionSupplyCapacity?.[id]) moved += ammunitionLogistics.refillSupply(active, id, requested);
-      }
-      return { moved, reason: moved ? `Armory resupplied ${moved} rounds.` : 'No compatible ammunition needed.' };
-    }
-    if (!Object.keys(active.ammunitionSupplyCapacity ?? {}).length) return { moved: 0, reason: 'Use a supply truck or Armory Depot.' };
-    let target, distance = Infinity;
-    for (const candidate of vehicles.values()) {
-      if (candidate === active || !Object.keys(candidate.ammunitionCapacity ?? {}).length || candidate.integrity <= 0 || candidate.fire !== null ||
-          Math.abs(candidate.prop.speed ?? 0) > .1 || Math.hypot(candidate.collisionMotion?.vx ?? 0, candidate.collisionMotion?.vy ?? 0) > .1) continue;
-      const gap = Math.hypot(candidate.prop.x - pose.x, candidate.prop.y - pose.y);
-      if (gap < distance && gap <= (active.profile.ammunitionTransferReachFeet ?? 10) * 6.2) { target = candidate; distance = gap; }
-    }
-    if (!target) return { moved: 0, reason: 'No compatible vehicle is stopped within transfer range.' };
-    let moved = 0;
-    for (const [id, ammo] of entries) moved += ammunitionLogistics.transfer(active, target, id, Math.floor((active.profile.ammunitionTransferRateRoundsPerSecond ?? ammo.transferRateRoundsPerSecond) * dt));
-    return { moved, reason: moved ? `Transferred ${moved} rounds to ${target.profile.label}.` : 'No compatible ammunition needed.' };
+  function ammunitionVehicleReady(vehicle) {
+    return vehicle.integrity > 0 && vehicle.fire === null && !vehicle.submerged && !vehicle.inRecoveryService &&
+      Math.abs(vehicle.prop.speed ?? 0) <= .1 &&
+      Math.hypot(vehicle.collisionMotion?.vx ?? 0, vehicle.collisionMotion?.vy ?? 0) <= .1;
   }
 
-  return { begin, beginRepair, tickTransfer, tickRepair, sync, updateDamage, push, shell, crash, drawDamagedHull, drawMarks, drawCrew, drawEffects, vehicles, consumeFuel, consumeFuelForTest, refuelSelf, transferFuel, nearestFuelTarget, depotRefuel, consumeAmmunition, resupplyAmmunition,
+  function inArmoryBay() {
+    const bay = map.armoryDepot?.bay;
+    return Boolean(bay && Math.abs(pose.x - bay.x) <= bay.width / 2 && Math.abs(pose.y - bay.y) <= bay.length / 2);
+  }
+
+  function ammunitionGap(target) {
+    return footprintSeparation(footprintBox(pose.x, pose.y, pose.heading, active.prop.footprint),
+      footprintBox(target.prop.x, target.prop.y, target.prop.angle, target.prop.footprint));
+  }
+
+  function fieldAmmunitionLoads(target, gap) {
+    return Object.keys(active.ammunitionSupply).filter(id => active.ammunitionSupply[id] > 0 &&
+      target.ammunition[id] < target.ammunitionCapacity[id] &&
+      gap <= (active.profile.ammunitionTransferReachFeet ?? ammunitionProfiles[id].transferReachFeet) * 6.2);
+  }
+
+  function depotAmmunitionLoads(vehicle) {
+    const needed = (capacity, inventory, supply) => Object.keys(capacity)
+      .filter(id => inventory[id] < capacity[id]).map(id => ({ id, supply, credit: 0 }));
+    return [...needed(vehicle.ammunitionCapacity, vehicle.ammunition, false),
+      ...needed(vehicle.ammunitionSupplyCapacity, vehicle.ammunitionSupply, true)];
+  }
+
+  function beginAmmunitionResupply() {
+    if (transfer || Math.abs(pose.speed) > .1 || !ammunitionVehicleReady(active)) {
+      return { reason: 'Stop and use an operable vehicle.' };
+    }
+    if (inArmoryBay()) {
+      const loads = depotAmmunitionLoads(active);
+      return loads.length ? { action: { source: active, target: active, depot: true, loads, moved: 0 } } :
+        { reason: 'No compatible ammunition needed.' };
+    }
+    if (!Object.keys(active.ammunitionSupplyCapacity).length) return { reason: 'Move into the Armory Depot bay.' };
+    let action;
+    let distance = Infinity;
+    for (const candidate of vehicles.values()) {
+      if (candidate === active || !ammunitionVehicleReady(candidate)) continue;
+      const gap = ammunitionGap(candidate);
+      if (gap >= distance) continue;
+      const loads = fieldAmmunitionLoads(candidate, gap).map(id => ({ id, credit: 0 }));
+      if (!loads.length) continue;
+      action = { source: active, target: candidate, depot: false, loads, moved: 0 };
+      distance = gap;
+    }
+    return action ? { action } : { reason: 'No stopped vehicle in range can use the available stock.' };
+  }
+
+  function tickAmmunitionResupply(action, dt) {
+    if (transfer || action.source !== active || Math.abs(pose.speed) > .1 || !ammunitionVehicleReady(active) ||
+        (action.depot ? !inArmoryBay() : !ammunitionVehicleReady(action.target))) {
+      return 'Ammunition resupply interrupted.';
+    }
+    const gap = action.depot ? 0 : ammunitionGap(action.target);
+    if (!action.depot && action.loads.some(({ id }) =>
+      gap > (active.profile.ammunitionTransferReachFeet ?? ammunitionProfiles[id].transferReachFeet) * 6.2)) {
+      return 'Ammunition resupply interrupted.';
+    }
+    for (const load of action.loads) {
+      const profile = ammunitionProfiles[load.id];
+      const rate = action.depot ? profile.depotRateRoundsPerSecond :
+        (active.profile.ammunitionTransferRateRoundsPerSecond ?? profile.transferRateRoundsPerSecond);
+      load.credit += rate * dt;
+      const rounds = Math.floor(load.credit + 1e-9);
+      if (!rounds) continue;
+      load.credit = Math.max(0, load.credit - rounds);
+      action.moved += action.depot ? ammunitionLogistics.refill(active, load.id, rounds, load.supply) :
+        ammunitionLogistics.transfer(active, action.target, load.id, rounds);
+    }
+    if (action.depot ? depotAmmunitionLoads(active).length : fieldAmmunitionLoads(action.target, gap).length) return '';
+    const amount = `${action.moved} ${action.moved === 1 ? 'round' : 'rounds'}`;
+    return action.depot ? `Armory supplied ${amount}.` : `Transferred ${amount} to ${action.target.profile.label}.`;
+  }
+
+  return { begin, beginRepair, tickTransfer, tickRepair, sync, updateDamage, push, shell, crash, drawDamagedHull, drawMarks, drawCrew, drawEffects, vehicles, consumeFuel, consumeFuelForTest, refuelSelf, transferFuel, nearestFuelTarget, depotRefuel, consumeAmmunition, beginAmmunitionResupply, tickAmmunitionResupply,
     previewTransfer, beginTransfer, debugTakeControl, debugSwapType,
     debugVehicleTypes: () => vehicleProfileIds.map(id => ({ id, label: vehicleProfiles[id].label })),
     boardServiced, moveParkedVehicle, restoreRecoveredVehicle, towReady: tractorInteraction.towReady,

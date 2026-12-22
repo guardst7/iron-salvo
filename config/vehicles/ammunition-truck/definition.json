@@ -1,0 +1,14 @@
+{
+  "id": "ammunition-truck",
+  "label": "Army ammunition truck",
+  "asset": "ammunition-truck",
+  "building": false,
+  "rotates": true,
+  "mudClass": "truck",
+  "track": false,
+  "armed": false,
+  "ammunitionSupply": { "tank-shell": 120 },
+  "glass": [
+    [0.5, 0.263, 0.64, 0.033]
+  ]
+}
