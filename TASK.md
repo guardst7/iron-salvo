@@ -7,6 +7,22 @@ Create `docs/AGENT_SWARM_STANDARD.md` and integrate it into `AGENTS.md`. Define 
 
 **Status:** COMPLETE. Created the standard and added its conditional consultation reference in `AGENTS.md`. The relative Markdown link resolves to the created document. No executable files were changed.
 
+## Owner-authorized assignment — Supervised swarm Git lifecycle
+
+Extend the [swarm standard](docs/AGENT_SWARM_STANDARD.md) and update its references in AGENTS.md and, where needed, HANDOFF.md. Preserve the approved roles and governance. This assignment covers documentation only and authorizes no swarm, new branch, commit, push, recovery operation, or game or deployment change. Keep the normal checkout on `main`.
+
+Acceptance requires pre-development integration and rollback planning, end-to-end Lead Agent ownership, design compliance and independent integrated verification, owner gameplay testing for substantial gameplay and interface swarms, distinct development, merge and publication gates, a preferred dedicated merge commit, demonstrated rollback, return to `main`, final reconciliation, proportionate handling of routine tasks, reusable templates, and valid references.
+
+**Outcome — SUCCESS.** Reviewed the revised standard and its four templates against the acceptance criteria. Diff inspection and relative link checks verified that the changes cover only the four authorized Markdown files. The checkout stayed on `main` at `79496bb0e9867c2996a45e3738b2550ebed3b0e3`. The documentation changes are uncommitted. No swarm, branch creation, recovery operation, or publication was performed.
+
+## Owner-authorized assignment — Final refinements to the agent swarm standard
+
+Update the [supervised swarm standard](docs/AGENT_SWARM_STANDARD.md) to protect staged, unstaged and untracked owner work during checkout reconciliation, preserve the exact owner-approved candidate, handle failed post-merge verification, plan reintroduction after a reverted merge, and compare protected configuration values before and after integration.
+
+Preserve the existing roles, authorization gates, integration lifecycle, recovery requirements and references in AGENTS.md and HANDOFF.md. Verify internal consistency and that only the standard and this task record changed. Remain on local `main` without creating branches, swarming, performing recovery operations, committing or pushing.
+
+**Outcome — SUCCESS.** Reviewed all five refinements for consistency with the existing roles, authorization gates, integration and rollback procedures. Verified the existing references, local `main` at `79496bb0e9867c2996a45e3738b2550ebed3b0e3`, the unchanged Git index and file hashes outside the two authorized documents, including executable files and gameplay settings. No swarm, branch creation, recovery operation, commit or push occurred.
+
 ## Owner-authorized follow-up — Disable Fog of War on mobile
 
 Automatically disable Fog of War for mobile layouts, save the off preference, and reflect the disabled state in Settings. Desktop keeps the existing user preference.
