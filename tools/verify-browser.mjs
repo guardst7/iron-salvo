@@ -901,7 +901,7 @@ verification: try {
     await mouse('mousePressed',summaryRect.x,summaryRect.y); await mouse('mouseReleased',summaryRect.x,summaryRect.y);
     const desktopMenu = await evaluate(`(() => { const menu=document.querySelector('.fuel-menu'),r=menu.querySelector('.fuel-menu-options').getBoundingClientRect();
       return {open:menu.open,actions:menu.querySelectorAll('button').length,inside:r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight}; })()`);
-    assert(desktopMenu.open && desktopMenu.actions===7 && desktopMenu.inside,JSON.stringify(desktopMenu));
+    assert(desktopMenu.open && desktopMenu.actions===8 && desktopMenu.inside,JSON.stringify(desktopMenu));
     await screenshot('fuel-menu-open');
     await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
     await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
