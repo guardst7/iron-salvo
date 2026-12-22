@@ -1,6 +1,12 @@
 
 # Iron Salvo — Git Publish CLI
 
+## Owner-authorized assignment — Reusable agent swarming standard
+
+Create `docs/AGENT_SWARM_STANDARD.md` and integrate it into `AGENTS.md`. Define the requested project, coordinator, implementation, mandatory design compliance, QA, independent acceptance, and specialist roles; supervision checkpoints; independent evidence and status distinctions; coordination and conflict handling; proportionate Git recoverability; execution discipline; and a reusable invocation example. Keep this documentation-only: do not modify executable code, configuration, gameplay, assets, or deployment workflows. Preserve existing governance and do not merge or push.
+
+**Status:** COMPLETE. Created the standard and added its conditional consultation reference in `AGENTS.md`. The relative Markdown link resolves to the created document. No executable files were changed.
+
 ## Owner-authorized follow-up — Disable Fog of War on mobile
 
 Automatically disable Fog of War for mobile layouts, save the off preference, and reflect the disabled state in Settings. Desktop keeps the existing user preference.
