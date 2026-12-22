@@ -1614,13 +1614,24 @@ verification: try {
     assert.equal(firing.emptyCount, firing.afterShot.count);
     assert.equal(firing.emptyAmmunition, 0);
     const armory = await evaluate(`(() => {
+      const bay = map.armoryDepot.bay;
+      const clear = solidContact.canOccupy({x:bay.x,y:bay.y,heading:0}, worldBounds, fleet.active.prop.footprint, fleet.active.prop.id);
       Object.assign(tank, {x: map.armoryDepot.bay.x, y: map.armoryDepot.bay.y, speed: 0});
       Object.assign(camera, {x:tank.x, y:tank.y});
-      const result = fleet.resupplyAmmunition(1, true);
-      return {result, ammunition: fleet.active.ammunition['tank-shell']};
+      fleet.active.ammunition['tank-shell'] = 0;
+      document.querySelector('.fuel-menu').open = true;
+      ammunitionResupplyButton.disabled = false;
+      ammunitionResupplyButton.click();
+      document.querySelector('.fuel-menu').open = false;
+      return {ammunition: fleet.active.ammunition['tank-shell'], clear, message:ammunitionMessage};
     })()`);
-    assert.equal(armory.result.moved, 3);
+    assert.equal(armory.clear, true);
     assert.equal(armory.ammunition, 3);
+    assert(armory.message.includes('Armory resupplied 3 rounds.'), JSON.stringify(armory));
+    const armoryFeedback = await until(async () => {
+      const text = await evaluate('ammunitionStatus.textContent');
+      return text.includes('Armory resupplied 3 rounds.') && text;
+    }, 'Armory success feedback');
     const truck = await evaluate(`(() => {
       const switched = fleet.debugTakeControl('field-post-maintenance');
       const tankVehicle = fleet.vehicles.get('player-tank');

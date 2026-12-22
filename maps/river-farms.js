@@ -81,7 +81,7 @@ registerBattlefield({
     fuelDepot: { bay: { x: -3040, y: 2550, width: 180, length: 180 },
       bounds: [-3300, 2390, -2740, 2740], storage: { x: -3210, y: 2550 }, pump: { x: -3130, y: 2550 },
       parking: { x: -2810, y: 2580 } },
-    armoryDepot: { bay: { x: -3057, y: 1125, width: 150, length: 135 } },
+    armoryDepot: { bay: { x: -2800, y: 1115, width: 150, length: 135 } },
     terrain: { seed: 31819, tintCount: 180, detailCount: 470, tintMargin: 900, baseSize: [2380, 1730] },
     waterway: {
       deepWidth: 102,
@@ -192,6 +192,7 @@ registerBattlefield({
       // Allied Field Repair Post. Keep the east access apron and the lane between pads clear.
       { id: 'field-post-workshop', type: 'field-workshop-tent', x: -3180, y: 1165, width: 110, height: 180 },
       { id: 'field-post-stores', type: 'field-canvas-tent', x: -3057, y: 1125, width: 65, height: 91 },
+      { id: 'armory-depot-tent', type: 'field-canvas-tent', x: -2800, y: 990, width: 65, height: 91 },
       { id: 'field-post-medical', type: 'field-medical-tent', x: -3225, y: 1418, width: 84, height: 128 },
       { id: 'field-post-billets', type: 'field-canvas-tent', x: -3060, y: 1400, width: 77, height: 109 },
       { id: 'field-post-mess', type: 'field-canvas-tent', x: -3055, y: 1550, width: 82, height: 115 },
