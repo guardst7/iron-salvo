@@ -81,6 +81,7 @@ registerBattlefield({
     fuelDepot: { bay: { x: -3040, y: 2550, width: 180, length: 180 },
       bounds: [-3300, 2390, -2740, 2740], storage: { x: -3210, y: 2550 }, pump: { x: -3130, y: 2550 },
       parking: { x: -2810, y: 2580 } },
+    armoryDepot: { bay: { x: -3057, y: 1125, width: 150, length: 135 } },
     terrain: { seed: 31819, tintCount: 180, detailCount: 470, tintMargin: 900, baseSize: [2380, 1730] },
     waterway: {
       deepWidth: 102,

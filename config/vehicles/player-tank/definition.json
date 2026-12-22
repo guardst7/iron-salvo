@@ -8,6 +8,7 @@
   "track": true,
   "armed": true,
   "weaponId": "tank-cannon",
+  "ammunitionCapacity": { "tank-shell": 48 },
   "turretAsset": "turret",
   "hullGeometry": {
     "width": 62.5,

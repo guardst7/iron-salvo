@@ -1,4 +1,6 @@
 {
   "id": "tank-cannon",
-  "projectileType": "shell"
+  "projectileType": "shell",
+  "ammunitionType": "tank-shell",
+  "roundsPerShot": 1
 }

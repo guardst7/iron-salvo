@@ -8,5 +8,6 @@
   "track": true,
   "armed": true,
   "weaponId": "tank-cannon",
+  "ammunitionCapacity": { "tank-shell": 30 },
   "turretAsset": "light-tank-turret"
 }

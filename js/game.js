@@ -18,6 +18,8 @@ const fuelDepotAuxButton = document.querySelector('[data-fuel-depot-aux]');
 const fuelDumpButton = document.querySelector('[data-fuel-dump]');
 const fuelDumpAuxButton = document.querySelector('[data-fuel-dump-aux]');
 const fuelMenu = document.querySelector('.fuel-menu');
+const ammunitionStatus = document.querySelector('[data-ammunition-status]');
+const ammunitionResupplyButton = document.querySelector('[data-ammunition-resupply]');
 const fieldActions = document.getElementById('field-actions');
 const menuToggle = document.querySelector('.menu-toggle');
 menuToggle.addEventListener('click', () => {
@@ -96,6 +98,8 @@ let tankShadows;
 let riverTraversal;
 let fleet;
 let fuelTransferAction = null;
+let ammunitionMessage = '';
+let ammunitionMessageTime = 0;
 let exploration;
 let vehicleRoster;
 let vehicleRecovery;
@@ -145,6 +149,11 @@ function fire() {
   if (!objectDamage || !fleet?.active.profile.armed || !fleet.active.integrity || fleet.switching || riverTraversal?.sunk) return;
   const weapon = weaponProfiles[fleet.active.profile.weaponId];
   if (!weapon) return;
+  if (!fleet.consumeAmmunition(fleet.active, weapon.roundsPerShot)) {
+    const ammoStatus = document.querySelector('[data-ammunition-status]');
+    if (ammoStatus) ammoStatus.textContent = `${ammunitionProfiles[weapon.ammunitionType]?.label ?? 'Ammunition'} depleted`;
+    return;
+  }
   const { mountY, muzzle } = vehicleGun(fleet.active);
   const angle = wrap(tank.heading + tank.turret);
   const sin = Math.sin(angle);
@@ -158,6 +167,8 @@ function fire() {
   tracers.push(shot);
   lastShot = { angle, heading: tank.heading, turret: tank.turret };
   shotCount++;
+  const ammoStatus = document.querySelector('[data-ammunition-status]');
+  if (ammoStatus) ammoStatus.textContent = `${fleet.active.ammunition[weapon.ammunitionType]} ${ammunitionProfiles[weapon.ammunitionType]?.label ?? 'rounds'} remaining`;
 }
 
 // Adapted from Blackwater Bay's captured pointer lifecycle and radial dead zone.
@@ -617,6 +628,13 @@ fuelDumpAuxButton.addEventListener('click', () => {
   if (fleet?.active) fleet.active.auxiliaryFuel = 0;
   closeFuelMenu();
 });
+ammunitionResupplyButton.addEventListener('click', () => {
+  const inDepot = Boolean(map.armoryDepot?.bay && Math.abs(tank.x - map.armoryDepot.bay.x) <= map.armoryDepot.bay.width / 2 &&
+    Math.abs(tank.y - map.armoryDepot.bay.y) <= map.armoryDepot.bay.length / 2);
+  const result = fleet?.resupplyAmmunition(1, inDepot);
+  ammunitionMessage = result?.reason ?? 'Ammunition resupply unavailable.';
+  ammunitionMessageTime = 4;
+});
 cancelVehicleSwitch.addEventListener('click', () => fleet?.cancelTransfer());
 document.querySelector('[data-open-roster]').addEventListener('click', () => openVehicleRoster());
 recoveryRosterButton.addEventListener('click', () => openVehicleRoster());
@@ -807,6 +825,19 @@ function update(dt) {
     fleet.active.engineFuel = Math.max(0, engineCapacity || 0);
   }
   if (!Number.isFinite(fleet.active.auxiliaryFuel) || fleet.active.auxiliaryFuel < 0) fleet.active.auxiliaryFuel = 0;
+  const activeWeapon = weaponProfiles[fleet.active.profile.weaponId];
+  if (ammunitionMessageTime > 0) ammunitionMessageTime = Math.max(0, ammunitionMessageTime - dt);
+  if (ammunitionStatus) {
+    const ammunitionType = activeWeapon?.ammunitionType ?? Object.keys(fleet.active.ammunitionSupplyCapacity ?? {})[0];
+    const supplyVehicle = !activeWeapon && Boolean(ammunitionType);
+    const amount = supplyVehicle ? fleet.active.ammunitionSupply[ammunitionType] : fleet.active.ammunition[ammunitionType];
+    const capacity = supplyVehicle ? fleet.active.ammunitionSupplyCapacity[ammunitionType] : fleet.active.ammunitionCapacity[ammunitionType];
+    const label = ammunitionProfiles[ammunitionType]?.label ?? 'Ammunition';
+    ammunitionStatus.textContent = ammunitionMessageTime > 0 ? ammunitionMessage : ammunitionType ?
+      `${supplyVehicle ? `${label} supply` : label}: ${!supplyVehicle && amount === 0 ? 'DEPLETED · ' : ''}${amount} / ${capacity} rounds` : 'No ammunition carried';
+    ammunitionStatus.classList.toggle('empty', !supplyVehicle && Boolean(ammunitionType) && amount === 0);
+  }
+  ammunitionResupplyButton.disabled = fleet.active.integrity <= 0 || fleet.active.fire !== null || Math.abs(tank.speed) > .1;
   const currentEngineFuel = fleet.active.engineFuel;
   const currentEngineCapacity = Number.isFinite(engineCapacity) && engineCapacity > 0 ? engineCapacity : 0;
   const engineFuel = currentEngineFuel;

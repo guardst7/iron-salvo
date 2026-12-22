@@ -41,6 +41,7 @@
             <button type="button" data-fuel-transfer-aux>Transfer to auxiliary tank</button>
             <button type="button" data-fuel-depot>Depot engine fuel</button>
             <button type="button" data-fuel-depot-aux>Depot auxiliary fuel</button>
+            <button type="button" data-ammunition-resupply>Resupply ammunition</button>
             <button type="button" class="fuel-dump" data-fuel-dump>Dump engine fuel</button>
             <button type="button" class="fuel-dump" data-fuel-dump-aux>Dump auxiliary fuel</button>
           </div>
@@ -85,6 +86,7 @@
     </svg>
   </template>
   <section id="fuel-dashboard" class="fuel-dashboard" aria-label="Vehicle fuel and condition">
+    <p class="ammunition-status" data-ammunition-status aria-live="polite">Tank shells: 48 / 48 rounds</p>
     <div class="fuel-gauges">
       <div class="fuel-gauge" data-fuel-gauge="engine" role="img" aria-label="Engine fuel">
         <span class="fuel-gauge-label">ENG</span>
@@ -175,6 +177,7 @@
   <script src="assets/pwa/app.js" defer></script>
   <script src="js/configuration-loader.js" defer></script>
   <script src="js/config.js" defer></script>
+  <script src="js/ammunition-logistics.js" defer></script>
   <script src="maps/catalog.js" defer></script>
   <script src="maps/river-farms.js" defer></script>
   <script src="js/map-objects.js" defer></script>

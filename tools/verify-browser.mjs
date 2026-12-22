@@ -27,6 +27,7 @@ const settingsCameraTest = process.argv.includes('--settings-camera');
 const damageDashboardTest = process.argv.includes('--damage-dashboard');
 const fuelDashboardTest = damageDashboardTest || process.argv.includes('--fuel-dashboard') || process.argv.includes('--fuel-gauge-position');
 const driveSmokeTest = process.argv.includes('--drive-smoke');
+const ammunitionTest = process.argv.includes('--ammunition');
 const eastRoadGate = process.argv.includes('--east-road-gate');
 const vehicleShellArt = process.argv.includes('--vehicle-shell-art');
 const vehicleCollisions = process.argv.includes('--vehicle-collisions');
@@ -341,7 +342,7 @@ verification: try {
       '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
     siteServer = createServer(async (request, response) => {
       const url = new URL(request.url, 'http://localhost');
-      const developmentRoot = (debugMenuTest || settingsCameraTest || fuelDashboardTest) && !url.pathname.startsWith('/iron-salvo/');
+      const developmentRoot = (debugMenuTest || settingsCameraTest || fuelDashboardTest || ammunitionTest) && !url.pathname.startsWith('/iron-salvo/');
       const file = developmentRoot ? (url.pathname.slice(1) || 'index.html') :
         url.pathname.slice('/iron-salvo/'.length) || 'index.html';
       const allowedPath = developmentRoot ? /^\/[\w/.-]*$/.test(url.pathname) : /^\/iron-salvo\/[\w/.-]*$/.test(url.pathname);
@@ -358,7 +359,7 @@ verification: try {
     });
     await new Promise(resolve => siteServer.listen(0, '127.0.0.1', resolve));
     const origin = `http://127.0.0.1:${siteServer.address().port}`;
-    launchUrl = debugMenuTest || settingsCameraTest || fuelDashboardTest || driveSmokeTest ? `${origin}/?verify&spawn=field-post` : `${origin}/iron-salvo/?verify`;
+    launchUrl = debugMenuTest || settingsCameraTest || fuelDashboardTest || ammunitionTest || driveSmokeTest ? `${origin}/?verify&spawn=field-post` : `${origin}/iron-salvo/?verify`;
   }
   if (!mudRecovery && !debugMenuTest && !settingsCameraTest && !fuelDashboardTest) launchUrl += '&spawn=field-post';
   const verificationUrl = overrides => {
@@ -1597,6 +1598,76 @@ verification: try {
     return snapshot();
   }, 'battlefield startup', 150000);
   assert.equal(start.map.id, 'river-farms');
+  if (ammunitionTest) {
+    stage = 'ammunition depletion and Armory resupply';
+    const firing = await evaluate(`(() => {
+      const id = weaponProfiles[fleet.active.profile.weaponId].ammunitionType;
+      fleet.active.ammunition[id] = 1;
+      const before = shotCount;
+      fire();
+      const afterShot = { count: shotCount, ammunition: fleet.active.ammunition[id] };
+      fire();
+      return { before, afterShot, emptyCount: shotCount, emptyAmmunition: fleet.active.ammunition[id] };
+    })()`);
+    assert.equal(firing.afterShot.count, firing.before + 1);
+    assert.equal(firing.afterShot.ammunition, 0);
+    assert.equal(firing.emptyCount, firing.afterShot.count);
+    assert.equal(firing.emptyAmmunition, 0);
+    const armory = await evaluate(`(() => {
+      Object.assign(tank, {x: map.armoryDepot.bay.x, y: map.armoryDepot.bay.y, speed: 0});
+      Object.assign(camera, {x:tank.x, y:tank.y});
+      const result = fleet.resupplyAmmunition(1, true);
+      return {result, ammunition: fleet.active.ammunition['tank-shell']};
+    })()`);
+    assert.equal(armory.result.moved, 3);
+    assert.equal(armory.ammunition, 3);
+    const truck = await evaluate(`(() => {
+      const switched = fleet.debugTakeControl('field-post-maintenance');
+      const tankVehicle = fleet.vehicles.get('player-tank');
+      tankVehicle.prop.x = tank.x + 36;
+      tankVehicle.prop.y = tank.y;
+      const before = fleet.active.ammunitionSupply['tank-shell'];
+      const moved = fleet.resupplyAmmunition(1, false);
+      return {switched, moved, stock: fleet.active.ammunitionSupply['tank-shell'], recipient: tankVehicle.ammunition['tank-shell'], before};
+    })()`);
+    assert.equal(truck.switched.ok, true);
+    assert.equal(truck.moved.moved, 2);
+    assert.equal(truck.stock, truck.before - 2);
+    assert.equal(truck.recipient, 5);
+    await layout(390, 844, true);
+    await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
+    const mobileState = await snapshot();
+    const mobileHud = await evaluate(`(() => {
+      const ammo = document.querySelector('[data-ammunition-status]').getBoundingClientRect();
+      const dashboard = document.querySelector('#fuel-dashboard').getBoundingClientRect();
+      const drive = document.querySelector('#drive').getBoundingClientRect();
+      const aim = document.querySelector('#aim').getBoundingClientRect();
+      return {ammo:{left:ammo.left,right:ammo.right,top:ammo.top,bottom:ammo.bottom}, dashboard:{left:dashboard.left,right:dashboard.right},
+        controls:{driveRight:drive.right,aimLeft:aim.left}, text:document.querySelector('[data-ammunition-status]').textContent};
+    })()`);
+    assert(mobileHud.ammo.left >= mobileHud.dashboard.left && mobileHud.ammo.right <= mobileHud.dashboard.right);
+    assert(mobileHud.dashboard.right < mobileHud.controls.aimLeft && mobileHud.dashboard.left > mobileHud.controls.driveRight, JSON.stringify(mobileHud));
+    const truckDepot = await evaluate(`(() => { fleet.active.ammunitionSupply['tank-shell'] = 0;
+      Object.assign(tank, {x: map.armoryDepot.bay.x, y: map.armoryDepot.bay.y, speed: 0});
+      return fleet.resupplyAmmunition(1, true); })()`);
+    assert.equal(truckDepot.moved, 3);
+    await layout(844, 390, true);
+    const landscapeState = await snapshot();
+    const landscapeHud = await evaluate(`(() => {
+      const ammo = document.querySelector('[data-ammunition-status]').getBoundingClientRect();
+      const dashboard = document.querySelector('#fuel-dashboard').getBoundingClientRect();
+      const drive = document.querySelector('#drive').getBoundingClientRect();
+      const aim = document.querySelector('#aim').getBoundingClientRect();
+      return {ammo:{left:ammo.left,right:ammo.right,top:ammo.top,bottom:ammo.bottom}, dashboard:{left:dashboard.left,right:dashboard.right},
+        controls:{driveRight:drive.right,aimLeft:aim.left}};
+    })()`);
+    assert.equal(landscapeState.view.width, 844);
+    assert(landscapeHud.ammo.left >= landscapeHud.dashboard.left && landscapeHud.ammo.right <= landscapeHud.dashboard.right);
+    assert(landscapeHud.dashboard.right < landscapeHud.controls.aimLeft && landscapeHud.dashboard.left > landscapeHud.controls.driveRight, JSON.stringify(landscapeHud));
+    assert.deepEqual(errors, []);
+    console.log(JSON.stringify({ firing, armory, truck, truckDepot, mobile:mobileState.view, mobileHud, landscape:landscapeState.view, landscapeHud }));
+    break verification;
+  }
   if (driveSmokeTest) {
     const initial = await evaluate(`({tank:{...tank}, fuel:fleet.active.engineFuel, capacity:fleet.active.profile.fuelTankCapacityGallons,
       integrity:fleet.active.integrity, bogged:groundHandling.bogged, speed:groundHandling.speed, keys:[...keys]})`);

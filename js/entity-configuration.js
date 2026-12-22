@@ -134,6 +134,21 @@
         }, value => {
           const errors = validateId(value, id);
           if (typeof value?.projectileType !== 'string' || !value.projectileType) errors.push('projectileType must be a non-empty string');
+          if (!ammunitionIds.includes(value?.ammunitionType)) errors.push('ammunitionType must name a configured ammunition type');
+          if (!Number.isSafeInteger(value?.roundsPerShot) || value.roundsPerShot <= 0) errors.push('roundsPerShot must be a positive integer');
+          return errors;
+        });
+        return [id, { ...pair.definition, ...pair.tuning }];
+      })),
+      Promise.all(ammunitionIds.map(async id => {
+        const pair = await loadPair(loader, 'ammunition', id, value => {
+          if (!record(value)) return ['expected a JSON object'];
+          return ['maximumVehicleLoad', 'supplyTruckStock', 'transferRateRoundsPerSecond', 'transferReachFeet', 'depotRateRoundsPerSecond']
+            .flatMap(key => positive(value[key], key));
+        }, value => {
+          const errors = validateId(value, id);
+          if (typeof value?.label !== 'string' || !value.label.trim()) errors.push('label must be a non-empty string');
+          if (!Array.isArray(value?.compatibleWeapons) || !value.compatibleWeapons.length || value.compatibleWeapons.some(weaponId => !weaponIds.includes(weaponId))) errors.push('compatibleWeapons must list configured weapons');
           return errors;
         });
         return [id, { ...pair.definition, ...pair.tuning }];
@@ -180,11 +195,23 @@
 
     for (const [id, profile] of terrain) terrainProfiles[id] = profile;
     for (const [id, profile] of weapons) weaponProfiles[id] = profile;
+    for (const [id, profile] of ammunition) ammunitionProfiles[id] = profile;
     const weapon = weaponProfiles['tank-cannon'];
 
     for (const pair of vehiclePairs) {
       const { id, definition, tuning: vehicleTuning } = pair;
       if (definition.armed && !weaponProfiles[definition.weaponId]) throw new Error(`Vehicle "${id}": missing weapon configuration "${definition.weaponId}".`);
+      for (const [ammoId, count] of Object.entries(definition.ammunitionCapacity ?? {})) {
+        const max = ammunitionProfiles[ammoId]?.maximumVehicleLoad;
+        if (!max || count > max) throw new Error(`Vehicle "${id}": ammunition capacity for "${ammoId}" exceeds its configured maximum.`);
+      }
+      for (const [ammoId, count] of Object.entries(definition.ammunitionSupply ?? {})) {
+        const max = ammunitionProfiles[ammoId]?.supplyTruckStock;
+        if (!max || count > max) throw new Error(`Vehicle "${id}": ammunition supply for "${ammoId}" exceeds its configured maximum.`);
+      }
+      if (definition.armed && !(definition.ammunitionCapacity?.[weaponProfiles[definition.weaponId].ammunitionType] > 0)) {
+        throw new Error(`Vehicle "${id}": armed vehicles require ammunition capacity for their weapon.`);
+      }
       const profile = {
         ...definition,
         ...vehicleTuning,

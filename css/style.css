@@ -391,6 +391,8 @@ body.vehicle-unarmed [data-armament-keys] { display: none; }
   pointer-events: none;
 }
 .fuel-gauges { display: flex; gap: 6px; }
+.ammunition-status { margin: 0; color: #eae2c5; font-size: 10px; line-height: 1.2; text-align: center; }
+.ammunition-status.empty { color: #ff8274; font-weight: 700; }
 .damage-gauge {
   display: flex;
   align-items: center;
