@@ -1645,6 +1645,23 @@ verification: try {
     assert.equal(truck.moved.moved, 2);
     assert.equal(truck.stock, truck.before - 2);
     assert.equal(truck.recipient, 5);
+    const eligibility = await evaluate(`(() => {
+      const source = fleet.active, target = fleet.vehicles.get('player-tank');
+      source.collisionMotion = {vx:1,vy:0};
+      const sourceMoving = fleet.resupplyAmmunition(1, false);
+      source.collisionMotion = null;
+      source.fire = {};
+      const sourceBurning = fleet.resupplyAmmunition(1, false);
+      source.fire = null;
+      target.prop.speed = 1;
+      const targetMoving = fleet.resupplyAmmunition(1, false);
+      target.prop.speed = 0;
+      return {sourceMoving:sourceMoving.moved,sourceBurning:sourceBurning.moved,targetMoving:targetMoving.moved,
+        stock:source.ammunitionSupply['tank-shell'],recipient:target.ammunition['tank-shell']};
+    })()`);
+    assert.deepEqual([eligibility.sourceMoving, eligibility.sourceBurning, eligibility.targetMoving], [0, 0, 0]);
+    assert.equal(eligibility.stock, truck.stock);
+    assert.equal(eligibility.recipient, truck.recipient);
     await layout(390, 844, true);
     await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
     const mobileState = await snapshot();
@@ -1676,7 +1693,7 @@ verification: try {
     assert(landscapeHud.ammo.left >= landscapeHud.dashboard.left && landscapeHud.ammo.right <= landscapeHud.dashboard.right);
     assert(landscapeHud.dashboard.right < landscapeHud.controls.aimLeft && landscapeHud.dashboard.left > landscapeHud.controls.driveRight, JSON.stringify(landscapeHud));
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({ firing, armory, truck, truckDepot, mobile:mobileState.view, mobileHud, landscape:landscapeState.view, landscapeHud }));
+    console.log(JSON.stringify({ firing, armory, truck, eligibility, truckDepot, mobile:mobileState.view, mobileHud, landscape:landscapeState.view, landscapeHud }));
     break verification;
   }
   if (driveSmokeTest) {

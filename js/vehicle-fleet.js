@@ -951,18 +951,23 @@ function createVehicleFleet({ props, art, pose, contact, bounds, water, map, tra
   }
 
   function resupplyAmmunition(dt, depot = false) {
-    if (!active || Math.abs(pose.speed) > .1 || Math.hypot(active.collisionMotion?.vx ?? 0, active.collisionMotion?.vy ?? 0) > .1 || active.integrity <= 0 || active.fire !== null) return { moved: 0, reason: 'Stop and use an operable vehicle.' };
+    if (!active || Math.abs(pose.speed) > .1 || Math.abs(active.prop.speed ?? 0) > .1 ||
+        Math.hypot(active.collisionMotion?.vx ?? 0, active.collisionMotion?.vy ?? 0) > .1 ||
+        active.integrity <= 0 || active.fire !== null || active.submerged || active.inRecoveryService) {
+      return { moved: 0, reason: 'Stop and use an operable vehicle.' };
+    }
     const entries = Object.entries(ammunitionProfiles);
     if (depot) {
       const bay = map.armoryDepot?.bay;
       if (!bay || Math.abs(pose.x - bay.x) > bay.width / 2 || Math.abs(pose.y - bay.y) > bay.length / 2) return { moved: 0, reason: 'Move into the Armory Depot bay.' };
       let moved = 0;
       for (const [id, ammo] of entries) {
-        if (active.ammunitionCapacity?.[id]) moved += Math.min(active.ammunitionCapacity[id] - active.ammunition[id], Math.floor(ammo.depotRateRoundsPerSecond * dt));
-        else if (active.ammunitionSupplyCapacity?.[id]) moved += ammunitionLogistics.refillSupply(active, id, Math.floor(ammo.depotRateRoundsPerSecond * dt));
-      }
-      for (const [id, ammo] of entries) {
-        if (active.ammunitionCapacity?.[id]) active.ammunition[id] = Math.min(active.ammunitionCapacity[id], active.ammunition[id] + Math.floor(ammo.depotRateRoundsPerSecond * dt));
+        const requested = Math.floor(ammo.depotRateRoundsPerSecond * dt);
+        if (active.ammunitionCapacity?.[id]) {
+          const amount = Math.max(0, Math.min(requested, active.ammunitionCapacity[id] - active.ammunition[id]));
+          active.ammunition[id] += amount;
+          moved += amount;
+        } else if (active.ammunitionSupplyCapacity?.[id]) moved += ammunitionLogistics.refillSupply(active, id, requested);
       }
       return { moved, reason: moved ? `Armory resupplied ${moved} rounds.` : 'No compatible ammunition needed.' };
     }
